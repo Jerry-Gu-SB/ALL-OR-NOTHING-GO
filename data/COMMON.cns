@@ -6298,6 +6298,141 @@ ignorehitpause = 1
 ;================================================
 
 ;===============================================================================
+; ------- COMBO TIMER - Tick Up --------
+;===============================================================================
+[State -2, Combo Timer Start Delay]
+type = MapSet
+trigger1 = !map(comboTimer)
+map = "StartDelay"
+value = 2
+ignorehitpause = 0
+
+[State -2, Timer Start Delay]
+type = MapAdd						
+trigger1 = enemy, movetype = H
+trigger1 = map(startDelay)
+map = "startDelay"
+value = -1
+ignorehitpause = 1
+persistent = 1
+
+[State -2, Combo Timer - LVL 1 Starter - Short] 
+type = TeamMapSet
+triggerall = !map(startDelay) && !map(HasLevel)	
+trigger1 = enemy, movetype = H	
+trigger1 = p2stateno != [120,155]			
+trigger1 = map(StarterLevel) = 1 && !MAP(startDelay)
+map = "ComboTimer"
+value = 60
+ignorehitpause = 1
+
+[State -2, Combo Timer - Tick] 	;This code makes the combo timer
+type = MapAdd			
+triggerall = !map(startDelay)                   	;tick up once every frame while
+trigger1 = enemy, movetype = H			            ;the opponent is in hitstun.
+map = "ComboTimer"
+value = 1
+ignorehitpause = 1
+
+[State -2, Combo Timer - LVL 1 Starter - Short] 
+type = TeamMapSet			
+triggerall = !map(startDelay) && !map(HasLevel)		
+trigger1 = enemy, movetype = H				
+trigger1 = map(StarterLevel) = 1 || map(StarterLevel) = 2 && map(ParryCheck)
+map = "ComboTimer"
+value = 120
+ignorehitpause = 1
+
+[State -2, Combo Timer - LVL 2 Starter - Normal] 
+type = TeamMapSet			
+triggerall = !map(startDelay) && !map(HasLevel)		
+trigger1 = enemy, movetype = H				
+trigger1 = map(StarterLevel) = 2 || map(StarterLevel) = 1 && map(Counterhit_Flag) && !map(ParryCheck)  || map(StarterLevel) = 3 && map(ParryCheck)
+map = "ComboTimer"
+value = 60
+ignorehitpause = 1
+
+[State -2, Combo Timer - LVL 3 Starter - Long] 
+type = TeamMapSet			
+triggerall = !map(startDelay) && !map(HasLevel)		
+trigger1 = enemy, movetype = H				
+trigger1 = map(StarterLevel) = 3 || map(StarterLevel) = 2 && map(Counterhit_Flag) && !map(ParryCheck) || map(StarterLevel) = 4 && map(ParryCheck)
+map = "ComboTimer"
+value = -60
+ignorehitpause = 1
+
+[State -2, Combo Timer - LVL 4 Starter - Very Long] 
+type = TeamMapSet			
+triggerall = !map(startDelay) && !map(HasLevel)		
+trigger1 = enemy, movetype = H				
+trigger1 = map(StarterLevel) >= 4 || map(StarterLevel) = 3 && map(Counterhit_Flag) && !map(ParryCheck) 
+map = "ComboTimer"
+value = -240
+ignorehitpause = 1
+
+[State -2, Starter Level Reset]
+type = TeamMapSet
+trigger1 = map(ComboTimer)
+map = "StarterLevel"
+value = 0
+ignorehitpause = 1
+
+[State -2, Combo Timer Reset]
+type = TeamMapSet
+trigger1 = enemy, movetype != H
+map = "ComboTimer"
+value = 0
+ignorehitpause = 0
+
+[State -2, Combo State Check]
+type = TeamMapSet
+triggerall = enemy, stateno != [120, 155]
+trigger1 = enemy, movetype = H && !map(StartDelay)
+map = "ComboStateCheck"
+value = 1
+ignorehitpause = 1
+persistent = 1
+[State -2, Combo State Check]
+type = TeamMapSet
+trigger1 = enemy, movetype != H
+map = "ComboStateCheck"
+value = 0
+ignorehitpause = 1
+
+[State -2, Prevent Starter Level Resetting]
+type = TeamMapSet
+trigger1 = map(ComboStateCheck) && map(StarterLevel)
+map = "HasLevel"
+value = 1
+ignorehitpause = 0
+[State -2, Prevent Starter Level Resetting]
+type = TeamMapSet
+trigger1 = !(map(ComboStateCheck) && map(StarterLevel))
+map = "HasLevel"
+value = 0
+ignorehitpause = 1
+persistent = 1
+
+;=============================================================================
+;JORMUNGANDR Hitstun Scaling System
+[State -2, JDR UNTECH DECAY]
+type 		= TeamMapSet
+trigger1 		= !map(ComboStateCheck)
+map 		= "untechMod"
+value 		= 1
+ignorehitpause 	= 1
+persistent		= 1
+[State -2, JDR UNTECH DECAY]
+type 		= MapAdd
+trigger1 		= map(ComboStateCheck) && map(ComboTimer) > 0 && map(UntechMod) > 0
+triggerall		= map(ComboTimer) % 180 = 0
+map 		= "untechMod"
+value 		= -0.15
+ignorehitpause 	= 1
+persistent		= 1
+;=============================================================================
+
+;===============================================================================
 ; ------- DAMAGE PRORATION --------
 ;===============================================================================
 [State -2, Combo Rate Calculation - Normal Hit]
