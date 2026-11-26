@@ -2070,11 +2070,7 @@ trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
 map = "L_stack_NIA"
 value = -1
 
-[State 1000, M Stack Decrement]
-type = MapAdd
-trigger1 = !IsHelper && map(M_stack_NIA) > 0 && time = 0
-map = "M_stack_NIA"
-value = -1
+; M stack decrement is in state 1321 - j.214C Crash Landing at the end since we need to decrement after the last hitdef is triggered
 
 [State 1000, HitOverride]
 type = HitOverride
@@ -2098,7 +2094,7 @@ ignorehitpause = 1
 
 ; ==========================================================
 
-;j.214C EX Crash Landing HIT
+;j.214C Crash Landing HIT
 [Statedef 1321]
 type = S
 movetype= A
@@ -2191,22 +2187,61 @@ type = TargetBind
 trigger1 = AnimElem = 6
 pos = 23.5, 14.0
 
-[state 1321, Bind 7]
-type = TargetBind
-trigger1 = AnimElem = 7
-pos = 38.25, -1.5
-
 [state 1321, Hurt]
 type = TargetLifeAdd
 trigger1 = AnimElem = 1
 trigger2 = AnimElem = 3
-trigger3 = AnimElem = 5
 value = -1000
 
-[state 1321, Throw]
+[state 1321, Combo Counter]
+type = HitAdd
+trigger1 = AnimElem = 1
+trigger2 = AnimElem = 3
+value = 1
+
+[State 0, JORMUNGANDR DEFAULT HITDEF, STANDARD]
+type 				= HitDef
+trigger1 				= !movecontact && !movereversed && map(M_stack_NIA) = 0
+;===============================
+damage 				= 1000
+;===============================
+attr 				= S,NA
+hitflag 				= MAFD
+priority = 1, Hit 
+;===============================
+sparkno 				= 1
+sparkxy 				= -p2dist x * 0.25, -70
+hitsound 				= 0,7
+;===============================
+air.velocity 			= -7, 0
+
+
+[State 0, JORMUNGANDR DEFAULT HITDEF, M STACK]
+type 				= HitDef
+trigger1 				= !movecontact && !movereversed && map(M_stack_NIA) > 0
+;===============================
+damage 				= 1000
+;===============================
+attr 				= S,NA
+hitflag 				= MAFD
+priority = 1, Hit 
+;===============================
+sparkno 				= 1
+sparkxy 				= -p2dist x * 0.25, -70
+hitsound 				= 0,7
+;===============================
+air.velocity 			= 0, 0
+
+[State 1321, Throw]
 type = TargetState
-trigger1 = AnimElem = 7
-value = 5100
+trigger1 = AnimElem = 8
+value = 1323
+
+[State 1000, M Stack Decrement]
+type = MapAdd
+trigger1 = !IsHelper && AnimTime = 0 && map(M_stack_NIA) > 0 ; Need to decrement after the second hitdef has been triggered
+map = "M_stack_NIA"
+value = -1
 
 [state 1321, State End] 
 type = ChangeState
@@ -2214,12 +2249,11 @@ trigger1 = AnimTime = 0
 value = 0
 ctrl = 1
 
-; j.214C P2 Getting Trown
+; j.214C P2 Getting Thrown
 [Statedef 1322]
-type = A
+type = L
 movetype = H
 physics = N
-velset = 0,0
 
 [State 1322, 1]
 type = ChangeAnim2
@@ -2230,8 +2264,7 @@ value = 1318
 [Statedef 1323]
 type = L
 movetype = H
-physics = C
-velset = 0,0
+physics = N
 poweradd = 40
 anim = 5080
 
@@ -2239,6 +2272,12 @@ anim = 5080
 type = VelAdd
 trigger1 = 1
 y = .4
+
+[State 1303, 4] ;Hit ground
+type = SelfState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 5111
 
 ;---------------------------------------------------------------------------
 ; j.214C Landing
