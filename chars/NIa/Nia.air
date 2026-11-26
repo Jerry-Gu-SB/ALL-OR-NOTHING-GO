@@ -2126,8 +2126,8 @@ Clsn2: 2
   Clsn2[1] = -89, -271, 117, 32
 610,6, 0,0, 2
 
-; j.214C ssuccess
-[Begin Action 1217]
+; j.214C success
+[Begin Action 1317]
 Clsn1: 1
   Clsn1[0] = -83, -206, 249, 33
 1303,0, 0,0, 6
@@ -2142,6 +2142,15 @@ Clsn1: 1
 1303,0, 0,0, 6
 12,6, 0,0, 3
 12,5, 0,0, 4
+
+; j.214C P2 Hit
+[Begin Action 1318]
+610,4, 0,0, 6
+610,5, 0,0, 5
+610,4, 0,0, 4
+610,5, 0,0, 4
+610,3, 0,0, 6
+610,5, 0,0, 8
 
 ; think you might need this if they get cought in the air
 [Begin Action 1302]

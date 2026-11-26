@@ -164,10 +164,11 @@ trigger1 = var(1)
 ;j214C - Crash Landing
 [State -1]
 type = ChangeState
-value = 1315
+value = 1320
 triggerall = command = "214C" && statetype = A
 triggerall = power >= 1000
 trigger1 = var(1)
+
 ;EX Hug of Destruction!
 [State -1]
 type = ChangeState
