@@ -323,7 +323,7 @@ sparkxy 				= -p2dist x * 0.25, -50
 hitsound                = s1,7
 guardsound 			= 6,0
 ;===============================
-ground.hittime 		= 40
+ground.hittime 		= 44
 ground.slidetime		= 16
 air.hittime 			= 40
 down.hittime 			= 10

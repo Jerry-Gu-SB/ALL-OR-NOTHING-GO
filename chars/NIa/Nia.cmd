@@ -164,7 +164,7 @@ trigger1 = var(1)
 ;j214C - Crash Landing
 [State -1]
 type = ChangeState
-value = 1320
+value = 1315
 triggerall = command = "214C" && statetype = A
 triggerall = power >= 1000
 trigger1 = var(1)
@@ -246,12 +246,12 @@ trigger1 = ctrl || (stateno = [200,233] || stateno = [400,440]) && movecontact
 trigger2 = stateno = 101 
 
 ;6A
-[State -1, 3C]
+[State -1, 6A]
 type = ChangeState
 value = 670
 triggerall = !ishelper
 triggerall = !AIlevel
-triggerall = command = "A" && command = "holdfwd"
+triggerall = command = "a" && command = "holdfwd"
 triggerall = command != "holddown"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = [200,225] || stateno = [400,440]) && movecontact
