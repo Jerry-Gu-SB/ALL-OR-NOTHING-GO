@@ -1,5 +1,5 @@
 ;---------------------------------------------------------------------------
-;236A: Maximun missle
+;236A: Maximum missle
 [Statedef 1000]
 type    = S
 movetype= A
@@ -15,7 +15,7 @@ facep2 = 1
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -132,7 +132,7 @@ facep2 = 1
 ; =================== NIA STACK LOGIC =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -401,7 +401,7 @@ value = 1212
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -611,7 +611,7 @@ ctrl = 1
 ; =================== NIA STACKS =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -841,7 +841,7 @@ ctrl = 0
 ; =================== NIA STACK LOGIC =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -1235,7 +1235,7 @@ ctrl = 0
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -1415,7 +1415,7 @@ value = 1304
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -1727,7 +1727,7 @@ value = 1314
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -2066,7 +2066,7 @@ value = 1324
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -2388,7 +2388,7 @@ ctrl = 1
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -2631,7 +2631,7 @@ ctrl = 1
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -2972,7 +2972,7 @@ ctrl = 1
 ; =================== L STACK ARMOR =========================
 [State 1000, L Stack Decrement]
 type = MapAdd
-trigger1 = !IsHelper && map(L_stack_NIA) > 0 && time = 0
+trigger1 = trigger1 = !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0
 map = "L_stack_NIA"
 value = -1
 
@@ -3215,7 +3215,7 @@ value = -500
 type 		= MapSet
 trigger1 = Time = 0
 map 		= "L_stack_NIA"
-value 		= 4
+value 		= 3
 
 [State 200, ChangeState]
 type = ChangeState
@@ -3268,7 +3268,7 @@ value = -500
 type 		= MapSet
 trigger1 = Time = 0
 map 		= "M_stack_NIA"
-value 		= 4
+value 		= 3
 
 [State 200, ChangeState]
 type = ChangeState
@@ -3411,7 +3411,7 @@ value 		= 0
 
 [State -4, Red Tint]
 type 		= PalFX
-trigger1    = !IsHelper && map(L_stack_NIA) > 1
+trigger1    = !IsHelper && map(L_stack_NIA) > 0
 time        = 30
 add         = 100, 0, 0
 
@@ -3506,7 +3506,7 @@ trigger1 = Time >= 30 ; clean up helper once cut-in finishes
 ; Red Afterimage
 [State -4, Red afterimage]
 type = AfterImage
-trigger1 = !IsHelper && RoundTime % 10 = 0 && map(M_stack_NIA) > 1
+trigger1 = !IsHelper && RoundTime % 10 = 0 && map(M_stack_NIA) > 0
 time = 25
 length = 60
 TimeGap  = 1
@@ -3518,7 +3518,8 @@ palcontrast = 255,20,20
 [State -2, Debug Info]
 type = DisplayToClipboard
 trigger1 = 1
-text = "M_stack_NIA %f"
-params = map(M_stack_NIA)
+text = "L_stack_NIA %f Nia Can't Armor %f"
+params = map(L_stack_NIA), map(NiaCannotLStackArmor)
+
 
 
