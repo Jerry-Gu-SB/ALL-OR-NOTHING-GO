@@ -132,8 +132,15 @@ trigger2 = stateno = 1210 && movecontact
 type = ChangeState
 value = 1010
 triggerall = command = "236B" && statetype != A
-trigger1 = var(1)
+trigger1 = var(1) || ctrl
 
+;throw 
+[State -1]
+type = ChangeState
+value = 800
+triggerall = command = "AB"
+triggerall = statetype != A
+trigger1 = ctrl
 
 
 ;Jump Air Grab
