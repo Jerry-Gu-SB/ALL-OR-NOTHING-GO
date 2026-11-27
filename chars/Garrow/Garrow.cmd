@@ -52,19 +52,12 @@ ignorehitpause = 1
 
 ;---------------------------------------------------------------------------
 ; Throw
-[State -1, Throw]
+[State -1]
 type = ChangeState
 value = 800
 triggerall = command = "AB"
-triggerall = statetype = S
-triggerall = ctrl
-triggerall = stateno != 100
-trigger1 = command = "holdfwd"
-trigger1 = (p2statetype = S) || (p2statetype = C)
-trigger1 = p2movetype != H
-trigger2 = command = "holdback"
-trigger2 = (p2statetype = S) || (p2statetype = C)
-trigger2 = p2movetype != H
+triggerall = statetype != A
+trigger1 = ctrl
 
 ;---------------------------------------------------------------------------
 
