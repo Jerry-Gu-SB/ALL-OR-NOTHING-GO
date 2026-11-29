@@ -1,16 +1,16 @@
 {
-  "playtime": 7820.74,
+  "playtime": 9182.99,
   "modes": {
     "training": {
       "playtime": 0,
       "clear": 0
     },
     "netplayversus": {
-      "playtime": 4456.33,
-      "clear": 22,
+      "playtime": 5818.58,
+      "clear": 25,
       "clearcount": {
-        "nia": 16,
-        "garrow": 6
+        "nia": 18,
+        "garrow": 7
       }
     },
     "versus": {

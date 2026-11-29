@@ -260,7 +260,6 @@ value = 670
 triggerall = !ishelper
 triggerall = !AIlevel
 triggerall = command = "a" && command = "holdfwd"
-triggerall = command != "holddown"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = [200,225] || stateno = [400,440]) && movecontact
 trigger2 = stateno = 101 

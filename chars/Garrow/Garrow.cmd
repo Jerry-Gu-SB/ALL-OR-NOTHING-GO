@@ -241,7 +241,6 @@ trigger1 = Stateno = 100
 type = ChangeState
 value = 460
 triggerall = command = "A" && command = "holdfwd"
-triggerall = command != "holddown"
 triggerall = statetype != A
 trigger1 = ctrl|| (stateno = [200,225] || stateno = [400,420]) && movecontact
 trigger2 = stateno = 100 
