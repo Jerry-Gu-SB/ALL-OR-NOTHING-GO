@@ -602,7 +602,7 @@ down.hittime 			= 10
 ground.velocity 		= -25,-9
 air.velocity 			= -26,-8
 ;===============================
-guard.ctrltime 		= 50
+guard.ctrltime 		= 29
 guard.slidetime		= 8
 guard.velocity 		= -2
 airguard.velocity 		= -2,-2
