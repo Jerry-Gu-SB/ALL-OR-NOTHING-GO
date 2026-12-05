@@ -526,7 +526,7 @@ value = 200, Random % 3
 [State 0, Vel]
 type = velset
 trigger1 = animelem=4
-x = 9
+x = 11
 
 [State 610, Camera Shake]
 type = EnvShake

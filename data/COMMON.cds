@@ -916,14 +916,14 @@ buffertime = 18
 
 [Command]
 name = "236A"
-command = ~D, F, a
+command = ~D,DF, F, a
 steptime = 7
 [Command]
 name = "236A"
 command = ~D, F, UF, a
 [Command]
 name = "236B"
-command = ~D, F, b
+command = ~D,DF, F, b
 steptime = 7
 [Command]
 name = "236B"
