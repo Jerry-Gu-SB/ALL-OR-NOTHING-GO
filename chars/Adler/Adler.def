@@ -1,0 +1,39 @@
+; Definition file for Kung Fu Man
+; Contains all the filenames needed for the character
+; Player information
+[Info]
+name = "Ernst von Adler"
+displayname = "Adler"
+versiondate = 09,30,2009    
+mugenversion = 1.0          
+author = "Ichida"         
+pal.defaults = 1
+
+[Files]
+cmd     = Adler.cmd
+cns     = Adler.cns
+st      = Adler.cns
+st2     = Helpers.cns
+st3     = -2-3.cns
+st4     = BurstHUD10.cns
+stcommon = Adler_common.cns
+sprite  = Adler.sff
+anim    = Adler.air
+sound   = Adler.snd
+movelist = Movelist.dat
+pal1 = 1_1-1.act
+pal2 = 1_1-2.act
+pal3 = 1_1-3.act
+pal4 = 1_1-4.act
+pal5 = 1_1-5.act
+pal6 = 1_1-6.act
+pal7 = 1_1-7.act
+pal8 = 1_1-8.act
+pal9 = 1_1-9.act
+pal10 = 1_1-10.act
+pal11 = 1_1-11.act
+pal12 = 1_1-12.act
+
+[Arcade]
+;intro.storyboard = intro.def
+;ending.storyboard = ending.def

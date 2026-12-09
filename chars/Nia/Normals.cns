@@ -3060,6 +3060,7 @@ value = 800,var(0)
 
 ;---------------------------------------------------------------------------
 ;parry  
+;---------------------------------------------------------------------------
 [Statedef 900]
 type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
 movetype= I                      ;Move-type: A-attack, I-idle, H-gethit
@@ -3068,9 +3069,8 @@ juggle  = 1                      ;Number of air juggle points move takes
 ctrl = 0                         ;Set ctrl (Def: no change)
 anim = 900                     ;Change animation (Def: no change)
 poweradd = (1-numhelper(3080))*15                    ;Power to add (Def: 0)
-sprpriority = 2  
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
 
-                ;Set p1's sprite layering priority to 2 (in front)
 [State 0, PlaySnd]
 type = PlaySnd
 trigger1 = !time
@@ -3083,6 +3083,10 @@ trigger1 = (GameTime%4)=0
 time = 2
 add = 64,64,64
 
+[State 1300, 1]
+type = PlaySnd
+trigger1 = !time
+value = 400, 5
 
 [State 1055, Assert]
 Type = ReversalDef
@@ -3128,9 +3132,7 @@ type = Changestate
 trigger1 = animtime = 0
 value = 0
 ctrl = 1
-
 ;---------------------------------------------------------------------------
-;parry attacj
 [Statedef 901]
 type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
 movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
@@ -3197,6 +3199,29 @@ fvar(4) = fvar(4)*0.8
 ignorehitpause = 1
 persistent = 0
 
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 900,2
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 2
+value = 902,0+random%2
+channel = 0
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 5
+
+
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 102, 0
+
 [State 200, 2]
 type = velset
 trigger1 = animelem = 3
@@ -3208,8 +3233,2132 @@ type = statetypeset
 trigger1 = Animelem = 7
 physics = A
 
+;---------------------------------------------------------------------------
+[Statedef 902]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                     ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 902                       ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*90                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 900,]
+type = removeexplod
+trigger1 = Time = 0
+ID = 6900
+
+[State 203, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(70), 10                   ;Damage that move inflicts, guard damage
+animtype = Medium                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = MA                   ;Flags on how move is to be guarded against
+hitflag = MAFD                   ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 8, 8                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -5,-60-ceil(enemynear,p2dist y*.85)
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                 ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 7             ;Time that the opponent slides back
+ground.hittime  = 30             ;Time opponent is in hit state
+ground.velocity = 0,-12             ;Velocity at which opponent is pushed
+guard.velocity = -5
+airguard.velocity = -1.9,0     ;Guard velocity in air (def: (air.xvel*1.5, air.yvel/2))
+air.type = high                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = 0,-12           ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 15                 ;Time before opponent regains control in air
+fall = 1
+fall.recover = 0
+guard.ctrltime = 30
+nochainID = 8000
+guard.kill = 0
+p2facing = 1
+
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.8
+ignorehitpause = 1
+persistent = 0
+
+[State 200, Damage Scaling]
+type = targetstate
+trigger1 = movehit
+value = 853
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 900,2
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 902,2
+channel = 0
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 12
+value = 0, 5
+
+[State 200, 2]
+type = posset
+trigger1 = animelem = 7
+x = enemynear,pos x - 60*(enemynear,facing)
+y = enemynear,pos y - 50
+
+[State 200, 2]
+type = turn
+trigger1 = animelem = 7
+trigger1 = p2dist x < 0
+
+[State 200, 2]
+type = velset
+trigger1 = animelem = 7
+y = -1
+
+[State 200, 2]
+type = velset
+trigger1 = movehit
+y = -3
+persistent = 0
+
+[State 200, 3]
+type = statetypeset
+trigger1 = Animelem = 15
+physics = A
+
+
+
+;---------------------------------------------------------------------------
+[Statedef 906]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                     ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 906                       ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*90                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 900,]
+type = removeexplod
+trigger1 = Time = 0
+ID = 69001
+
+[State 900,]
+type = playerpush
+trigger1 = 1
+value = 0
+
+[State 203, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(95), 10                   ;Damage that move inflicts, guard damage
+animtype = Medium                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = MA                   ;Flags on how move is to be guarded against
+hitflag = MAFD                   ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 7, 15                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -10, -90            ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                 ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 7             ;Time that the opponent slides back
+ground.hittime  = 30             ;Time opponent is in hit state
+ground.velocity = 0,-12             ;Velocity at which opponent is pushed
+guard.velocity = -5
+airguard.velocity = -1.9,0     ;Guard velocity in air (def: (air.xvel*1.5, air.yvel/2))
+air.type = high                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = 0,-12           ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 15                 ;Time before opponent regains control in air
+fall = 1
+fall.recover = 1
+fall.recovertime = 30
+guard.ctrltime = 30
+nochainID = 8000
+guard.kill = 0
+envshake.time = 10
+envshake.freq = 60
+envshake.ampl = 5
+p2facing = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.8
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 900,2
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 2
+value = 902,0+random%2
+channel = 0
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 5
+
+[State 1200, 6]
+type = explod
+trigger1 = animelem = 1
+anim = 6970
+id = 6970
+pos = 20, -65
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+removeongethit = 1
+persistent = 1
+scale = 0.11,0.31
+pausemovetime = 9999
+supermovetime = 9999
+
+[State 1200, 6]
+type = explod
+trigger1 = animelem = 2
+anim = 6150
+id = 6150
+pos = 0, 20
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+removeongethit = 1
+persistent = 1
+scale = 0.4,0.4
+pausemovetime = 9999
+supermovetime = 9999
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 102, 0
+
+[State 200, 2]
+type = velset
+trigger1 = animelem = 3
+x = 9
+y = -2
+
+[State 200, 3]
+type = statetypeset
+trigger1 = Animelem = 7
+physics = A
+
+;---------------------------------------------------------------------------
+[Statedef 905]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= I                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 905                     ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*15                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 215, Effect]
+type = PalFX
+trigger1 = animelemtime(2)<0
+trigger1 = (GameTime%4)=0
+time = 2
+add = 64,64,64
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 400, 5
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = !time
+value = 901, 0+random%2
+channel = 0
+
+[State 1055, Assert]
+Type = ReversalDef
+trigger1 = animelemtime(2)<0
+reversal.attr = SCA, AA,AT
+NumHits = 0
+Pausetime = 0,0
+HitSound = S6,0
+SparkNo = 40
+SparkXY = 55,0
+p1stateno = 912
+ignorehitpause = 1
+
+[State 1055, Assert]
+type = hitoverride
+trigger1 = animelemtime(2)<0
+attr = SCA, AP
+ignorehitpause = 1
+stateno = 913
+
+[State 900,]
+type = Explod
+trigger1 = Time = 0
+anim = 950
+pos = 30, -50
+scale = 0.5, 0.5
+postype = p1
+facing = 1
+vfacing = 1
+removetime = -2
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 5
+ontop = 0
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 1200, 6]
+type = explod
+trigger1 = !time
+anim = 6450
+id = 6450
+pos = -5, -50
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+scale = 0.4,0.4
+pausemovetime = 9999
+supermovetime = 9999
+
 [State 300, 3]
 type = Changestate
 trigger1 = animtime = 0
 value = 0
 ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 907]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                     ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 907                       ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*90                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 900,]
+type = removeexplod
+trigger1 = Time = 0
+ID = 69001
+
+[State 203, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(70), 10                   ;Damage that move inflicts, guard damage
+animtype = Medium                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = MA                   ;Flags on how move is to be guarded against
+hitflag = MAFD                   ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 8, 8                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -5,-60-ceil(enemynear,p2dist y*.85)
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                 ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 7             ;Time that the opponent slides back
+ground.hittime  = 30             ;Time opponent is in hit state
+ground.velocity = 0,-12             ;Velocity at which opponent is pushed
+guard.velocity = -5
+airguard.velocity = -1.9,0     ;Guard velocity in air (def: (air.xvel*1.5, air.yvel/2))
+air.type = high                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = 0,-12           ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 15                 ;Time before opponent regains control in air
+fall = 1
+fall.recover = 0
+guard.ctrltime = 30
+nochainID = 8000
+guard.kill = 0
+p2facing = 1
+
+
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.8
+ignorehitpause = 1
+persistent = 0
+
+[State 200, Damage Scaling]
+type = targetstate
+trigger1 = movehit
+value = 853
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 900,2
+
+[State 200, 3]
+type = playsnd
+trigger1 = animelem = 1
+value = 902,2
+channel = 0
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = animelem = 12
+value = 0, 5
+
+[State 1200, 6]
+type = explod
+trigger1 = animelem = 1
+anim = 6970
+id = 6970
+pos = 35, -77
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+removeongethit = 1
+persistent = 1
+scale = 0.11,0.31
+pausemovetime = 9999
+supermovetime = 9999
+
+[State 200, 2]
+type = posset
+trigger1 = animelem = 7
+x = enemynear,pos x - 60*(enemynear,facing)
+y = enemynear,pos y - 50
+
+[State 200, 2]
+type = turn
+trigger1 = animelem = 7
+trigger1 = p2dist x < 0
+
+[State 200, 2]
+type = velset
+trigger1 = animelem = 7
+y = -1
+
+[State 200, 2]
+type = velset
+trigger1 = movehit
+y = -3
+persistent = 0
+
+[State 200, 3]
+type = statetypeset
+trigger1 = Animelem = 15
+physics = A
+
+
+;---------------------------------------------------------------------------
+[Statedef 910]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 910                    ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 800, 2]
+type = velset
+Trigger1 = animelem = 2
+x = 8
+
+[State 1300, 1]
+type = width
+trigger1 = animelemtime(3) < 0
+player = 15,15
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype != A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(100), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70              ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6              ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 10
+envshake.freq = 70
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype = A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(105), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6             ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 15
+envshake.freq = 90
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S0,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,1
+
+[State 903,]
+type = Pause
+trigger1 = Time = 0
+time = 25
+movetime = 25
+IgnoreHitPause = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.9
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 911]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 911                  ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 912]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 912                    ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 800, 2]
+type = velset
+Trigger1 = animelem = 2
+x = 8
+
+[State 1300, 1]
+type = width
+trigger1 = animelemtime(3) < 0
+player = 15,15
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype != A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(100), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70              ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6              ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 10
+envshake.freq = 70
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype = A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(105), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6             ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 15
+envshake.freq = 90
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S0,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,1
+
+[State 903,]
+type = Pause
+trigger1 = Time = 0
+time = 25
+movetime = 25
+IgnoreHitPause = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.9
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 913]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 907                   ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+[Statedef 920]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= I                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                     ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 920                     ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*15                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,0
+
+[State 215, Effect]
+type = PalFX
+trigger1 = time < 25
+trigger1 = (GameTime%4)=0
+time = 2
+add = 64,64,64
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = !time
+value = 400, 5
+
+[State 1055, Assert]
+Type = ReversalDef
+trigger1 = animelemtime(2)<0
+reversal.attr = SCA, AA,AT
+NumHits = 0
+Pausetime = 0,0
+HitSound = S6,0
+SparkNo = 40
+SparkXY = 55,0
+p1stateno = 930
+ignorehitpause = 1
+
+[State 1055, Assert]
+type = hitoverride
+trigger1 = animelemtime(2)<0
+attr = SCA, AP
+ignorehitpause = 1
+stateno = 931
+
+[State 900,]
+type = Explod
+trigger1 = Time = 0
+anim = 950
+pos = 30, -50
+scale = 0.5, 0.5
+postype = p1
+facing = 1
+vfacing = 1
+removetime = -2
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 5
+ontop = 0
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 1200, 6]
+type = explod
+trigger1 = !time
+anim = 6450
+id = 6450
+pos = -5, -50
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+scale = 0.4,0.4
+pausemovetime = 9999
+supermovetime = 9999
+
+;---
+[State 920,]
+type = veladd
+trigger1 = anim != [900,909]
+y = Const(movement.yaccel)
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = anim = [900,909]
+y = 0
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = anim = [900,909]
+x = 0
+y = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = anim = [900,909]
+value = S40,0
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = pos y >= -10 && vel y > 0
+trigger1 = anim = 920
+value = 900
+elem = 1
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = anim = 900
+trigger1 = time > 50
+value = 900
+elem = 3
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = anim = 900
+trigger1 = time > 25
+value = 900
+elem = 2
+persistent = 0
+
+[State 0, ChangeState]
+type = ChangeState
+triggerall = anim = 900
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 925]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= I                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 925                     ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*15                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,0
+
+[State 215, Effect]
+type = PalFX
+trigger1 = time < 25
+trigger1 = (GameTime%4)=0
+time = 2
+add = 64,64,64
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = !time
+value = 400, 5
+
+[State 1055, Assert]
+Type = ReversalDef
+trigger1 = animelemtime(2)<0
+reversal.attr = SCA, AA,AT
+NumHits = 0
+Pausetime = 0,0
+HitSound = S6,0
+SparkNo = 40
+SparkXY = 55,0
+p1stateno = 926
+ignorehitpause = 1
+
+[State 1055, Assert]
+type = hitoverride
+trigger1 = animelemtime(2)<0
+attr = SCA, AP
+ignorehitpause = 1
+stateno = 927
+
+[State 900,]
+type = Explod
+trigger1 = Time = 0
+anim = 950
+pos = 30, -50
+scale = 0.5, 0.5
+postype = p1
+facing = 1
+vfacing = 1
+removetime = -2
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 5
+ontop = 0
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 1200, 6]
+type = explod
+trigger1 = !time
+anim = 6450
+id = 6450
+pos = -5, -50
+facing = 1
+sprpriority = 4
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+scale = 0.4,0.4
+pausemovetime = 9999
+supermovetime = 9999
+
+;---
+[State 920,]
+type = veladd
+trigger1 = anim != [900,909]
+y = Const(movement.yaccel)
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = anim = [900,909]
+y = 0
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = anim = [900,909]
+x = 0
+y = 0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = anim = [900,909]
+value = S40,0
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = pos y >= -10 && vel y > 0
+trigger1 = anim = 925
+value = 905
+elem = 1
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = anim = 905
+trigger1 = time > 50
+value = 905
+elem = 3
+persistent = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = anim = 905
+trigger1 = time > 25
+value = 905
+elem = 2
+persistent = 0
+
+[State 0, ChangeState]
+type = ChangeState
+triggerall = anim = 905
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 926]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 926                    ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 800, 2]
+type = velset
+Trigger1 = !time
+x = 0
+y = 0
+
+[State 1300, 1]
+type = width
+trigger1 = animelemtime(3) < 0
+player = 15,15
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype != A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(100), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70              ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6              ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 10
+envshake.freq = 70
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype = A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(105), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6             ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 15
+envshake.freq = 90
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = animelemtime(5)>=0
+y = 0.44
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S0,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,1
+
+[State 903,]
+type = Pause
+trigger1 = Time = 0
+time = 25
+movetime = 25
+IgnoreHitPause = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.9
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+triggerall = vel y >0
+trigger1 = pos y >=0
+value = 52
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 927]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 927                     ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  AnimElemTime(3) < 0
+value = SCA
+
+[State 903,G]
+type = statetypeset
+trigger1 =  AnimElemTime(3) >= 0
+physics = A
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 51
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 930]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 921                     ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 800, 2]
+type = velset
+Trigger1 = !time
+x = 0
+y = 0
+
+[State 1300, 1]
+type = width
+trigger1 = animelemtime(3) < 0
+player = 15,15
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  1
+value = SCA
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype != A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(100), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70              ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6              ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 10
+envshake.freq = 70
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype = A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(105), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -15, -70               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6             ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 15
+envshake.freq = 90
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = animelemtime(5)>=0
+y = 0.44
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S0,4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,1
+
+[State 903,]
+type = Pause
+trigger1 = Time = 0
+time = 25
+movetime = 25
+IgnoreHitPause = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.9
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+triggerall = vel y >0
+trigger1 = pos y >=0
+value = 52
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 931]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 922                      ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  AnimElemTime(3) < 0
+value = SCA
+
+[State 903,G]
+type = statetypeset
+trigger1 =  AnimElemTime(3) >= 0
+physics = A
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 51
+ctrl = 1
+;---------------------------------------------------------------------------
+[Statedef 932]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 932                      ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 100, 1]
+type = playsnd
+trigger1 = animelem = 2
+value = 0,2
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 902, 0+random%2
+channel = 0
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  AnimElemTime(6) < 0
+value = SCA
+
+[State 903,G]
+type = statetypeset
+trigger1 =  AnimElemTime(6) >= 0
+physics = A
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 400, 6
+
+[State 1200, 6]
+type = explod
+trigger1 = AnimElem = 3
+anim = 3010
+id = 3010
+pos = 80,-107
+facing = 1
+sprpriority = 3
+bindtime = 1
+ownpal = 1
+ignorehitpause = 1
+scale = 0.2,0.1
+supermovetime=99
+pausemovetime=99
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype != A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(100), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -10, -50               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6              ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 10
+envshake.freq = 70
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 202, 1]
+type = HitDef
+trigger1 = !movecontact && !movereversed
+trigger1 = enemynear,movetype = A
+attr = S, SA                     ;Attribute: Standing, Normal Attack
+damage = ceil(105), 10                   ;Damage that move inflicts, guard damage
+animtype = Heavy                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = M                   ;Flags on how move is to be guarded against
+hitflag = MAFD                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 3, 9                 ;Time attacker pauses, time opponent shakes
+sparkno = 3                      ;Spark anim no (Def: set above)
+sparkxy = -10, -50               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 4                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 28             ;Time opponent is in hit state
+ground.velocity = -7,-6             ;Velocity at which opponent is pushed
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -7,-6          ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 30                 ;Time before opponent regains control in air
+p2facing = 1
+fall = 1
+fall.recovertime = 30
+guard.ctrltime = 20
+envshake.time = 15
+envshake.freq = 90
+p2facing = 1
+nochainID = 8000
+ground.cornerpush.veloff = -10
+air.cornerpush.veloff = -10
+
+[State 903,]
+type = Pause
+trigger1 = Time = 0
+time = 25
+movetime = 25
+IgnoreHitPause = 1
+
+[State 200, Damage Scaling]
+type = varset
+trigger1 = movehit
+trigger1 = !moveguarded
+fvar(4) = fvar(4)*0.99
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 51
+ctrl = 1
+
+;---------------------------------------------------------------------------
+[Statedef 933]
+type    = A                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = N                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 933                      ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*95                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 800, 2]
+type = turn
+Trigger1 = !time
+trigger1 = p2dist x < 0
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 1
+
+[State 1, 3]
+type = playsnd
+trigger1 = time = 0
+value = 900, 2
+
+[State 903,G]
+type = NotHitBy
+trigger1 =  AnimElemTime(3) < 0
+value = SCA
+
+[State 903,G]
+type = statetypeset
+trigger1 =  AnimElemTime(3) >= 0
+physics = A
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 01"
+stateno = 951
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 903,]
+type = Helper
+trigger1 = !time
+helpertype = Normal
+name = "Reflector 02"
+stateno = 952
+facing = 1
+postype = p1
+pos = 15,-60
+sprpriority = 3
+ownpal = 1
+pausemovetime = 9999
+supermovetime = 9999
+;supermove = 1
+persistent = 0
+ignorehitpause = 1
+size.xscale = 1.0
+size.yscale = 1.0
+persistent = 0
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 51
+ctrl = 1
+
+
+
+;Reflector Effect
+[Statedef 951]
+type   = A
+ctrl   = 0
+velset = 0,0
+sprpriority = 4
+anim   = 951
+
+[State 1]
+type = AssertSpecial
+trigger1 = 1
+flag = NoShadow
+
+[State 1]
+type = angledraw
+trigger1 = 1
+value = 0
+scale = 0.45+0.055*(time), 0.45+0.055*(time)
+
+[State 1]
+type = trans
+trigger1 = time = [0,9]
+trans = addalpha
+alpha = 256, 256
+
+[State 1]
+type = trans
+trigger1 = time = [9,14]
+trans = addalpha
+alpha = 256-(time*16), 256
+
+[State 1]
+type=destroyself
+trigger1 = time >= 14
+
+
+;---------------------------------------------------------------------------
+;Reflector Effect
+[Statedef 952]
+type   = A
+ctrl   = 0
+velset = 0,0
+sprpriority = 4
+anim   = 952
+
+[State 1]
+type = AssertSpecial
+trigger1 = 1
+flag = NoShadow
+
+[State 1]
+type = angledraw
+trigger1 = 1
+value = 0
+scale = 0.35+0.055*(time), 0.35+0.055*(time)
+
+[State 1]
+type = trans
+trigger1 = time = [0,9]
+trans = addalpha
+alpha = 256, 256
+
+[State 1]
+type = trans
+trigger1 = time = [9,14]
+trans = addalpha
+alpha = 256-(time*16), 256
+
+[State 1]
+type=destroyself
+trigger1 = time >= 14

@@ -97,6 +97,13 @@ value = 900
 triggerall = command = "BC" && statetype != A
 trigger1 = var(1) || ctrl
 
+[State -1, Reflector]
+type = ChangeState
+value = 920
+triggerall = command = "BC" 
+trigger1 = var(1) || ctrl
+
+
 
 ;236A - Maximum Missile
 [State -1]
