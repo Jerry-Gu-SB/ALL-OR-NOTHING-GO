@@ -3059,6 +3059,79 @@ trigger1 = AnimElem = 4
 value = 800,var(0)
 
 ;---------------------------------------------------------------------------
+
+;parryc 
+[Statedef 899]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= I                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 1                      ;Number of air juggle points move takes
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 901                    ;Change animation (Def: no change)
+poweradd = (1-numhelper(3080))*15                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = !time
+value = S900,0
+
+[State 215, Effect]
+type = PalFX
+trigger1 = animelemtime(2)<0
+trigger1 = (GameTime%4)=0
+time = 2
+add = 64,64,64
+
+[State 1300, 1]
+type = PlaySnd
+trigger1 = !time
+value = 400, 5
+
+[State 1055, Assert]
+Type = ReversalDef
+trigger1 = animelemtime(2)<0
+reversal.attr = SCA, AA
+NumHits = 0
+Pausetime = 0,0
+HitSound = S6,0
+SparkNo = 40
+SparkXY = 55,0
+p1stateno = 910
+ignorehitpause = 1
+
+[State 1055, Assert]
+type = hitoverride
+trigger1 = animelemtime(2)<0
+attr = SCA, AP
+ignorehitpause = 1
+stateno = 911
+
+[State 900,]
+type = Explod
+trigger1 = Time = 0
+anim = 950
+pos = 30, -50
+scale = 0.5, 0.5
+postype = p1
+facing = 1
+vfacing = 1
+removetime = -2
+bindtime = -1
+supermovetime = 9999
+pausemovetime = 9999
+sprpriority = 5
+ontop = 0
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+
+[State 300, 3]
+type = Changestate
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
 ;parry  
 ;---------------------------------------------------------------------------
 [Statedef 900]
@@ -3091,7 +3164,7 @@ value = 400, 5
 [State 1055, Assert]
 Type = ReversalDef
 trigger1 = animelemtime(2)<0
-reversal.attr = SCA, AA,AT
+reversal.attr = SCA, AA
 NumHits = 0
 Pausetime = 0,0
 HitSound = S6,0

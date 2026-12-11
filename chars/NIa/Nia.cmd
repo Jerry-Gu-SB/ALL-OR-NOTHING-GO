@@ -95,9 +95,19 @@ trigger2 = stateno = 1201
 type = ChangeState
 value = 900
 triggerall = command = "BC" && statetype != A
+triggerall = command != "holddown"
 trigger1 = var(1) || ctrl
 
+
 [State -1, Reflector]
+type = ChangeState
+value = 899
+triggerall = command = "BC" && statetype != A
+triggerall = command = "holddown"
+trigger1 = var(1) || ctrl
+
+
+[State -1, air Reflector]
 type = ChangeState
 value = 920
 triggerall = command = "BC" 
