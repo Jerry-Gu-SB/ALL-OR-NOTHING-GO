@@ -1,0 +1,634 @@
+#===========================================================================
+# 214A - Scarlet Edge (Light Ground Version)
+# Unheld: Startup: 13f | Active: 5f | REcovery: 15f | On Block: -7 | ATK Level 2
+# Held 214[A]: Startup 22f | Active 5f | REcovery 11f | On Block: +3 | ATK Level 3 | Ground Bounce
+#===========================================================================
+[Statedef 1300; type: S; movetype: A; physics: N; ctrl: 0; anim: 1300; velset: 0,0;]
+
+if time = 0 {
+    map(se_super_ok) := 1; # Cancel flag: 1 = EX & Super Cancelable (Ground only)
+    map(se_contact) := 0; # reset hit block relay, 0 = none, 1 = fireball hit, 2 = fireball blocked (for convergence)
+    map(se_charge) := 0; # 0 = unheld
+    velSet{x:5.5; y: -8.5} # Move forward slightly into leap and vertical launch
+}
+
+# Anti-projectile invulnerability & pushbox during lunge
+if time >= 2 && time <= 14 {
+    notHitBy{value: , NP, SP, HP; time: 1} # Immune to Normal, Special, and Heavy projectiles
+    playerPush{value: 0} # Passes past projectile helper type things
+}
+
+# Airborne at Frame 2
+if time = 2 {
+    stateTypeSet{statetype: A; physics: A} # Change to airborne and enable gravity
+}
+
+if p2Dist x <= 15 {
+    velSet{x:0} # stop horizontal movement when close to opponent
+}
+
+# Transition to air fireball release at apex (frame 10 -> fires at frame 13)
+if time = 10 || vel y > 0 {
+    changeState{value: 1305; ctrl: 0} # Shift to air fireball state at jump apex, ctrl locked to auto-execute attack
+}
+
+#===========================================================================
+# j.214A - Start - Air Charge Check & Skip
+#===========================================================================
+[Statedef 1305; type: A; movetype: A; physics: A; ctrl: 0; anim: 1305;]
+# Note: NO velset = 0, 0 here so momentum carries over
+# anim: 1305 is the wind up animation for the light fireball
+
+if time = 0 {
+    map(se_super_ok) := 0; # Air versions are NOT Super Cancelable
+    map(se_contact) := 0; # 0 = none, 1 = fireball hit, 2 = fireball blocked (for convergence)
+    map(se_charge) := 0;
+
+    #  if coming form a jump (not ground 1300, apply anti-anti-air skip)
+    if prevStateNo != 1300 {
+        velSet{x: 2.5; y: -3.5}
+    }
+}
+
+# --- HALT MOMENTUM ONCE CHARGED (At Frame 15) ---
+if time = 15 {
+    velSet{x:0; y: 0} # Freeze momentum when fully charged
+    stateTypeSet{physics: N} # Lock character in mid-air while holding full charge
+    ignoreHitPause{
+        palFX{time: 8; add: 120, 120, 40} # Full charge flash effect
+    }
+    playSnd{value: 3000, 1} # Full charge sound effect
+}
+
+# Branch 1: Released early -> Uncharged Fireball (Keeps Moving)
+if time >= 2 && command != "HOLD_A" && time < 15 {
+    changeState{value: 1306} # Transition into uncharged fireball state
+}
+
+# Branch 2: Held past threshold -> Charged Fireball (Stays Frozen)
+if (command != "HOLD_A" && time >= 15) || time >= 25 {
+    changeState{value: 1307} # Transition into charged fireball state
+}
+
+# --- LANDING SAFETY CHECK (In case they hit the floor before Time = 15) ---
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1308} # Transition into recovery state
+}
+
+
+#===========================================================================
+# j.214A - Uncharged Light Fireball (Maintains Jump Arc / Anti-Anti Air)
+#===========================================================================
+[Statedef 1306; type: A; movetype: A; physics: A; ctrl: 0; anim: 1305;]
+
+# small upward/forward air skip if executed directly from a jump
+if time = 0 {
+    map(se_super_ok) := 0; # Not Super Cancelable
+    map(se_charge) := 0; # unheld flag
+    # Small upward/forward skip to avoid anti-air attacks
+    if prevStateNo != 1305 {
+        velSet{x: 2.5; y: -3.5} 
+    }
+}
+
+# --- Spawn the light fireball helper ---
+if animElem = 3 {
+    helper {
+        helpertype: normal;
+        name: "Scarlet Edge Fireball (Light)";
+        id: 1360;
+        stateno: 1360;
+        pos: 60, -35;
+        postype: p1;
+        keyctrl: 0;
+        ownpal: 1;
+    }
+}
+
+# Grounded version should transition into fixed 15f landing recovery (for our -7 on block)
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1308} # Transition into recovery state
+}
+
+# Air version recovers early before landing -> plus on block  
+if animTime = 0 {
+    changeState{value: 45; ctrl: 1}
+}
+
+#===========================================================================
+# j.214A - Charged Light Fireball (Halt Mid-Air Momentum)
+#===========================================================================
+[Statedef 1307; type: A; movetype: A; physics: N; ctrl: 0; anim: 1305; velset: 0, 0;]
+
+if time = 0 {
+    map(se_super_ok) := 0; # Not Super Cancelable
+    map(se_charge) := 1; # held flag, used to let fireball helper trigger ground bounce and blockstun
+    palFX{time: 12; add: 80, 20, 20} # Charged release flash effect
+    playSnd{value: 3000, 1} # Charged release sound
+}
+
+if animElem = 3 {
+    helper {
+        helpertype: normal;
+        name: "Scarlet Edge Charged Fireball (Light)";
+        id: 1360;
+        stateno: 1360;
+        pos: 60, -35;
+        postype: p1;
+        keyctrl: 0;
+        ownpal: 1;
+    }
+}
+
+# reenabling gravity on fireball throw so character lands into recovery
+if animTime = 0 {
+    stateTypeSet{physics: A} # Re-enable gravity after charged release
+}
+
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1308}
+}
+
+if animTime = 0 {
+    stateTypeSet{physics: A}
+    changeState{value: 45; ctrl: 1}
+}
+
+#===========================================================================
+# 214L - Landing Recovery (Enforce 15f REcovery & -7 on Block)
+# Unheld (map(se_charge) = 0): 15f Recovery (-7 on block)
+# Held (map(se_charge) = 1): 11f recovery (+3 on block)
+#===========================================================================
+[Statedef 1308; type: S; movetype: I; physics: S; ctrl: 0; anim: 47; velset: 0, 0;]
+
+if time = 0 {
+    posSet{y: 0} # Snap to ground surface
+}
+
+# 15 recovery frames after landing
+if (map(se_charge) = 0 && time >= 15) || (map(se_charge) = 1 && time >= 11) {
+    changeState{value: 0; ctrl: 1} # Return to idle after recovery
+}
+
+#===========================================================================
+# 214B - Scarlet Edge (Medium Ground Version)
+# Unheld: Startup 27f | Active 5f | Recovery 10f | On Block: +4 | ATK Level 3
+# Held [214B]: Startup 32f | Active 5f | Recovery 12f | On Block: +4 | Overhead | Ground Bounce
+#===========================================================================
+[Statedef 1310; type: S; movetype: A; physics: N; ctrl: 0; anim: 1310; velset: 0, 0;]
+
+if time = 0 {
+    map(se_super_ok) := 1; # Ground version: EX & Super Cancelable
+    map(se_contact) := 0; # Reset hit/block relay, 0 = none, 1 = fireball hit, 2 = fireball blocked (for convergence)
+    map(se_charge) := 0; # 0 = Unheld
+    velSet{x: 4.5; y: -10.5}
+}
+
+# Airborne at Frame 2 (NOTE: No anti-projectile invulnerability on B/C; vulnerable to anti-airs)
+if time = 2 {
+    stateTypeSet{statetype: A; physics: A} # Change to airborne and enable gravity
+}
+
+if p2Dist x <= 15 {
+    velSet{x: 0} # stop horizontal movement when close to opponent
+}
+
+# Enter Charge/Fireball window on jump apex
+if time = 16 || vel y > 0 {
+    changeState{value: 1315; ctrl: 0} # Shift to air fireball state at jump apex, ctrl locked to auto-execute attack
+}
+
+#===========================================================================
+# j.214B - Start - Air Charge Check & Skip
+#===========================================================================
+[Statedef 1315; type: A; movetype: A; physics: N; ctrl: 0; anim: 1304;]
+
+if time = 0 {
+    map(se_super_ok) := 0; # Air versions are NOT Super Cancelable
+    map(se_contact) := 0; # 0 = none, 1 = fireball hit, 2 = fireball blocked (for convergence)
+    
+    if prevStateNo = 1310 {
+        fvar(1) := vel x;
+        fvar(2) := vel y;
+    } else {
+        fvar(1) := 2.0;
+        fvar(2) := -3.0;
+    }
+    velSet{x: 0; y: 0} # Freeze momentum while charging
+}
+
+# Small float hover bob during charge
+if time >= 1 {
+    velSet{x: 0; y: 0.35 * sin(time * 0.15)} # Small float bob while charging
+}
+
+# Full charge reached at frame 13 (Total startup = 32f for 214[B])
+if time = 13 {
+    ignoreHitPause{
+        palFX{time: 8; add: 120, 120, 40} # Full charge flash effect
+    }
+    playSnd{value: 3000, 1} # Full charge sound effect
+}
+
+# Branch 1: Released early -> Uncharged Medium Fireball (Startup 27f)
+if time >= 1 && command != "HOLD_B" && time < 13 {
+    changeState{value: 1316} # Transition into uncharged fireball state
+}
+
+# Branch 2: Held past threshold -> Charged Overhead / Ground Bounce Fireball (Startup 32f)
+if (command != "HOLD_B" && time >= 13) || time >= 45 {
+    changeState{value: 1317} # Transition into charged fireball state
+}
+
+if vel y > 0 && pos y >= 2 {
+    changeState{value: 1318} # Transition into landing recovery if they hit the floor before releasing
+}
+
+#===========================================================================
+# j.214B - Uncharged Medium Fireball (+4 on Block, Knockdown)
+#===========================================================================
+[Statedef 1316; type: A; movetype: A; physics: A; ctrl: 0; anim: 1304;]
+
+if time = 0 {
+    map(se_super_ok) := 0; # Not Super Cancelable
+    map(se_charge) := 0; # Unheld
+    velSet{x: fvar(1); y: fvar(2)}
+}
+
+if time = 3 {
+    helper {
+        helpertype: normal;
+        name: "Scarlet Edge Fireball (Medium)";
+        id: 1360;
+        stateno: 1360;
+        pos: 65, -40;
+        postype: p1;
+        keyctrl: 0;
+        ownpal: 1;
+    }
+}
+
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1318} # Transition into landing recovery if they hit the floor before releasing
+}
+
+if animTime = 0 {
+    changeState{value: 45; ctrl: 1} # Transition back to jump fall after fireball release
+}
+
+#===========================================================================
+# j.214B - Charged Medium Fireball (+4 on Block, Overhead / Ground Bounce)
+#===========================================================================
+[Statedef 1317; type: A; movetype: A; physics: A; ctrl: 0; anim: 1315;]
+
+if time = 0 {
+    map(se_super_ok) := 0;
+    map(se_charge) := 1; # Held flag for overhead / ground bounce
+    velSet{x: fvar(1) * 0.5; y: fvar(2)}
+    ignoreHitPause{
+        palFX{time: 12; add: 100, 40, 20} # Charged release flash effect
+    }
+}
+
+if time = 3 {
+    helper {
+        helpertype: normal;
+        name: "Scarlet Edge Charged Fireball (Medium)";
+        id: 1360;
+        stateno: 1360;
+        pos: 65, -40;
+        postype: p1;
+        keyctrl: 0;
+        ownpal: 1;
+    }
+}
+
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1318}
+}
+
+if animTime = 0 {
+    changeState{value: 45; ctrl: 1}
+}
+
+#===========================================================================
+# 214B / 214[B] - Landing Recovery (10f Unheld / 12f Held, +4 on Block)
+#===========================================================================
+[Statedef 1318; type: S; movetype: I; physics: S; ctrl: 0; anim: 47; velset: 0, 0;]
+
+if time = 0 {
+    posSet{y: 0}
+}
+
+# 10f recovery for unheld 214B, 12f recovery for held 214[B]
+if (map(se_charge) = 0 && time >= 10) || (map(se_charge) = 1 && time >= 12) {
+    changeState{value: 0; ctrl: 1} # Return to idle after recovery
+}
+
+#===========================================================================
+# 214H/C - Scarlet Edge (EX Version)
+# Startup: (7f rising hit) 15f fireball | Active: (4f) (5f) | Recovery: 10f
+# +4 on block | Blockstun: 14f | ATK Level 3 | Super Cancelable, Anti-Projectile, Floor Bounce
+#===========================================================================
+[Statedef 1320; type: S; movetype: A; physics: N; ctrl: 0; anim: 1330; velset: 0, 0;]
+
+if time = 0 {
+    map(se_super_ok) := 1; # Super cancelable
+    map(se_contact) := 0;
+    map(se_charge) := 2; # 2 = EX version flag
+    powerAdd{value: -500} # adjust as needed
+    velSet{x: 8.5; y: -9.5} # leap past half screen, neutral skip
+
+    # EX Startup Flash Explod, Blink, and Sound
+    ignoreHitPause{
+        explod {
+            anim: 6114;
+            id: 6114;
+            postype: p1;
+            pos: 0, -75;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 4;
+            ownpal: 1;
+            scale: 0.5, 0.5;
+            supermovetime: -1;
+            pausemovetime: -1;
+        }
+        palFX {
+            time: 20;
+            add: 0, 0, 52;
+            sinadd: 64, 32, 5, 3;
+        }
+        # palFX{time: 12; add: 150, 130, 0}
+    }
+    playSnd{value: 3000, 2}
+
+    # Spawn EX Move Cut-In Helper
+	helper{
+		helpertype: normal;
+		name: "EX Cut-In";
+		id: 6000;
+		stateno: 6000;
+		pos: 0, 0;
+		postype: p1;
+		ownpal: 1;
+		supermovetime: 999;
+		pausemovetime: 999;
+	}
+}
+
+# restore anti-projectile invulnerability and pushbox bypass during full leap
+if time >= 1 && time <= 16 {
+    notHitBy{value: , NP, SP, HP; time: 1}
+    playerPush{value: 0}
+}
+
+if time = 2 {
+    stateTypeSet{statetype: A; physics: A}
+}
+
+# Rising Hitbox (Startup 7f, Active 4f: frames 7-10)
+if time = 7 {
+    hitDef{
+        attr: A, SA;
+        damage: 45, 10;
+        animtype: Medium;
+        hitflag: MAF;
+        guardflag: MA;
+        pausetime: 8, 8;
+        sparkno: -1;
+        guard.sparkno: -1;
+        ground.type: High;
+        ground.slidetime: 14;
+        ground.hittime: 16;
+        guard.hittime: 14;
+        guard.ctrltime: 14;
+        ground.velocity: -3, -6.5;
+        air.velocity: -3, -6.5;
+        fall: 1;
+        fall.recover: 0;
+    }
+}
+
+# Stop horizontal leap in front of opponent to connect fireball
+if p2Dist x <= 25 && time >= 8 {
+    velSet{x: 1.5}
+}
+
+# Transition to EX fireball throw at frame 12 (fire at frame 15)
+if time = 12 {
+    changeState{value: 1326; ctrl: 0}
+}
+
+#===========================================================================
+# j.214H/C - EX Air Fireball Release (also used for 214H apex follow up)
+#===========================================================================
+[Statedef 1326; type: A; movetype: A; physics: A; ctrl: 0; anim: 1315;]
+
+if time = 0 {
+    map(se_charge) := 2; # ex flag
+    # Only triggers if done raw in air (j.214H), not when transitioning from 1320 to here
+    if prevStateNo != 1320 {
+        map(se_super_ok) := 0; # Air versions not super canceable
+        powerAdd{value: -500}
+        velSet{x: 3.0; y: -3.5}
+
+        ignoreHitPause {
+            explod {
+				anim: 6114;
+				id: 6114;
+				postype: p1;
+				pos: 0, -75;
+				facing: 1;
+				sprpriority: 3;
+				bindtime: 4;
+				ownpal: 1;
+				scale: 0.5, 0.5;
+				supermovetime: -1;
+				pausemovetime: -1;
+			}
+			palFX{
+				time: 20;
+				add: 0, 0, 52;
+				sinadd: 64, 32, 5, 3;
+			}
+        }
+        playSnd{value: 3000, 0}
+
+        # Spawn EX Move Cut-In Helper
+        helper {
+            helpertype: normal;
+            name: "EX Cut-In";
+            id: 6000;
+            stateno: 6000;
+            pos: 0, 0;
+            postype: p1;
+            ownpal: 1;
+            supermovetime: 999;
+            pausemovetime: 999;
+        }
+    }
+}
+
+# Spawn EX floor-bounce fireball on frame 3 (total 15f startup from 214H)
+if animElem = 3 {
+    helper {
+        helpertype: normal;
+        name: "Scarlet Edge EX Fireball";
+        id: 1360;
+        stateno: 1360;
+        pos: 65, -40;
+        postype: p1;
+        keyctrl: 0;
+        ownpal: 1;
+    }
+}
+
+if vel y > 0 && pos y >= 0 {
+    changeState{value: 1328}
+}
+
+if animTime = 0 {
+    changeState{value: 45; ctrl: 1}
+}
+
+#===========================================================================
+# 214H - EX Landing Recovery (10f Recovery, +4 on block)
+#===========================================================================
+[Statedef 1328; type: S; movetype: I; physics: S; ctrl: 0; anim: 47; velset: 0, 0;]
+
+if time = 0 {
+    posSet{y: 0}
+}
+
+if time >= 10 {
+    changeState{value: 0; ctrl: 1}
+}
+
+#===========================================================================
+# Scarlet Edge - Projectile (Helper Object)
+#===========================================================================
+[Statedef 1360; type: A; movetype: A; physics: N; anim: 1360; velset: 6, 6;]
+
+# Projectile should clash with other projectiles
+if time = 0 {
+    hitOverride{attr: SCA, NP, SP, HP; stateno: 1365; time: -1}
+}
+
+# --- Adjust projectile speed based on performed version ---
+if time = 0 && (parent, stateNo = 1316 || parent, stateNo = 1317) {
+    velSet{x: 7.5; y: 7.5} 
+}
+
+if time = 0 && (parent, stateNo = 1326 || parent, stateNo = 1327 || parent, map(se_charge) = 2) {
+    velSet{x: 9.5; y: 9.5} # Heavy/Charged speed
+}
+
+# --- Charge size boost ---
+if parent, map(se_charge) >= 1 {
+    angleDraw{scale: 1.35, 1.35} # Increase size for charged versions
+}
+
+# --- UNHELD HITDEF (Light, Medium, Heavy Uncharged - Knockdown Ender) ---
+if time = 0 && parent, map(se_charge) = 0 {
+    hitDef {
+        attr: A, SP;
+        damage: ifelse(parent, stateNo = 1326, 80, ifelse(parent, stateNo = 1316, 70, 60)), 15;
+        animtype: Medium;
+        hitflag: MAF;
+        guardflag: MA;
+        pausetime: 8, 8;
+        sparkno: -1;
+        guard.sparkno: -1;
+        ground.type: High;
+        ground.slidetime: 14;
+        ground.hittime: 14;
+        guard.hittime: 16;
+        guard.ctrltime: 16;
+        ground.velocity: -5, -3.5;
+        air.velocity: -4, -3.5;
+        fall: 1;
+        fall.recover: 0;
+    }
+}
+
+# --- HELD HITDEF (214[A], 214[B], 214[C], Hard Knockdown + Higher Damage + More Blockstun) ---
+# NOTE: 214[B] (state 1317) sets guardflag: HA (overhead/high air)
+if time = 0 && parent, map(se_charge) = 1 {
+    hitDef {
+        attr: A, SP;
+        damage: 105, 25;
+        animtype: Heavy;
+        hitflag: MAF;
+        guardflag: ifelse(parent, stateNo = 1317, HA, MA);
+        pausetime: 10, 10;
+        sparkno: -1;
+        guard.sparkno: -1;
+        ground.type: High;
+        ground.slidetime: 18;
+        ground.hittime: 20;
+        guard.hittime: 18;
+        guard.ctrltime: 18;
+        ground.velocity: -3.5, -8.5;
+        air.velocity: -3.5, -8.5;
+        fall: 1;
+        fall.recover: 0;
+        fall.envshake.time: 10;
+        fall.envshake.ampl: 4;
+    }
+}
+
+# --- EX VERSION HITDEF (214H, +4 on block, 14f blockstun, floor bounce) ---
+if time = 0 && parent, map(se_charge) = 2 {
+    hitDef {
+        attr: A, SP;
+        damage: 85, 20;
+        animtype: Heavy;
+        hitflag: MAF;
+        guardflag: MA;
+        pausetime: 10, 10;
+        sparkno: -1;
+        guard.sparkno: -1;
+        ground.type: High;
+        ground.slidetime: 16;
+        ground.hittime: 20;
+        guard.hittime: 14;
+        guard.ctrltime: 14;
+        ground.velocity: -3.0, 9.5; # downward bounce vel
+        air.velocity: -3.0, 9.5;
+        fall: 1;
+        fall.recover: 0;
+        fall.envshake.time: 12;
+        fall.envshake.ampl: 5;
+    }
+}
+
+# let parent know of hit/block and for EX, super, convergence cancels
+ignoreHitPause {
+    if moveHit{
+        parentVarSet{v: 11; value: 1} # 1 - fireball hit
+    }
+    if moveGuarded {
+        parentVarSet{v: 11; value: 2} # 2 - fireball blocked, enable convergence
+    }
+    if moveContact {
+        changeState{value: 1365}
+    }
+}
+
+if pos y >= 0 {
+    changeState{value: 1365}
+}
+
+#===========================================================================
+# Scarlet Edge - Projectile Impact Explosion
+#===========================================================================
+[Statedef 1365; type: S; movetype: I; physics: N; anim: 1255; velset: 0, 0;]
+
+if time = 0 && pos y >= -10 {
+    posSet{y: 0} # Snap to ground surface if near floor
+}
+
+if animTime = 0 {
+    destroySelf{}
+}

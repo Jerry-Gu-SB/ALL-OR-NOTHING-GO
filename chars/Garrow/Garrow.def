@@ -6,7 +6,7 @@
 name = "Garrow"        ;Name of character
 displayname = "Garrow" ;Name of character to display
 ikemenversion = 0.99        ;Version of M.U.G.E.N character works on (X.XX)
-author = "Bentae, spiral"         ;Character author name
+author = "Bentae, spiral, jaegarhawk"         ;Character author name
 pal.defaults = 1,2,3,4,5      ;Default palettes in order of preference (up to 4)
                             ;Numbering starts from 1
 
@@ -18,6 +18,8 @@ st      = Garrow.cns
 st1      = normals.cns  
 st2      = movment.cns 
 st3      = Specials.cns          ;States
+st4      = Specials.zss      ;ZSS Replacement
+st5      =  common.zss
 stcommon = COMMON.cns      ;Common states (from data/ or motif)
 sprite  = Garrow.sff           ;Sprite
 anim    = Garrow.air           ;Animation
