@@ -1,6 +1,7 @@
 @echo off
 setlocal EnabledDelayedExpansion
-title Scarlet Veil Developer Tool
+cd /d "Ikemen_GO.exe"
+title Blood Trigger Developer Tool
 
 :: --------------------------------
 :: CONFIGURATION (assign default fallbacks here)
@@ -12,7 +13,7 @@ set "DEFAULT_STAGE=stages/dark.def"
 :menu
 cls
 echo ------------------------------
-echo Scarlet Veil Dev Tool
+echo Blood Trigger Developer Tool
 echo ------------------------------
 echo 1. Nia
 echo 2. Garrow
@@ -23,8 +24,8 @@ echo.
 
 set /p choice="Select a character (1-4): "
 
-if "%choice%"=="1" set p1_char="Nia" & goto stage_select
-if "%choice%"=="2" set p1_char="Garrow" & goto stage_select
+if "%choice%"=="1" set "p1_char=Nia" & goto stage_select
+if "%choice%"=="2" set "p1_char=Garrow" & goto stage_select
 if "%choice%"=="3" goto ch_custom
 if "%choice%"=="4" goto exit
 goto menu
@@ -149,7 +150,35 @@ echo P2 Character: %p2_dummy% (AI: %p2_ai%)
 echo Stage: %stage%
 echo.
 
-Ikemen_GO.exe -p1 "%p1_char%" -p2 "%p2_dummy%" -s "%stage%" -p1.ai %p1_ai% -p2.ai %p2_ai% -gameMode training
+:: Auto-find the .def file inside P1 and P2 character folders
+set "p1_def="
+for %%F in ("chars\%p1_char%\*.def") do (
+    if not defined p1_def set "p1_def=chars/%p1_char%/%%~nxF"
+)
+
+set "p2_def="
+for %%F in ("chars\%p2_dummy%\*.def") do (
+    if not defined p2_def set "p2_def=chars/%p2_dummy%/%%~nxF"
+)
+
+if "%p1_def%"=="" (
+    echo [ERROR] No .def file found inside chars/%p1_char%!
+    pause & goto menu
+)
+
+if "%p2_def%"=="" (
+    echo [ERROR] No .def file found inside chars/%p2_dummy%!
+    pause & goto menu
+)
+
+echo.
+echo Launching Training Mode with [%p1_char%]...
+echo P1 Character: [%p1_char%] (AI: %p1_ai%) 
+echo P2 Character: [%p2_dummy%] (AI: %p2_ai%)
+echo Stage: [%stage%]
+echo.
+
+Ikemen_GO.exe -p1 %p1_def% -p2 %p2_def% -s "%stage%" -p1.ai %p1_ai% -p2.ai %p2_ai% -gamemode training
 
 if %errorlevel% neq 0 (
     echo.
