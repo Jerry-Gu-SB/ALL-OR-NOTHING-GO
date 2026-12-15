@@ -1579,7 +1579,7 @@ value = 20, 0
 Type = NotHitBy
 Trigger1 = !time
 Value = , NT, ST, NA, SA, NP, SP
-Time = 10
+Time = 8
 
 [State 100, 1]
 type = VelSet

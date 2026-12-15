@@ -108,24 +108,24 @@ sparkxy 				= -p2dist x * 0.25, -50
 hitsound 				= s1,7
 guardsound 			= 6,0
 ;===============================
-ground.hittime 		= 45
+ground.hittime 		= 30
 ground.slidetime		= 8
-air.hittime 			= 50
+air.hittime 			= 40
 down.hittime 			= 10
-ground.velocity 		= -5,-6
+ground.velocity 		= -5,0
 air.velocity 			= -2,-7
 ;===============================
 guard.ctrltime 		= 16
 guard.slidetime		= 10
 guard.velocity 		= -9
-airguard.velocity 		= -2,-2
+airguard.velocity 		= -3,-2
 ;===============================
 ground.cornerpush.veloff	= -4
 air.cornerpush.veloff 	= -4
 down.cornerpush.veloff 	= -8
 guard.cornerpush.veloff 	= -8
 ;===============================
-fall 				= 1
+fall 				= 0
 ;===============================
 envshake.time 			= 8
 envshake.freq 			= 8
@@ -1560,7 +1560,7 @@ value = 3000, 0
 
 [State 1320, Launch velocity]
 type = VelSet
-trigger1 = Time = 0
+trigger1 = AnimElem =2
 x = 18 ; move forward slightly into leap
 y = -6 ; vertical launch upwards
 
@@ -1571,7 +1571,7 @@ x = 0
 
 [State 1320, Change to Air State]
 type = StateTypeSet
-trigger1 = Time = 2
+trigger1 = AnimElem =2
 statetype = A ; change to airborne
 physics = A ; enable gravity to fall
 

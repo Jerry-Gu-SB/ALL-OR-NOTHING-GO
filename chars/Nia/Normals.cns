@@ -1468,8 +1468,10 @@ type = HitDef
 trigger1 = !time
 attr = C,NA
 hitflag = MAF
-guardflag = LA
+guardflag = L
+priority = 2, Hit 
 animtype = Medium
+ground.TYPE 			= Trip
 damage = 475,0
 getpower = 30,0
 givepower = 20,0
@@ -1482,7 +1484,7 @@ ground.type = Trip
 ground.slidetime = 12
 ground.hittime = 14
 air.hittime = 12
-ground.velocity = -1,-4
+ground.velocity = -1,-1
 air.velocity = -2,-5
 down.velocity = -4,-2
 airguard.velocity = -6,-2
@@ -1490,10 +1492,7 @@ fall.xvelocity = 0
 fall.yvelocity = -2
 air.fall = 1
 fall = 1
-p2stateno = 5255
-p2getp1state = 0
-missonoverride = 0
-fall 				= 1
+
 
 
 [State 0, Jump Cancel]

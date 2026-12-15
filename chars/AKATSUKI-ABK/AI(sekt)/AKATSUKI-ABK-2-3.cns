@@ -1,0 +1,1112 @@
+
+[Statedef -2]
+
+
+[State 0, PowerSet]
+type = PowerSet
+trigger1 = partner,name = "hiziri"
+trigger1 = roundstate = 1
+trigger1 = power < Powermax *0.5
+value = Powermax * 0.5
+
+
+;============================
+[State -2, クリップボード]
+type = DisplayToClipboard
+trigger1 = 1
+text = "AI=%d, 236=%d, Combo=%d, KS=%d, Guard=%d \n"
+params = var(59),var(53),var(57),var(40),var(31)
+
+[State -2, クリップボード（追加専用）]
+type = AppendToClipboard
+trigger1 = 1
+text = "dist Y=%f, Vel X=%f, Vel Y=%f, back=%d, front=%d \n"
+params = p2bodydist Y,enemynear(var(44)),vel X,enemynear(var(44)),vel Y,enemynear(var(44)),backedgebodydist,frontedgebodydist
+
+[State -2, 常駐ヘルパー呼び出し]
+type = Helper
+trigger1 = NumHelper(46000) = 0
+stateno = 46000
+ID = 46000
+keyctrl = 0
+postype = p1
+supermovetime = 99999999
+pausemovetime = 99999999
+ownpal = 1
+IgnoreHitPause = 1
+
+;-------------------------------------------------------------------------------
+;オプション
+[State -2,演出の変更]
+type = VarSet
+trigger1 = RoundsExisted = 0
+trigger1 = RoundState = 0
+var(50) = 0
+;var(50) = 0にするとアカツキ風の演出になります
+;var(50) = 0以外にするとエヌアイン風の演出になります
+;自分の好みに合わせてお使い下さい
+
+;-------------------------------------------------------------------------------
+;以下、弄ったら電光機関解放
+;-------------------------------------------------------------------------------
+
+;いろいろ初期化(変数)
+[State -2,キャンセルフラグ初期化]
+type = VarSet
+trigger1 = var(17) != 0
+trigger1 = Movetype != A
+var(17) = 0
+
+[State -2,汎用変数初期化]
+type = VarRangeSet
+trigger1 = movetype != A
+triggerall = stateno != 45
+triggerall = stateno != 50
+triggerall = stateno != 180
+triggerall = stateno != [190,194]
+value = 0
+first = 0
+last = 4
+
+[State -2,汎用変数初期化]
+type = VarRangeSet
+triggerall = movetype != A
+trigger1 = stateno != [190,195]
+fvalue = 0
+first = 0
+last = 4
+
+;-------------------------------------------------------------------------------
+;ダメージボイス
+
+[State -2 ,ダメージボイス1]
+Type = PlaySnd
+triggerall = Alive = 1
+triggerall = Time = 1
+triggerall = (StateNo = 5000 || StateNo = 5010 || StateNo = 5020)
+trigger1 = Anim = 5000 || Anim = 5010 || Anim = 5020
+Value = s5000, 0
+channel = 1
+persistent = 0
+ignorehitpause = 1
+
+[State -2 ,ダメージボイス2]
+Type = PlaySnd
+triggerall = Alive = 1
+triggerall = Time = 1
+triggerall = (StateNo = 5000 || StateNo = 5010 || StateNo = 5020)
+trigger1 = Anim = 5001 || Anim = 5011 || Anim = 5021
+Value = s5000, 1
+channel = 1
+persistent = 0
+ignorehitpause = 1
+
+[State -2 ,ダメージボイス3]
+Type = PlaySnd
+triggerall = Alive = 1
+triggerall = Time = 1
+trigger1 = (StateNo = 5000 || StateNo = 5010 || StateNo = 5020)
+trigger1 = Anim = 5002 || Anim = 5012 || Anim = 5022
+trigger2 = (StateNo = 5000 || StateNo = 5010 || StateNo = 5020)
+trigger2 = Anim = 5030
+Value = s5000, 2
+channel = 1
+persistent = 0
+ignorehitpause = 1
+
+[State -2 ,ラウンド被奪取時ボイス]
+Type = PlaySnd
+triggerall = Alive = 0
+triggerall = StateNo = 5150
+trigger1 = Anim = 5140
+trigger1 = Animelem = 2
+Value = s5050, 0
+persistent = 0
+ignorehitpause = 1
+
+;-------------------------------------------------------------------------------
+;受身
+
+[State -2,受身可能フラグ初期化]
+type = VarSet
+trigger1 = var(20) != 0
+trigger1 = Movetype != H
+var(20) = 0
+
+[State -2,受身失敗フラグ]
+type = VarSet
+triggerall = var(20) = 0
+triggerall = Movetype = H
+triggerall = stateno != 5100
+trigger1 = (command = "a")
+trigger2 = (command = "b")
+trigger3 = (command = "c")
+trigger4 = (command = "x")
+trigger5 = (command = "y")
+trigger6 = (command = "z")
+var(20) = 1
+
+;-------------------------------------------------------------------------------
+;相対攻撃
+[State -2,相対攻撃判定]
+type = VarSet
+triggerall = ishelper
+triggerall = parent,StateNo != 3003
+triggerall = parent,StateNo != 3013
+triggerall = parent,StateNo != 3023
+trigger1 = EnemyNear,MoveType = A
+trigger1 = MoveType = A
+var(15) = 1
+
+[State -2,相対攻撃判定]
+type = VarSet
+triggerall = !ishelper
+triggerall = StateNo != 3003
+triggerall = StateNo != 3013
+triggerall = StateNo != 3023
+trigger1 = EnemyNear,MoveType = A
+trigger1 = MoveType = A
+var(15) = 1
+
+[State -2,被相対攻撃判定]
+type = VarSet
+trigger1 = MoveType = A
+trigger1 = EnemyNear,MoveType = A
+var(16) = 1
+
+[State -2,相対攻撃リセット]
+type = VarSet
+trigger1 = ctrl
+trigger2 = EnemyNear,ctrl
+trigger3 = EnemyNear,MoveType != A
+trigger4 = var(12) != 0
+var(15) = 0
+
+[State -2,被相対攻撃リセット]
+type = VarSet
+trigger1 = ctrl
+trigger2 = MoveType = H
+var(16) = 0
+IgnoreHitPause = 1
+
+;-------------------------------------------------------------------------------
+;ヒット数
+[State -2,ヒット数初期化]
+type = VarSet
+triggerall = var(12) != 0
+trigger1 = P2movetype != H
+var(12) = 0
+
+;-------------------------------------------------------------------------------
+;飛び道具ゲージ回収用
+[State -2,ゲージ回収]
+type = PowerAdd
+trigger1 = var(5) != 0
+value = var(5)
+
+[State -2,初期化]
+type = VarSet
+trigger1 = var(5) != 0
+var(5) = 0
+
+;===============================================================================
+;補正いろいろ
+;===============================================================================
+;-------------------------------------------------------------------------------
+[State -2,コンボ補正1]
+type = VarSet
+trigger1 = var(12) = 1
+fVar(10) = 0.75
+
+[State -2,コンボ補正2]
+type = VarSet
+trigger1 = var(12) = 2
+fVar(10) = 0.5
+
+[State -2,コンボ補正3]
+type = VarSet
+trigger1 = var(12) >= 3
+fVar(10) = 0.25
+
+;-------------------------------------------------------------------------------
+[State -2,相対攻撃補正]
+type = VarSet
+trigger1 = var(15) != 0
+fVar(11) = 1.25
+
+;-------------------------------------------------------------------------------
+[State -2,背面ヒット補正]
+type = VarSet
+TriggerAll = enemynear,movetype != H
+Trigger1 = (Facing != enemynear,Facing)
+Trigger2 = var(12) > 1
+fVar(12) = 1.5
+
+;-------------------------------------------------------------------------------
+[State -2,コンボ補正リセット]
+type = varset
+triggerall = fVar(10) != 1
+trigger1 = p2movetype != H
+fVar(10) = 1
+
+[State -2,相対攻撃補正リセット]
+type = varset
+triggerall = fVar(11) != 1
+trigger1 = var(15) = 0
+fVar(11) = 1
+
+[State -2,背面ヒット補正リセット]
+type = varset
+triggerall = fVar(12) != 1
+Trigger1 = (Facing != enemynear,Facing)
+fVar(12) = 1
+
+;===============================================================================
+;防禦関係いろいろ
+[State -2,根性補正]
+type = VarSet
+trigger1 = Life <= 250
+fVar(15) = (0.5+(Life/500) * ifelse(palno=12,2,1))
+
+;-------------------------------------------------------------------------------
+[State -2,被相対攻撃補正]
+type = VarSet
+trigger1 = var(16) != 0
+fVar(16) = 1.25
+
+;-------------------------------------------------------------------------------
+[State -2,被背面ヒット補正]
+type = VarSet
+Trigger1 = (Facing = enemynear,Facing)
+fVar(17) = 1.5
+
+;-------------------------------------------------------------------------------
+[State -2,根性補正リセット]
+type = varset
+triggerall = fVar(15) != 1
+trigger1 = Life > 250
+fVar(15) = 1
+
+[State -2,被相対攻撃補正リセット]
+type = varset
+triggerall = fVar(16) != 1
+trigger1 = Var(16) = 0
+fVar(16) = 1
+
+[State -2,被背面ヒット補正リセット]
+type = varset
+triggerall = fVar(17) != 1
+Trigger1 = (Facing != enemynear,Facing)
+fVar(17) = 1
+
+;-------------------------------------------------------------------------------
+;浮き関連
+[State -2,浮き補正ヒット数]
+type = VarAdd
+triggerall = enemynear,StateType = A
+trigger1 = MoveHit = 1
+var(18) = 1
+
+[State -2,浮き補正ヒット数初期化]
+type = VarSet
+triggerall = var(18) != 0
+trigger1 = enemynear,movetype != H
+var(18) = 0
+
+[State -2,浮き補正]
+type = varset
+trigger1 = Var(18) >= 4
+fVar(20) = 0.35*var(18)
+
+[State -2,浮き補正リセット]
+type = varset
+triggerall = enemynear,movetype != H
+trigger1 = var(18) = 0
+fVar(20) = 0
+
+;-------------------------------------------------------------------------------
+;防禦ゲージ
+[State -2,連続ガード補正リセット]
+type = VarSet
+trigger1 = MoveType != H
+fvar(24) = 1
+
+[State -2,立ちガークラゲージ蓄積]
+type = VarAdd
+triggerall = palno != 12
+triggerall = stateno = 150
+trigger1 = time = 0
+var(24) = floor(ifelse((enemy,hitdefattr=SCA,HA,HP),50,ifelse((enemy,hitdefattr=SCA,SA,SP),30,10))*fvar(24))
+ignorehitpause = 1
+
+[State -2,屈みガークラゲージ蓄積]
+type = VarAdd
+triggerall = palno != 12
+triggerall = stateno = 152
+trigger1 = time = 0
+var(24) = floor(ifelse((enemy,hitdefattr=SCA,HA,HP),50,ifelse((enemy,hitdefattr=SCA,SA,SP),30,10))*1.25*fvar(24))
+ignorehitpause = 1
+
+[State -2,空中ガークラゲージ蓄積]
+type = VarAdd
+triggerall = palno != 12
+triggerall = stateno = 154
+trigger1 = time = 0
+var(24) = floor(ifelse((enemy,hitdefattr=SCA,HA,HP),50,ifelse((enemy,hitdefattr=SCA,SA,SP),30,10))*2*fvar(24))
+ignorehitpause = 1
+
+[State -2, 防禦回復]
+Type = VarAdd
+triggerall = var(24) > 0
+triggerall = stateno != [4100,4101]
+trigger1 = (GameTime % 30 = 0)
+var(24) = -1
+ignorehitpause = 1
+
+[State -2,防禦崩壊]
+type = Changestate
+triggerall = palno != 12
+triggerall = roundstate = 2
+triggerall = stateno != [4100,4101]
+trigger1 = var(24) >= 700
+value = ifelse(StateType != A,4100,4101)
+
+[State -2, 防禦崩壊フラグON]
+Type = Varset
+triggerall = palno != 12
+triggerall = var(28) = 0
+trigger1 = stateno = [4100,4101]
+var(28) = 1
+ignorehitpause = 1
+
+[State -2, 防禦崩壊フラグOFF]
+Type = Varset
+triggerall = palno != 12
+triggerall = var(28) != 0
+trigger1 = stateno != [4100,4101]
+trigger1 = movetype != H
+var(28) = 0
+ignorehitpause = 1
+
+[State -2, 防禦ゲージリカバリ]
+Type = Varset
+trigger1 = var(28) != 0
+trigger2 = RoundState = [0,1]
+var(24) = 0
+ignorehitpause = 1
+
+[State -2, 防禦ゲージピンチ]
+type = PalFX
+triggerall = palno != 12
+triggerall = var(24) > 500
+triggerall = RoundState = 2
+trigger1 = (GameTime % 20 = 0)
+time = 10
+add = 100,50,50
+sinadd = 100,30,30,60
+invertall = 0
+IgnoreHitPause = 1
+Persistent = 4
+
+;-------------------------------------------------------------------------------
+;エフェクト消し
+[State -2, 6Z]
+type = RemoveExplod
+trigger1 = Stateno != 1010
+ID = 1011
+
+[State -2, 214X]
+type = RemoveExplod
+trigger1 = (Stateno != 1200 && Stateno != 1240)
+ID = 1205
+
+[State -2, 214X]
+type = RemoveExplod
+trigger1 = (Stateno != 1200 && Stateno != 1240)
+ID = 1206
+
+[State -2, 214Y]
+type = RemoveExplod
+trigger1 = (Stateno != 1210 && Stateno != 1250)
+ID = 1215
+
+[State -2, 214Y]
+type = RemoveExplod
+trigger1 = (Stateno != 1210 && Stateno != 1250)
+ID = 1216
+
+[State -2, 214Y]
+type = RemoveExplod
+trigger1 = (Stateno != 1210 && Stateno != 1250)
+ID = 1217
+
+[State -2, 214Z]
+type = RemoveExplod
+trigger1 = (Stateno != 1220 && Stateno != 1260)
+ID = 1225
+
+[State -2, 214Z]
+type = RemoveExplod
+trigger1 = (Stateno != 1220 && Stateno != 1260)
+ID = 1226
+
+[State -2, 214Z]
+type = RemoveExplod
+trigger1 = (Stateno != 1220 && Stateno != 1260)
+ID = 1227
+
+[State -2, 214Z]
+type = RemoveExplod
+trigger1 = (Stateno != 1220 && Stateno != 1260)
+ID = 1228
+
+[State -2, 22X]
+type = RemoveExplod
+trigger1 = Stateno != 1300
+ID = 1305
+
+[State -2, 22X]
+type = RemoveExplod
+trigger1 = Stateno != 1300
+ID = 1306
+
+[State -2, 22X]
+type = RemoveExplod
+trigger1 = Stateno != 1300
+ID = 1308
+
+[State -2, 22Y]
+type = RemoveExplod
+trigger1 = Stateno != 1310
+ID = 1315
+
+[State -2, 22Y]
+type = RemoveExplod
+trigger1 = Stateno != 1310
+ID = 1316
+
+[State -2, 22Y]
+type = RemoveExplod
+trigger1 = Stateno != 1310
+ID = 1318
+
+[State -2, 22Z]
+type = RemoveExplod
+trigger1 = Stateno != 1320
+ID = 1325
+
+[State -2, 22Z]
+type = RemoveExplod
+trigger1 = Stateno != 1320
+ID = 1326
+
+[State -2, 22Z]
+type = RemoveExplod
+trigger1 = Stateno != 1320
+ID = 1327
+
+[State -2, 22Z]
+type = RemoveExplod
+trigger1 = Stateno != 1320
+ID = 1328
+
+[Statedef -3]
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;※※※特殊カラー※※※
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;11P黒カラー
+;特攻ゲージ常時MAX
+[State -3, パワーMAX]
+Type = PowerSet
+triggerall = palno = 11
+trigger1 = alive
+value = PowerMax
+ignorehitpause = 1
+
+;12P金カラー
+
+[State -3, 攻撃力増加]
+Type = AttackMulSet
+triggerall = palno = 12
+trigger1 = alive
+value = 1.25
+ignorehitpause = 1
+
+[State -2, 体力ゲージ回復]
+Type = LifeAdd
+triggerall = palno = 12
+trigger1 = alive
+trigger1 = (GameTime % 6 = 0)
+value = 1
+ignorehitpause = 1
+
+[State -2, 特攻ゲージ回復]
+Type = PowerAdd
+triggerall = palno = 12
+trigger1 = alive
+trigger1 = (GameTime % 3 = 0)
+value = 10
+ignorehitpause = 1
+
+;===========================================================================
+;===========================================================================
+; Option(オプション設定)
+;===========================================================================
+;?AIレベル：Lv1～4まで選択可能、デフォルトLv3。
+
+[State -3, AI_VarSet]
+Type       = VarSet
+triggerall = var(59)=0
+triggerall = !ishelper
+triggerall = (movetype!=H)||(stateno=[120,159])
+triggerall = (roundstate = [1,2])
+Trigger1   = Command = "AI0"  || Command = "AI1"  || Command = "AI2"  || Command = "AI3"  || Command = "AI4"
+Trigger2   = Command = "AI5"  || Command = "AI6"  || Command = "AI7"  || Command = "AI8"  || Command = "AI9"
+Trigger3   = Command = "AI10" || Command = "AI11" || Command = "AI12" || Command = "AI13" || Command = "AI14"
+Trigger4   = Command = "AI15" || Command = "AI16" || Command = "AI17" || Command = "AI18" || Command = "AI19"
+Trigger5   = Command = "AI20" || Command = "AI21" || Command = "AI22" || Command = "AI23" || Command = "AI24"
+Trigger6   = Command = "AI25" || Command = "AI26" || Command = "AI27" || Command = "AI28" || Command = "AI29"
+Trigger7   = Command = "AI30" || Command = "AI31" || Command = "AI32" || Command = "AI33" || Command = "AI34"
+Trigger8   = Command = "AI35" || Command = "AI36" || Command = "AI37" || Command = "AI38" || Command = "AI39"
+Trigger9   = Command = "AI40" || Command = "AI41" || Command = "AI42" || Command = "AI43" || Command = "AI44"
+Trigger10  = Command = "AI45" || Command = "AI46" || Command = "AI47" || Command = "AI48" || Command = "AI49"
+Trigger11  = Command = "AI50"
+Trigger12  = NumHelper(10000)
+Trigger12  = Helper(10000),var(59)
+Trigger12  = Helper(10000),time > 5
+;Trigger13  = roundstate = 2	;常時起動用トリガー
+var(59) = 4	;AILv(1-4)
+
+;===========================================================================
+;?攻性防禦レベル：Lv0～5まで選択可能、デフォルトLv3。
+
+[state -3, KSvar]
+type = varset
+triggerall = !ishelper
+trigger1 = (var(59)>0)||(fvar(39)>0)
+var(48) = 5	;KSLv(0-5)
+
+;===========================================================================
+;?HitOverride射撃攻性スイッチ：0でOFF、1でON。デフォルトOFF。
+
+[state -3, KSvar]
+type = varset
+triggerall = !ishelper
+trigger1 = (var(59)>0)||(fvar(39)>0)
+var(38) = 0	;KS-Override(0:OFF 1:ON)
+
+;===========================================================================
+;?ゲージ技タイプ設定：0=特攻系重視型 1=バランス型(デフォルト) 2=神風重視型
+
+[state -3, HAvar]
+type = varset
+triggerall = !ishelper
+trigger1 = (var(59)>0)||(fvar(39)>0)
+var(51) = 1	;HAtype(0-2)
+
+;===========================================================================
+;===========================================================================
+;===========================================================================
+; AI用記述
+;===========================================================================
+
+[State -3, AI起動用ヘルパー]
+type=helper
+trigger1=NumHelper(10000)=0&&!ishelper
+trigger1=roundstate<=2 && alive && var(59)=0
+Trigger1=!ctrl&&stateno=0
+helpertype=normal
+name="AI"
+stateno=10000
+ID=10000
+pos=9999,9999
+pausemovetime=2147483647
+supermovetime=2147483647
+persistent = 0
+keyctrl=1
+
+;念のため↓も付けておく
+[State -3, 関係無いステートに行かないように]
+type=changestate
+trigger1= ishelper(10000)
+trigger1= stateno!=10000
+value=10000
+
+[State -3, ガード用ヘルパー]
+type=helper
+trigger1=NumHelper(50000)=0&&!ishelper
+trigger1=roundstate<=2 && alive
+helpertype=normal
+name="Guard"
+stateno=50000
+ID=50000
+pos=0,0
+pausemovetime=2147483647
+supermovetime=2147483647
+persistent = 0
+
+[state -3, Combovar]
+type = varset
+trigger1 = var(59) <= 0
+fvar(39) = 0
+
+[state -3, Combovar2]
+type = varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = var(46)=0
+triggerall = var(57)=[12,13]
+triggerall = ((enemynear(var(44)),backedgebodydist<=20)&&(frontedgebodydist<=70))
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(46) = 1
+
+[state -3, Combovar3]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(57)=1)||(var(57)=[3,5])
+triggerall = var(47) = 2
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 1
+
+[state -3, Combovar4]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(57)=2)||(var(57)=[9,10])
+triggerall = var(47) = 1
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 2
+
+[state -3, Combovar5]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(57)=1)||(var(57)=[3,7])
+triggerall = var(47) = 0
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 1
+
+[state -3, Combovar6]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(57)=2)||(var(57)=[9,10])||(var(57)=16)
+triggerall = var(47) = 0
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 2
+
+[state -3, Combovar7]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(47)=4)&&((var(57)=1)||(var(57)=[3,7]))
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 3
+
+[state -3, Combovar8]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(47)=3)&&((var(57)=2)||(var(57)=[9,10])||(var(57)=16))
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 4
+
+[state -3, Combovar9]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(47)=1)&&((var(57)=16)||((stateno=[2200,2299])&&(var(57)=8)))
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 3
+
+[state -3, Combovar10]
+Type     = Varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = (var(47)=2)&&((var(57)=[6,7])||((stateno=[2200,2299])&&(var(57)=8)))
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+var(47) = 4
+
+[state -3, Combovar11]
+type = varset
+triggerall = (var(59)>0)||(fvar(39)>0)
+triggerall = var(57)>0
+triggerall = enemynear(var(44)),time >= 1
+trigger1 = enemynear(var(44)),movetype != H
+trigger2 = enemynear(var(44)),stateno = [0,199]
+trigger3 = enemynear(var(44)),statetype = L
+trigger4 = roundstate != 2
+var(57) = 0
+
+[state -3, Combovar12]
+type = varset
+triggerall = var(59)>0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(47)>0
+trigger1 = roundstate != 2
+var(47) = 0
+
+[state -3, Combovar13]
+type = varset
+triggerall = var(59)>0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(46)>0
+trigger1 = roundstate != 2
+var(46) = 0
+
+[state -3, guardvar1]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = enemynear(var(44)),movetype = A
+triggerall = stateno = [120,159]
+trigger1 = statetype = C
+trigger1 = enemynear(var(44)),statetype = S||enemynear(var(44)),statetype = C
+var(56) = enemynear(var(44)),stateno
+ignorehitpause = 1
+
+[state -3, guardvar2]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = stateno = 12||stateno = 130||stateno=132
+trigger2 = stateno=154||stateno=155
+trigger3 = (stateno = 140 && statetype = S)
+trigger4 = (stateno = 120 && statetype = S)
+trigger5 = (stateno = 150 && statetype = S)
+trigger6 = (stateno = 151 && statetype = S)
+trigger7 = enemynear(var(44)),hitdefattr=SCA,NT,ST,HT
+var(56) = 0
+ignorehitpause = 1
+
+[state -3, guardvar3]
+type = varadd
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = var(56) != 0
+triggerall = var(55) = [200,9999]
+triggerall = var(55) != var(56)
+triggerall = time = 1
+trigger1 = enemynear(var(44)),statetype = S||enemynear(var(44)),statetype = C
+trigger1 = movetype = H
+trigger1 = life > 0
+trigger1 = stateno != [120,159]
+trigger1 = stateno != [5000,5001]
+V = 55
+value = var(56)*10000
+ignorehitpause = 1
+
+[state -3, guardvar3]
+type = varadd
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = var(56) != 0
+triggerall = var(55) = 0
+triggerall = time = 1
+trigger1 = enemynear(var(44)),statetype = S||enemynear(var(44)),statetype = C
+trigger1 = movetype = H
+trigger1 = life > 0
+trigger1 = stateno != [120,159]
+trigger1 = stateno != [5000,5001]
+V = 55
+value = var(56)
+ignorehitpause = 1
+
+[state -3, guardvar4]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = time >= 1
+trigger1 = stateno != [120,159]
+trigger1 = stateno != 5000
+var(56) = 0
+ignorehitpause = 1
+
+[state -3, 236var]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = var(53) = [0,2]
+trigger1 = movetype = H
+trigger1 = stateno != [120,159]
+trigger1 = prevstateno = [1100,1161]
+trigger1 = time = 0
+var(53) = var(53)+1
+ignorehitpause = 1
+
+[state -3, 236var2]
+type = varset
+triggerall = var(59)>0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(53)=[1,3]
+trigger1 = roundstate != 2
+var(53) = 0
+ignorehitpause = 1
+
+[state -3, 22var]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = (teammode = single)||(teammode = turns)
+trigger1 = var(50) = 0
+trigger1 = movetype = H
+trigger1 = enemynear(var(44)),movetype = A
+trigger1 = inguarddist
+trigger1 = stateno != [120,159]
+trigger1 = (prevstateno=[1300,1301])||(prevstateno=[1320,1321])
+trigger1 = time = 0
+var(50) = 1
+ignorehitpause = 1
+
+[state -3, 22var2]
+type = varset
+triggerall = var(59)>0
+triggerall = teammode = turns
+triggerall = var(50)=1
+trigger1 = roundstate != 2
+var(50) = 0
+ignorehitpause = 1
+
+[state -3, FSBSvar]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = var(52) = [0,1]
+trigger1 = movetype = H
+trigger1 = stateno != [120,159]
+trigger1 = prevstateno = [98,108]
+trigger1 = time = 1
+var(52) = var(52)+1
+ignorehitpause = 1
+
+[state -3, FSBSvar2]
+type = varset
+triggerall = var(59)>0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(52)=[1,2]
+trigger1 = roundstate != 2
+var(52) = 0
+ignorehitpause = 1
+
+[state -3, jumpvar]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = var(49)%10=[0,1]
+trigger1 = statetype = A
+trigger1 = movetype = H
+trigger1 = enemynear(var(44)),statetype = S||enemynear(var(44)),statetype = C
+trigger1 = inguarddist
+trigger1 = stateno != [120,159]
+trigger1 = prevstateno = [120,159]
+trigger1 = time = 0
+var(49) = var(49)+1
+ignorehitpause = 1
+
+[state -3, jumpvar2]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = floor((var(49)%100)/10)=[0,2]
+trigger1 = statetype = A
+trigger1 = movetype = H
+trigger1 = p2bodydist X=[51,120]
+trigger1 = enemynear(var(44)),movetype = A
+trigger1 = enemynear(var(44)),hitdefattr = SCA,NA,SA
+trigger1 = inguarddist
+trigger1 = stateno = 154
+trigger1 = time = 0
+trigger1 = sysvar(1)=1
+var(49) = var(49)+10
+ignorehitpause = 1
+
+[state -3, jumpvar2]
+type = varset
+triggerall = var(59)>0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(49)>0
+trigger1 = roundstate != 2
+var(49) = 0
+ignorehitpause = 1
+
+[state -3, reversalvar]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = statetype !=A
+trigger1 = stateno = [120,159]
+trigger1 = var(45)=[0,239]
+var(45) = var(45)+1
+ignorehitpause = 1
+
+[state -3, reversalvar2]
+type = varset
+triggerall = (var(59)>0)||fvar(39)>0
+triggerall = var(45)>0
+trigger1 = stateno != [120,159]
+trigger1 = time = 1
+var(45) = 0
+ignorehitpause = 1
+
+[State -1, simulvar1]
+Type = VarSet
+triggerall = var(59) > 0
+triggerall = RoundState = 2
+trigger1 = numenemy = 1
+trigger2 = numenemy = 2
+trigger2 = enemynear(0),life > 0
+var(44) = 0
+IgnoreHitPause = 1
+
+[State -1, simulvar2]
+Type = VarSet
+triggerall = var(59) > 0
+triggerall = RoundState = 2
+trigger1 = NumEnemy = 2
+trigger1 = enemynear(0),life <= 0
+var(44) = 1
+IgnoreHitPause = 1
+
+[State -1, chainvar]
+Type = VarSet
+triggerall = var(59)>0||fvar(39)>0
+triggerall = RoundState = 2
+triggerall = var(41)>0
+trigger1 = movetype = H
+trigger2 = stateno = 615 || stateno = 800 || stateno = 1020
+trigger3 = enemynear(var(44)),statetype = L
+trigger4 = roundstate != 2
+trigger5 = (enemynear(var(44)),movetype=H)&&(stateno!=[0,159])
+trigger6 = enemynear(var(44)),statetype = A
+var(41) = 0
+IgnoreHitPause = 1
+
+[state -3, KSvar]
+type = null
+triggerall = (var(59)>0)||fvar(39)>0
+trigger1 = floor(var(40)%10/1) = [0,1]
+trigger1 = movetype = H
+trigger1 = stateno != [120,159]
+trigger1 = (floor(var(40)%100/10)!=1)&&(floor(var(40)%100/10)!=3)
+trigger1 = (prevstateno=[3001,3003])||(prevstateno=[3011,3013])||(prevstateno=[3021,3023])
+trigger1 = time = 1
+trigger1 = 1||var(40):=var(40)+1
+trigger2 = (floor(var(40)%100/10)=1)||(floor(var(40)%100/10)=3)
+trigger2 = (stateno!=[3000,3002])&&(stateno!=3004)&&(stateno!=[3010,3012])&&(stateno!=3014)&&(stateno!=[3020,3022])&&(stateno!=3024)
+trigger2 = 1||var(40):=var(40)-10*(ifelse(movetype=H,-1,1))
+ignorehitpause = 1
+
+[state -3, KSvar2]
+type = varset
+triggerall = var(59) > 0
+triggerall = (teammode = simul)||(teammode = turns)
+triggerall = var(40) > 0
+trigger1 = roundstate != 2
+var(40) = 0
+ignorehitpause = 1
+
+[state -3, cross-up]
+type = null
+triggerall = (var(59)>0)||(fvar(39)>0)
+trigger1 = var(37)>=0
+trigger1 = (movetype=H)&&(stateno!=[150,155])
+trigger1 = prevstateno = [0,199]
+trigger1 = time = 1
+trigger1 = (enemynear(var(44)),movetype=A)*(enemynear(var(44)),hitdefattr=A,AA)*((facing*enemynear(var(44)),facing)>0)*(p2dist X=[-70,70])
+trigger1 = 1||var(37):= var(37)+1800
+trigger2 = (var(37)>0)*(roundstate!=2)
+trigger2 = 1||var(37):=0
+trigger3 = var(37)>5000
+trigger3 = 1||var(37):=5000
+trigger4 = var(37)>=901
+trigger4 = 1||var(37):=var(37)-1
+ignorehitpause = 1
+
+;===========================================================================
+
+[State -3, 射撃攻性(立ち)]
+type = HitOverRide
+triggerall = (var(59)>0)&&(var(48)>0)&&(var(38)=1)
+triggerall = statetype = S
+trigger1 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger1 = (ctrl)||(stateno=19)
+trigger1 = ((life*100)/(lifemax*100))*10>3
+trigger1 = random<=((var(59)+var(48))*30+(p2bodydist X*10/10))
+trigger2 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger2 = (ctrl)||(stateno=19)
+trigger2 = ((life*100)/(lifemax*100))*10<=3
+trigger2 = random<=((var(59)+var(48))*40+(p2bodydist X*10/10))
+trigger3 = (ctrl)||(stateno=19)
+trigger3 = ((var(59)>4)&&(var(48)=5))
+trigger4 = (stateno=[3003,3004])||(stateno=[3013,3014])||(stateno=[3023,3024])
+trigger4 = ((random<=(var(59)*180+200))&&(life/lifemax*10>3))||((random<=(var(59)*190+200))&&(life/lifemax*10<=3))||(var(59)>4)
+trigger5 = ((var(59)>4)||(var(48)=5))
+trigger5 = (ctrl)||(stateno=19)
+trigger5 = ((life*100)/(lifemax*100))*10>3
+trigger5 = random<=((var(59)+var(48))*70+(p2bodydist X*10/10))
+trigger6 = ((var(59)>4)||(var(48)=5))
+trigger6 = (ctrl)||(stateno=19)
+trigger6 = ((life*100)/(lifemax*100))*10<=3
+trigger6 = random<=((var(59)+var(48))*80+(p2bodydist X*10/10))
+time = 1
+attr = SCA, AP
+stateno = 3004
+IgnoreHitPause = 1
+
+[State -3, 射撃攻性(屈み)]
+type = HitOverRide
+triggerall = (var(59)>0)&&(var(48)>0)&&(var(38)=1)
+triggerall = statetype = C
+trigger1 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger1 = (ctrl)||(stateno=19)
+trigger1 = ((life*100)/(lifemax*100))*10>3
+trigger1 = random<=((var(59)+var(48))*30+(p2bodydist X*10/10))
+trigger2 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger2 = (ctrl)||(stateno=19)
+trigger2 = ((life*100)/(lifemax*100))*10<=3
+trigger2 = random<=((var(59)+var(48))*40+(p2bodydist X*10/10))
+trigger3 = (ctrl)||(stateno=19)
+trigger3 = ((var(59)>4)&&(var(48)=5))
+trigger4 = (stateno=[3003,3004])||(stateno=[3013,3014])||(stateno=[3023,3024])
+trigger4 = ((random<=(var(59)*180+200))&&(life/lifemax*10>3))||((random<=(var(59)*190+200))&&(life/lifemax*10<=3))||(var(59)>4)
+trigger5 = ((var(59)>4)||(var(48)=5))
+trigger5 = (ctrl)||(stateno=19)
+trigger5 = ((life*100)/(lifemax*100))*10>3
+trigger5 = random<=((var(59)+var(48))*70+(p2bodydist X*10/10))
+trigger6 = ((var(59)>4)||(var(48)=5))
+trigger6 = (ctrl)||(stateno=19)
+trigger6 = ((life*100)/(lifemax*100))*10<=3
+trigger6 = random<=((var(59)+var(48))*80+(p2bodydist X*10/10))
+time = 1
+attr = SCA, AP
+stateno = 3014
+IgnoreHitPause = 1
+
+[State -3, 射撃攻性(跳び)]
+type = HitOverRide
+triggerall = (var(59)>0)&&(var(48)>0)&&(var(38)=1)
+triggerall = statetype = A
+trigger1 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger1 = (ctrl)||(stateno=19)
+trigger1 = ((life*100)/(lifemax*100))*10>3
+trigger1 = random<=((var(59)+var(48))*30+(p2bodydist X*10/10))
+trigger2 = ((var(59)=[1,4])&&(var(48)=[3,4]))
+trigger2 = (ctrl)||(stateno=19)
+trigger2 = ((life*100)/(lifemax*100))*10<=3
+trigger2 = random<=((var(59)+var(48))*40+(p2bodydist X*10/10))
+trigger3 = (ctrl)||(stateno=19)
+trigger3 = ((var(59)>4)&&(var(48)=5))
+trigger4 = (stateno=[3003,3004])||(stateno=[3013,3014])||(stateno=[3023,3024])
+trigger4 = ((random<=(var(59)*180+200))&&(life/lifemax*10>3))||((random<=(var(59)*190+200))&&(life/lifemax*10<=3))||(var(59)>4)
+trigger5 = ((var(59)>4)||(var(48)=5))
+trigger5 = (ctrl)||(stateno=19)
+trigger5 = ((life*100)/(lifemax*100))*10>3
+trigger5 = random<=((var(59)+var(48))*70+(p2bodydist X*10/10))
+trigger6 = ((var(59)>4)||(var(48)=5))
+trigger6 = (ctrl)||(stateno=19)
+trigger6 = ((life*100)/(lifemax*100))*10<=3
+trigger6 = random<=((var(59)+var(48))*80+(p2bodydist X*10/10))
+time = 1
+attr = SCA, AP
+stateno = 3024
+IgnoreHitPause = 1

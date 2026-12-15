@@ -1092,7 +1092,7 @@ ground.hittime 		= 18
 ground.slidetime		= 12
 air.hittime 			= 16
 down.hittime 			= 10
-ground.velocity 		= -1.5,-4.5
+ground.velocity 		= -1.5,-1.5
 air.velocity 			= -2,-5
 ;===============================
 guard.ctrltime 		= 14
@@ -1186,7 +1186,7 @@ ground.hittime 		= 19
 ground.slidetime		= 8
 air.hittime 			= 26
 down.hittime 			= 10
-ground.velocity 		= -3, -8
+ground.velocity 		= -3, 0
 air.velocity 			= -2.3,-5
 ;===============================
 guard.ctrltime 		= 14
@@ -1199,7 +1199,7 @@ air.cornerpush.veloff 	= -4
 down.cornerpush.veloff 	= -8
 guard.cornerpush.veloff 	= -8
 ;===============================
-fall 				= 1
+fall 				= 0
 
 
 [State 210, ChangeState]
@@ -1287,8 +1287,8 @@ hitsound   = s1,7
 guardsound = 6,0
 ground.type = High
 ground.slidetime = 12
-ground.hittime  = 21
-ground.velocity = 6,-5
+ground.hittime  = 20
+ground.velocity = 6,0
 guard.hittime = 14
 air.velocity = 6,-4
 air.fall = 1
