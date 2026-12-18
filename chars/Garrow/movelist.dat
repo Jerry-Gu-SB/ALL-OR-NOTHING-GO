@@ -1,19 +1,62 @@
-<#f0f000>:Unique Attacks:</>
-High Kung Fu Blocking						_F_+^X
-Low Kung Fu Blocking						_DF_+^X
-Air Kung Fu Blocking						_AIR_F_+^X
+	<#bbbbbb>This move list assumes you are facing to the right.</>
 
-<#f0f000>:Throws:</>
-Kung Fu Throw								[_B/_F]_+^Y
+<#f0f000>Unique Attacks</>
+Unnamed 6A						_F_+^A
+<#bbbbbb>Upper Body Invincible.</>
 
-<#f0f000>:Special Moves:</>
-Kung Fu Palm_EX								_QDF^P
-Kung Fu Upper_EX							_DSF^P
-Kung Fu Blow_EX								_QDB^P
-Kung Fu Zankou_EX							_QDF^K
-Kung Fu Knee_EX								_F_F^K
-_!Extra kick								^K
+Unnamed 6B						_F_+^B
+<#bbbbbb>Pulls opponent in, +3 OB.</>
 
-<#f0f000>:Super Moves:</>
-Triple Kung Fu Palm <#bebebe>(1000)</>		_QDF_QDF^P
-Smash Kung Fu Upper <#bebebe>(1000)</>		_QDB_QDB^P
+Unnamed Heavy Follow-up					_FAR^C_-^C
+<#bbbbbb>Ground Bounce Follow-up for _FAR^C.</>
+
+Unnamed 4C						_B_+^C
+<#bbbbbb>Backsway jab, +1 OB. Hold to cancel. </>
+
+Unnamed Launcher					_DF_+^C
+
+Unnamed j.BB						_AIR_+^B_-^B
+
+Unnamed Charged j.C					_AIR_+^C(HOLD)
+<#bbbbbb>Ground Bounces on hit</>
+
+Unnamed j.6C						_AIR_F_+^C
+<#bbbbbb>Knockdown</>
+
+
+
+<#f0f000>Dash Attacks</>
+Unnamed Dash B								_F_F_+^B
+
+
+<#ff0000>Special Moves</>
+Crescent Edge <#bbbbbb>(Hold OK)</>					_D_DF_F^A
+
+Perfect Crescent Edge							_D_DF_F^A(HOLD)
+<#bbbbbb>Release ^A right as Garrow flashes</>
+
+Crescent Edge Feint							_TAP_D_DF_F^B
+
+Heavy Crescent Edge							_D_DF_F^B(HOLD)
+<#bbbbbb>Unblockable.</>
+
+Perfect Heavy Crescent Edge						_D_DF_F^B(HOLD)
+<#bbbbbb>Release ^B right as Garrow flashes</>
+
+Crescent Edge_EX							_D_DF_F^C
+
+Scarlet Edge								_D_DB_B^A/^B
+<#bbbbbb>Can be performed mid-air.</>
+
+Scarlet Edge_EX								_D_DB_B^C
+<#bbbbbb>Can be performed mid-air.</>
+
+Blood Cleaver								_D_D^A
+<#bbbbbb>Upper Body Invincible.</>
+
+Heavy Blood Cleaver							_D_D^B
+<#bbbbbb>Invincible.</>
+
+Heavy Blood Cleaver_EX							_D_D^C
+<#bbbbbb>Invincible.</>
+
