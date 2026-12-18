@@ -450,6 +450,10 @@ type = PlaySnd
 trigger1 = Time = 0
 value = 600, Random % 3
 
+[State 0, Vel]
+type = velset
+trigger1 = animelem=3
+x = 3
 
 
 [State 210, HitDef]

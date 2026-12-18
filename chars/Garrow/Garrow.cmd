@@ -235,6 +235,16 @@ triggerall = !AIlevel
 triggerall = command = "B" 
 trigger1 = statetype != A
 trigger1 = Stateno = 100
+
+;66L
+[State -1, 66C]
+type = ChangeState
+value = 250
+triggerall = !ishelper
+triggerall = !AIlevel
+triggerall = command = "C" 
+trigger1 = statetype != A
+trigger1 = Stateno = 100
 ;---------------------------------------------------------------------------
 
 [State -1, 6A]

@@ -87,6 +87,9 @@ triggerall = command = "236C"
 triggerall = power >= 1000 
 trigger1 = stateno = 1000 && AnimElemTime(5) >= 0
 trigger2 = stateno = 1201
+trigger3 = stateno = 1304
+trigger4 = stateno = 1314
+trigger5 = stateno = 1324
 ;---------------------------------------------------
 ;Special Moves
 ;---------------------------------------------------
@@ -208,6 +211,9 @@ triggerall = command = "214C"
 triggerall = power >= 1000
 trigger1 = stateno = 1000 && AnimElemTime(5) >= 0
 trigger2 = stateno = 1201
+trigger3 = stateno = 1304
+trigger4 = stateno = 1314
+trigger5 = stateno = 1324
 
 ;214A - Hug of Destruction
 [State -1]
@@ -257,7 +263,9 @@ triggerall = command = "22C"
 triggerall = power >= 1000
 trigger1 = stateno = 1000 && AnimElemTime(5) >= 0
 trigger2 = stateno = 1201
-
+trigger3 = stateno = 1304
+trigger4 = stateno = 1314
+trigger5 = stateno = 1324
 
 ;3C - Antiair Grab
 [State -1, 3C]

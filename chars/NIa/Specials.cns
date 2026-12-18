@@ -3420,7 +3420,7 @@ guardsound = S0,12
 ground.type = Low
 ground.slidetime = 12
 ground.hittime  = 20 + 10 * (prevstateno = 101)
-guard.hittime =14
+guard.hittime =16
 ground.velocity = -4,-4.5
 air.velocity = -.5,-6.5
 fall = 1
