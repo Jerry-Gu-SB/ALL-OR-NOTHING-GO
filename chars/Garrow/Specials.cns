@@ -760,12 +760,6 @@ ctrl = 0
 anim = 42
 sprpriority = 2
 
-[State 500, Set Assault Flag]
-type = MapSet
-trigger1 = Time = 0
-map = "assault_flag"
-value = 1
-
 [State 220]
 type = PlaySnd
 trigger1 = Time = 0

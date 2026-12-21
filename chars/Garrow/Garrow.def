@@ -19,7 +19,6 @@ st1      = normals.cns
 st2      = movment.cns 
 st3      = Specials.cns          ;States
 st4      = Specials.zss      ;ZSS Replacement
-st5      =  common.zss
 stcommon = COMMON.cns      ;Common states (from data/ or motif)
 sprite  = Garrow.sff           ;Sprite
 anim    = Garrow.air           ;Animation
