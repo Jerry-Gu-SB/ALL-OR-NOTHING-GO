@@ -20,6 +20,7 @@ stcommon 	= COMMON.cns
 sprite  	= Nia.sff
 anim    	= Nia.air
 sound   	= Nia.snd
+movelist = movelist.dat     ;Ikemen feature: Movelist
 
 [Palette Keymap]
 a = 1

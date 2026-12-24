@@ -15,9 +15,9 @@ Unnamed 4C						_B_+^C
 
 Unnamed Launcher					_DF_+^C
 
-Unnamed j.BB						_AIR_+^B_-^B
+Unnamed j.BB						_AIR^B_-^B
 
-Unnamed Charged j.C					_AIR_+^C(HOLD)
+Unnamed Charged j.C					_AIR^C(HOLD)
 <#bbbbbb>Ground Bounces on hit</>
 
 Unnamed j.6C						_AIR_F_+^C
@@ -27,6 +27,7 @@ Unnamed j.6C						_AIR_F_+^C
 
 <#f0f000>Dash Attacks</>
 Unnamed Dash B								_F_F_+^B
+Unnamed Dash C								_F_F_+^C
 
 
 <#ff0000>Special Moves</>

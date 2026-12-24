@@ -1,0 +1,70 @@
+	<#bbbbbb>This move list assumes you are facing to the right.</>
+
+<#f0f000>Unique Attacks</>
+Unnamed 6A						_F_+^A
+<#bbbbbb>Upper Body Invincible.</>
+
+Charged Unnamed c.B					(CLOSE)^B(HOLD)
+<#bbbbbb>Adds more blockstun and adds a vacuum effect.
+Not special-cancellable </>
+
+Unnamed Anti-Air Grab					_DF_+^C
+<#bbbbbb>Upper Body Invincible while active. Whiffs on grounded opponent. </>
+
+Unnamed j.2C						_AIR_D_+^C
+<#bbbbbb>Crosses up, hits mid, unsafe on block, no minimum height </>
+
+
+
+
+<#f0f000>Dash Attacks</>
+Unnamed Dash B								_F_F_+^B
+<#bbbbbb>Hits low. Special-cancellable. </>
+Unnamed Dash B Follow-up						_F_F_+^B_-^B
+<#bbbbbb>_F_F_+^B Follow-up with the same properties. Gapless. 
+Can be repeated up to 2 more times, but will no longer be gapless. </>
+Unnamed Dash C								_F_F_+^C
+<#bbbbbb>Overhead. Hits OTG. </>
+
+
+<#ff0000>Special Moves</>
+Nyaximum Missile 							_D_DF_F^A
+
+Big Drop!								_D_DF_F^A_-_F^A
+<#bbbbbb>Overhead Follow-up, unsafe on block. 
+Ground bounces on hit while in Nyaximum Damage.</>
+
+Afterburner								_D_DF_F^A_-_F^B
+<#bbbbbb>Knockback Follow-up, unsafe on block. 
+Wall splats on hit while in Nyaximum Damage.</>
+
+Nyaximum Lunge								_D_DF_F^B
+
+Nyaximum Lunge_EX							_D_DF_F^C
+
+Hug of Destruction							_D_DB_B^A
+
+Heavy Hug of Destruction						_D_DB_B^B
+
+Heavy Hug of Destruction_EX						_D_DB_B^C
+
+Nyaximum Armor								_D_D^A
+<#bbbbbb>W.I.P. not fully implemented </>
+
+Nyaximum Damage								_D_D^B
+<#bbbbbb>W.I.P. not fully implemented </>
+
+Nyaximum Impact_EX							_D_D^C
+<#bbbbbb>W.I.P. not fully implemented </>
+
+Crash Landing								_AIR_D_DB_B^A
+<#bbbbbb>Divekick-style Hitgrab. 
+Side-switches, whiffs if opponent is in hitstun </>
+
+Violet Crash								_AIR_D_DB_B^B
+<#bbbbbb>Air-to-Ground Grab. 
+Whiffs on aerial opponent, whiffs if opponent is in hitstun.  </>
+
+Crash Landing_EX							_AIR_D_DB_B^C
+<#bbbbbb>Divekick-style Hitgrab, hard knockdown. </>
+
