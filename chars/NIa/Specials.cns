@@ -3571,8 +3571,8 @@ palcontrast = 255,20,20
 [State -2, Debug Info]
 type = DisplayToClipboard
 trigger1 = 1
-text = "L_stack_NIA %f Nia Can't Armor %f"
-params = map(L_stack_NIA), map(NiaCannotLStackArmor)
+text = "ComboTimer= %f StarterScaling= %f ExtenderScaling= %f"
+params = map(ComboTimer), map(P1), map(P2)
 
 
 

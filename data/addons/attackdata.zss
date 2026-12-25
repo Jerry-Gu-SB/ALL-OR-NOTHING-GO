@@ -230,11 +230,11 @@ if numenemy {
 			pos: map(_pots_attackdata_cfg_text_x), map(_pots_attackdata_cfg_text_y) + 7 * map(_pots_attackdata_cfg_text_linespacing);
 			scale: map(_pots_attackdata_cfg_text_scale), map(_pots_attackdata_cfg_text_scale);
 			}
-		# Pressure Gap Value
+		# Starter Scaling Value
 			text{
 			font: F map(_pots_attackdata_cfg_font);
 			text: "%d%%";
-			params: ceil(root, enemy, map(P1) * 100);
+			params: ceil(root, enemy, map(DISPLAY_STARTERSCALING) * 100);
 			removetime: 1;
 			layerno: map(_pots_attackdata_cfg_layer);
 			align: -1;
@@ -252,11 +252,11 @@ if numenemy {
 			pos: map(_pots_attackdata_cfg_text_x), map(_pots_attackdata_cfg_text_y) + 8 * map(_pots_attackdata_cfg_text_linespacing);
 			scale: map(_pots_attackdata_cfg_text_scale), map(_pots_attackdata_cfg_text_scale);
 			}
-			# Pressure Gap Value
+			# Extender Scaling Value
 			text{
 			font: F map(_pots_attackdata_cfg_font);
 			text: "%d%%";
-			params: ceil(root, enemy, map(P2) * 100);
+			params: ceil(root, enemy, map(DISPLAY_EXTENDERSCALING) * 100);
 			removetime: 1;
 			layerno: map(_pots_attackdata_cfg_layer);
 			align: -1;

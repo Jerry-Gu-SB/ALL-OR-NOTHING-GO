@@ -1,0 +1,2653 @@
+#5A
+[StateDef 200;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 200;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+	PlaySnd{value: 200, Random % 3}
+}
+
+# DAMAGE AND HITSTUN SCALING - VALUE SET
+	# This code block sets damage and hitstun scaling values.
+	# It calls the function "AttackProperties(x,y,z)" from COMMON.ZSS
+	# X is the starter level. Starter Levels range from 1 to 4, with 1 giving you a
+	# very short combo, and 4 giving you a very long one.
+	# y is the Starter Scaling. This determines how much scaling the attack applies when used as a combo-starter.
+	# z is the Extender Scaling. This determines how much scaling the attack applies when used as a combo-extender.
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(1, 0.8, 0.8);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 300 * MAP(DamageScaling),0;
+		pausetime: 6,6 + 2 * enemy, movetype = A;
+		getpower: 25 * MAP(P4),0; # Currently, Meter Gain simply scales 1 to 1 with damage scaling. We can update it in the future to be more sophisticated.
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: M;
+		animtype: Light;
+		air.animtype: Light;
+		ground.type: High;
+		air.type: High;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -70;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 16 * map(HitstunScaling);
+		ground.slidetime: 10;
+		air.hittime: 18 * map(HitstunScaling);
+		down.hittime: 18;
+		ground.velocity: -5;
+		air.velocity: -2,-2;
+		#===============================
+		guard.ctrltime: 11;
+		guard.slidetime: 8;
+		guard.velocity: -6;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+
+if animtime = 0 {
+	call EndState(0);
+}
+
+
+#5B (Close) Charge State
+[StateDef 209;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 209;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+varSet{v: 12; value: 0}
+
+if var(12) = 0
+&& time = [4,10] {
+	if command !="HOLD_B" {
+		ChangeState{value: 210}
+	}
+}
+
+if time = 13 {
+	ChangeState{value: 211}
+}
+
+
+#5B (Close)
+[StateDef 210;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 210;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if time = 0
+&& prevstateno = 20 {
+	VelSet{x: 0}
+}
+
+if animelem=3 {
+	velset{x: 3}
+}
+
+if animelem=1 {
+	PlaySnd{value: 600, Random % 3}
+}
+
+if AnimElem = 3 {
+	EnvShake{time: 10; freq: 10; ampl: 3}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.85, 0.85);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 		550 * MAP(DamageScaling),0;
+		pausetime: 		8, 8 + 2 * enemy, movetype = A;
+		getpower: 		80 * MAP(P4),0;
+		#===============================
+		attr: 			S,NA;
+		hitflag: 		MAFD;
+		guardflag: 		M;
+		animtype: 		Light;
+		air.animtype: 	Light;
+		ground.type: 	High;
+		air.type: 		High;
+		priority: 		1, Hit;
+		#===============================
+		sparkno: 		1;
+		sparkxy: 		-p2dist x * 0.25, -70;
+		hitsound: 		5,0;
+		guardsound: 	6,0;
+		#===============================
+		ground.hittime: 18 * map(HitstunScaling);
+		air.hittime: 	22 * map(HitstunScaling);
+		down.hittime: 	22;
+		ground.velocity:-5;
+		air.velocity: 	-2,-5;
+		#===============================
+		guard.ctrltime: 16;
+		guard.slidetime:8;
+		guard.velocity:	-6;
+		airguard.velocity: -1,-2;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+# ======================================================= +
+
+if animtime = 0 {
+	call EndState(0);
+}
+
+#5[B]
+
+[StateDef 211;
+	type: S;
+	movetype: A;
+	physics: S;
+	velset: vel x,0;
+	ctrl: 0;
+	anim: 211;
+	sprpriority: 2;
+	facep2: 1;
+]
+#The brackets indicate the attack is charged
+
+if animelemno(0) = [1,2] {
+	VelSet{x: 2}
+}
+
+if animelem=3 {
+	velset{x: 6}
+}
+
+ignorehitpause if Time = 0 {
+	PalFX{time: 5; mul: 256,256,256; add: 256,256,256}
+}
+
+if animelem=1 {
+	PlaySnd{value: 210,1}
+}
+
+persistent(0) ignorehitpause if time = 0 {
+	Explod{
+		ignorehitpause: 1;
+		anim: 10700;
+		pos: -34,-73;
+		postype: p1;
+		ownpal: 1;
+		sprpriority: 3;
+		scale: 0.50,0.50;
+	}
+}
+
+if AnimElem =3 {
+	EnvShake{time: 10; freq: 10; ampl: 4}
+}
+
+if time = 13 {
+	PlaySnd{value: 220, 1; channel: 0}
+}
+
+if animelem = 7 {
+	playsnd{value: 101,0}
+}
+
+if animelemtime(2) = 0 {
+	PlaySnd{value: 0, 5}
+}
+
+persistent(0) ignorehitpause if movehit {
+	PlaySnd{value: 3002,1}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.85, 0.85);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 750 * MAP(DamageScaling) + 750 * enemy, movetype = A,0;
+		pausetime: 12,12 + 4 * enemy, movetype = A;
+		getpower: 120 * MAP(P4),0;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: M;
+		animtype: Light;
+		air.animtype: Light;
+		ground.type: High;
+		air.type: High;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -70;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 24 * map(HitstunScaling);
+		ground.slidetime: 24;
+		air.hittime: 32 * map(HitstunScaling);
+		down.hittime: 32;
+		ground.velocity: p2dist x * 0.05;
+		air.velocity: 1,-6;
+		#===============================
+		guard.ctrltime: 22;
+		guard.slidetime: 22;
+		guard.velocity: -6;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+# ======================================================= +
+
+if AnimTime = 0 {
+	call endstate(0);
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && map(L_stack_NIA) > 0 && time = 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+#---------------------------------------------------------------------------
+#f.5B
+
+[StateDef 215;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 215;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if Time = 0 {
+	PlaySnd{value: 600, Random % 3}
+}
+
+if animelem=3 {
+	velset{x: 3}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.85, 0.85);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 450 * MAP(DamageScaling),0;
+		pausetime: 8,8 + 2 * enemy, movetype = A;
+		getpower: 80 * MAP(P4),0;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: M;
+		animtype: Light;
+		air.animtype: Light;
+		ground.type: High;
+		air.type: High;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -70;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 18 * map(HitstunScaling);
+		ground.slidetime: 18;
+		air.hittime: 22 * map(HitstunScaling);
+		down.hittime: 22;
+		ground.velocity: -5;
+		air.velocity: -2,-5;
+		#===============================
+		guard.ctrltime: 16;
+		guard.slidetime: 8;
+		guard.velocity: -6;
+		airguard.velocity: -1,-2;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+# ======================================================= +
+
+if animtime = 0 {
+	call EndState(0);
+}
+
+#5C (FAR)
+[StateDef 220;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 250;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 9 {
+	PlaySnd{value: 200, Random % 3}
+}
+
+if animelem=4 {
+	velset{x: 11}
+}
+
+if AnimElem =4 {
+	EnvShake{time: 10; freq: 10; ampl: 4}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.85, 0.85);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 		750 * MAP(DamageScaling), 0;
+		pausetime: 		12, 12 + 2 * enemy, movetype = A;
+		getpower: 		160 * MAP(P4),0;
+		#===============================
+		attr: 			S,NA;
+		hitflag: 		MAFD;
+		guardflag: 		M;
+		animtype: 		Light;
+		air.animtype: 	Light;
+		ground.type: 	High;
+		air.type: 		High;
+		priority: 		1, Hit;
+		#===============================
+		sparkno: 		1;
+		sparkxy: 		-p2dist x * 0.25, -70;
+		hitsound: 		5,0;
+		guardsound: 	6,0;
+		#===============================
+		ground.hittime: 18 * map(HitstunScaling);
+		air.hittime: 	22 * map(HitstunScaling);
+		down.hittime: 	22;
+		ground.velocity:-5;
+		air.velocity: 	-2,-5;
+		#===============================
+		guard.ctrltime: 16;
+		guard.slidetime:8;
+		guard.velocity:	-6;
+		airguard.velocity: -1,-2;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+# ======================================================= +
+
+if animtime = 0 {
+	call EndState(0);
+}
+
+[StateDef 225;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 255;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if animelem=3 {
+	PlaySnd{value: 210,0}
+}
+
+if animelem=3 {
+	velset{x: 2}
+}
+
+if AnimElem =5 {
+	EnvShake{time: 10; freq: 10; ampl: 4}
+}
+
+if StateNo != 225 {
+	RemoveExplod{id: 260}
+}
+
+persistent(0) if animelemtime(5) = 0 {
+	explod{
+		anim: 260;
+		id: 260;
+		postype: p1;
+		pos: 65,-55;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 1;
+		ownpal: 1;
+		scale: 0.18,0.18;
+	}
+}
+
+if AnimElem =4 {
+	#===============================
+	HitDef{
+		damage: 400;
+		pausetime: 12,12 + 2 * enemy, movetype = A;
+		getpower: 6;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: M;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 4, Hit;
+		#===============================
+		sparkno: 0;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: S1,26;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 20;
+		ground.slidetime: 16;
+		air.hittime: 20;
+		down.hittime: 10;
+		ground.velocity: -2;
+		air.velocity: -2,-2;
+		#===============================
+		guard.hittime: 15;
+		guard.slidetime: 15;
+		guard.velocity: -8;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+	}
+}
+
+if AnimElem =6 {
+	#===============================
+	HitDef{
+		damage: 400;
+		pausetime: 12,12 + 2 * enemy, movetype = A;
+		getpower: 25;
+		#===============================
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: M;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 4, Hit;
+		#===============================
+		sparkno: 0;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: S1,0;
+		guardsound: S1,0;
+		#===============================
+		ground.hittime: 20;
+		ground.slidetime: 16;
+		air.hittime: 20;
+		down.hittime: 10;
+		ground.velocity: -5;
+		air.velocity: -2,-2;
+		#===============================
+		guard.hittime: 15;
+		guard.slidetime: 15;
+		guard.velocity: -8;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+	}
+}
+
+ignorehitpause if movehit {
+	MapSet{map: "JC"; value: 1}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#---------------------------------------------------------------------------
+#---------------------------------------------------------------------------
+#66A
+
+[StateDef 230;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 230;
+	sprpriority: 1;
+]
+
+ignorehitpause if !time {
+	if prevstateno = 101 {
+		PalFX{add: 0, 105, 155; sinadd: 0, -105, -155, 60; time: 15}
+	}
+}
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if animelem=1 {
+	VelAdd{x: 5}
+}
+
+if animelem = 4 {
+	HitDef{
+		attr: S, NA;
+		animtype: Hard;
+		damage: 160;
+		hitflag: MAFD;
+		guardflag: L;
+		pausetime: 10,10;
+		getpower: 25 * MAP(GEAR.MUL),0;
+		priority: 3, Hit;
+		sparkno: 6;
+		sparkxy: -p2dist x * 0.25, -10;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		ground.type: Low;
+		ground.slidetime: 12;
+		guard.slidetime: 15;
+		guard.hittime: 10 + 8 * (prevstateno = 101);
+		ground.hittime: 22;
+		ground.velocity: -3;
+		air.velocity: -2,-5;
+		air.hittime: 20 + 10 * (prevstateno = 101);
+		airguard.velocity: -6,-2;
+		ground.cornerpush.veloff: -6;
+		air.cornerpush.veloff: -8;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		envshake.time: 10;
+		envshake.freq: 10;
+		envshake.ampl: 4;
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# \> 66AA
+
+[StateDef 231;
+	type: S;
+	movetype: A;
+	physics: N;
+	ctrl: 0;
+	anim: 231;
+	sprpriority: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if time = 0
+&& prevstateno = 20 {
+	VelSet{x: 0}
+}
+
+if animelem=1 {
+	velset{x: 5}
+}
+
+if AnimElem = 6 {
+	VelSet{x: 0}
+}
+
+if !time {
+	HitDef{
+		attr: S, NA;
+		animtype: Hard;
+		damage: 160;
+		hitflag: MAFD;
+		guardflag: L;
+		pausetime: 10,10;
+		priority: 3, Hit;
+		sparkno: 6;
+		sparkxy: -p2dist x * 0.25, -10;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		ground.type: Low;
+		ground.slidetime: 12;
+		guard.slidetime: 15;
+		guard.hittime: 4;
+		ground.hittime: 19;
+		ground.velocity: -3;
+		air.velocity: -2,-4;
+		air.hittime: 17;
+		airguard.velocity: -6,-2;
+		ground.cornerpush.veloff: -6;
+		air.cornerpush.veloff: -8;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 1;
+		fall.recovertime: 3;
+		envshake.time: 10;
+		envshake.freq: 10;
+		envshake.ampl: 4;
+	}
+}
+
+persistent(0) ignorehitpause if movehit
+&& !moveguarded {
+	varSet{fv: 4; value: fvar(4)*0.93}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#..\> 66AAA
+
+[StateDef 232;
+	type: S;
+	movetype: A;
+	physics: N;
+	ctrl: 0;
+	anim: 232;
+	sprpriority: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if time = 0
+&& prevstateno = 20 {
+	VelSet{x: 0}
+}
+
+if animelem=1 {
+	velset{x: 5}
+}
+
+if AnimElem = 6 {
+	VelSet{x: 0}
+}
+
+if !time {
+	HitDef{
+		attr: S, NA;
+		animtype: Hard;
+		damage: 160;
+		hitflag: MAFD;
+		guardflag: L;
+		pausetime: 10,10;
+		priority: 3, Hit;
+		sparkno: 6;
+		sparkxy: -p2dist x * 0.25, -10;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		ground.type: Low;
+		ground.slidetime: 12;
+		guard.slidetime: 15;
+		guard.hittime: 4;
+		ground.hittime: 19;
+		ground.velocity: -3;
+		air.velocity: -2,-5;
+		air.hittime: 17;
+		airguard.velocity: -6,-2;
+		ground.cornerpush.veloff: -6;
+		air.cornerpush.veloff: -8;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 1;
+		fall.recovertime: 3;
+		envshake.time: 10;
+		envshake.freq: 10;
+		envshake.ampl: 4;
+	}
+}
+
+persistent(0) ignorehitpause if movehit
+&& !moveguarded {
+	varSet{fv: 4; value: fvar(4)*0.93}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#....\> 66AAAA
+
+[StateDef 233;
+	type: S;
+	movetype: A;
+	physics: N;
+	ctrl: 0;
+	anim: 233;
+	sprpriority: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if time = 0
+&& prevstateno = 20 {
+	VelSet{x: 0}
+}
+
+if animelem=1 {
+	velset{x: 5}
+}
+
+if AnimElem = 6 {
+	VelSet{x: 0}
+}
+
+if !time {
+	HitDef{
+		attr: S, NA;
+		animtype: Hard;
+		damage: 160;
+		hitflag: MAFD;
+		guardflag: L;
+		pausetime: 10,10;
+		priority: 3, Hit;
+		sparkno: 6;
+		sparkxy: -p2dist x * 0.25, -10;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		ground.type: Low;
+		ground.slidetime: 12;
+		guard.slidetime: 15;
+		guard.hittime: 4;
+		ground.hittime: 22;
+		ground.velocity: -3;
+		air.velocity: -2,-5;
+		air.hittime: 17;
+		airguard.velocity: -6,-2;
+		ground.cornerpush.veloff: -6;
+		air.cornerpush.veloff: -8;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 1;
+		fall.recovertime: 3;
+		envshake.time: 10;
+		envshake.freq: 10;
+		envshake.ampl: 4;
+	}
+}
+
+persistent(0) ignorehitpause if movehit
+&& !moveguarded {
+	varSet{fv: 4; value: fvar(4)*0.93}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#66B
+
+[StateDef 240;
+	type: S;
+	movetype: A;
+	physics: S;
+	anim: 240;
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+ignorehitpause if !time {
+	if prevstateno = 101 {
+		PalFX{add: 0, 105, 155; sinadd: 0, -105, -155, 60; time: 15}
+	}
+}
+
+if animelem = 1 {
+	PlaySnd{value: 0,2}
+}
+
+if animelem = 3 {
+	StateTypeSet{statetype: A; movetype: A; physics: N}
+}
+
+if animelem = 3 {
+	VelSet{x: vel x + 6; y: -6}
+}
+
+if animelem = 3 {
+	Width{edge: 40,10; player: 20,10}
+}
+
+if P2Dist X <= 10 {
+	VelSet{x: 0}
+}
+
+if animelem = 6 {
+	VelSet{y: 12}
+}
+
+if pos y >= 0 {
+	PosSet{y: 0}
+}
+
+if pos y >= 0 && vel y > 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if animelem = 8 {
+	StateTypeSet{statetype: C; movetype: A; physics: C}
+}
+
+if Time = 1 {
+	VarRandom{v: 0; range: 0,2}
+}
+
+if Time = 1 {
+	PlaySnd{value: 320,var(0)}
+}
+
+persistent(0) ignorehitpause if time = 32 {
+	explod{
+		ignorehitpause: 1;
+		anim: 6000;
+		id: 6000;
+		postype: p1;
+		pos: 0,5;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: 1;
+		ownpal: 1;
+		scale: .20,.22;
+	}
+}
+
+persistent(0) ignorehitpause if time = 32 {
+	explod{
+		ignorehitpause: 1;
+		anim: 6001;
+		id: 6001;
+		pos: 0,0;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: 1;
+		ownpal: 1;
+		postype: p1;
+		scale: .20,.22;
+	}
+}
+
+if animelem = 8 {
+	envshake{freq: 60; ampl: -5; time: 10}
+}
+
+if animelem = 8 {
+	PlaySnd{value: 0,7}
+}
+
+if !MoveContact && !movereversed {
+	HitDef{
+		priority: 3, Hit;
+		attr: S, NA;
+		damage: 520;
+		animtype: Hard;
+		hitflag: MAFD;
+		guardflag: H;
+		pausetime: 12,12;
+		sparkno: 0;
+		sparkxy: -p2dist x * 0.25, -50;
+		guardsound: 6,0;
+		hitsound: s1,10;
+		ground.type: Low;
+		ground.slidetime: 12;
+		ground.hittime: 11;
+		guard.hittime: 12;
+		ground.velocity: -2.1,-4.5;
+		air.velocity: -.5,-6.5;
+		fall: 1;
+	}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#2A
+
+[StateDef 400;
+	type: C;
+	movetype: A;
+	physics: C;
+	ctrl: 0;
+	anim: 400;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 200, Random % 3}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "StarterLevel";
+		value: 2; #Light Starter
+	}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.85; #85% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if (movehit && map(ComboStateCheck))
+&& (prevstateno != 200 || prevstateno != 400) {
+	MapSet{
+		map: "P2";
+		value: 0.80; #85% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit
+&& (prevstateno != 200 || prevstateno != 400) {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 250 * MAP(P4),0;
+		pausetime: 8,8 + 2 * (enemy, movetype = A);
+		getpower: 25 * MAP(GEAR.MUL);
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: L;
+		animtype: Light;
+		air.animtype: Light;
+		ground.type: High;
+		air.type: High;
+		p2facing: 1;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -12;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 16;
+		ground.slidetime: 10;
+		ground.velocity: -5;
+		air.hittime: 10;
+		air.velocity: -2,-2;
+		down.hittime: 15;
+		#===============================
+		guard.ctrltime: 10;
+		guard.slidetime: 8;
+		guard.velocity: -6;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -6;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+
+ignorehitpause if movehit {
+	MapSet{map: "JC"; value: 1}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+# 2B
+
+[StateDef 410;
+	type: C;
+	movetype: A;
+	physics: C;
+	ctrl: 0;
+	anim: 410;
+	velset: 0,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if time = 9 {
+	PlaySnd{value: 410,0}
+}
+
+if animelem=2 {
+	velset{x: 3.5}
+}
+
+if !time {
+	EnvShake{time: 10; freq: 10; ampl: 2}
+}
+
+if !time {
+	HitDef{
+		attr: C,NA;
+		hitflag: MAF;
+		guardflag: M;
+		animtype: Medium;
+		priority: 2, Hit;
+		damage: 600,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 14,14;
+		guard.pausetime: 14,14;
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -90;
+		hitsound: S1,26;
+		guardsound: 6,0;
+		ground.type: High;
+		ground.slidetime: 30;
+		ground.hittime: 33;
+		air.hittime: 27;
+		ground.velocity: -2,-7;
+		air.velocity: -2,-3;
+		guard.ctrltime: 14;
+		guard.slidetime: 10;
+		guard.velocity: -5;
+		airguard.velocity: -6,-2;
+		fall: 1;
+		fall.recover: 20;
+		fall.recovertime: 18;
+	}
+}
+
+ignorehitpause if movehit {
+	MapSet{map: "JC"; value: 1}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#Sweep
+
+[StateDef 440;
+	type: C;
+	movetype: A;
+	physics: C;
+	ctrl: 0;
+	anim: 450;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if animelem=2 {
+	velset{x: 2}
+}
+
+if animelem=5 {
+	EnvShake{time: 10; freq: 10; ampl: 2}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if !time {
+	HitDef{
+		attr: C,NA;
+		hitflag: MAF;
+		guardflag: L;
+		priority: 2, Hit;
+		animtype: Medium;
+		ground.type: Trip;
+		damage: 475,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 12,12;
+		sparkno: 0;
+		sparkxy: -p2dist x * 0.25, -10;
+		hitsound: S1,26;
+		guardsound: 6,0;
+		ground.slidetime: 12;
+		ground.hittime: 14;
+		air.hittime: 12;
+		ground.velocity: -1,-1;
+		air.velocity: -2,-5;
+		down.velocity: -4,-2;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall: 1;
+	}
+}
+
+ignorehitpause if movehit {
+	MapSet{map: "JC"; value: 1}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#assault
+
+[StateDef 500;
+	type: S;
+	movetype: I;
+	physics: S;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 42;
+	sprpriority: 2;
+]
+
+if Time = 0 {
+	AfterImage{
+		length: 13;
+		palbright: 0, 20, 60;
+		palcontrast: 10, 60, 140;
+		paladd: -10,-10,-10;
+		palmul: .50,.75,1.00;
+		timegap: 1;
+		framegap: 2;
+		trans: Add;
+		time: 2;
+	}
+}
+
+if AnimTime < -2 {
+	AfterImageTime{time: 2}
+}
+
+if Time = 0 {
+	PalFX{time: 20; add: 0,16,32; sinadd: 5,32,64,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 0, 2}
+}
+
+if Time = 0 {
+	PlaySnd{value: 200, 0}
+}
+
+statetypeset{statetype: A}
+
+Velset{x: P2Dist X/30; y: -3}
+
+if Time = 14 {
+	ChangeState{value: 50; ctrl: 0}
+}
+
+
+#j.A
+
+[StateDef 600;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 600;
+	sprpriority: 2;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,5}
+}
+
+if Time = 0 {
+	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
+}
+
+if (time = 0 && !var(6))
+&& (var(18) > 1 && var(19) > 0) {
+	#This for every Aerial Hard Punch/Kick
+	varSet{v: 6; value: 1}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.80; #100% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if movehit && map(ComboStateCheck) {
+	MapSet{
+		map: "P2";
+		value: 0.80; #70% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !MoveContact && !MoveReversed {
+	HitDef{
+		p2facing: 1;
+		attr: A, NA;
+		damage: 250*map(P4) + 5;
+		hitflag: MAF;
+		guardflag: HA;
+		pausetime: 8,8 + 2 * (enemy, movetype = A);
+		sparkno: 4;
+		sparkxy: -15,-50;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		ground.type: Low;
+		animtype: Light;
+		air.animtype: Back;
+		ground.slidetime: 5;
+		ground.hittime: 12;
+		air.hittime: 12;
+		down.hittime: 12;
+		ground.velocity: -1;
+		air.velocity: -2.3,-1;
+		guard.slidetime: 10;
+		guard.ctrltime: 10;
+		guard.velocity: -1;
+		air.fall: 1;
+		ground.cornerpush.veloff: -2.5;
+		air.cornerpush.veloff: -2.5;
+		getpower: 65 * map(P4);
+	}
+}
+
+if vel y < 0 {
+	ModifyHitDef{guardflag: MA}
+}
+
+if AnimTime = 0 {
+	changestate{value: 50}
+}
+
+
+#j.B
+
+[StateDef 610;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 610;
+	sprpriority: 2;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 600, ifelse(Random < 500, 0, 1)}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{map: "StarterLevel"; value: 2}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.80; #100% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P2";
+		value: 0.85; #85% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !movecontact && !MoveReversed {
+	HitDef{
+		p2facing: 1;
+		attr: A, NA;
+		damage: 450 * MAP(P4);
+		hitflag: MAF;
+		guardflag: HA;
+		pausetime: 12,12 + 2 * (enemy, movetype = A);
+		sparkno: 7;
+		sparkxy: -5,-35;
+		hitsound: 5,3;
+		guardsound: 6,0;
+		ground.type: High;
+		air.type: High;
+		ground.slidetime: 11;
+		ground.hittime: 20;
+		air.hittime: 27;
+		ground.velocity: -3;
+		guard.velocity: -1;
+		fall.yvelocity: 0;
+		air.velocity: -2,-1.6;
+		guard.ctrltime: 14;
+		air.fall: 1;
+		ground.cornerpush.veloff: -3;
+		air.cornerpush.veloff: -3;
+		getpower: 75 * map(P4);
+	}
+}
+
+if vel y < 0 {
+	ModifyHitDef{guardflag: MA}
+}
+
+if AnimTime = 0 {
+	changestate{value: 51}
+}
+
+
+#j.C
+
+[StateDef 615;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 615;
+	sprpriority: 2;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 600, ifelse(Random < 500, 0, 1)}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{map: "StarterLevel"; value: 2}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.80; #100% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P2";
+		value: 0.85; #85% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !MoveContact && !MoveReversed {
+	HitDef{
+		attr: A, NA;
+		damage: 600;
+		guardflag: HA;
+		hitflag: MAF;
+		priority: 3;
+		pausetime: 14,14;
+		sparkno: 0;
+		sparkxy: -10,-25;
+		hitsound: 5,3;
+		guardsound: 6,2;
+		animtype: Hard;
+		air.animtype: Back;
+		ground.type: High;
+		ground.slidetime: 12;
+		ground.hittime: 28;
+		air.hittime: 40;
+		down.hittime: 26;
+		guard.ctrltime: 13;
+		ground.velocity: -6;
+		air.velocity: -2,-2;
+		envshake.time: 8;
+		envshake.freq: 10;
+		envshake.ampl: 2;
+		envshake.phase: 1;
+		air.fall: 1;
+		fall.yvelocity: 0;
+		getpower: 20;
+	}
+}
+
+if vel y < 0 {
+	ModifyHitDef{guardflag: MA}
+}
+
+if AnimTime = 0 {
+	changestate{value: 51}
+}
+
+
+#---------------------------------------------------------------------------
+#j.2C
+
+[StateDef 620;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 620;
+	sprpriority: 2;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if animelem = 1 {
+	velset{x: 2; y: -7}
+}
+
+if animelemno(0) = 2 {
+	veladd{y: 0.2}
+}
+
+if animelemno(0) = 3 {
+	veladd{y: 1.4}
+}
+
+if animelem = 3 {
+	StateTypeSet{physics: N}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 1; #100% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P2";
+		value: 0.95; #85% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !movecontact && !MoveReversed {
+	HitDef{
+		p2facing: 1;
+		hitonce: 1;
+		attr: A, NA;
+		damage: 570 * MAP(P4);
+		hitflag: MAF;
+		guardflag: MA;
+		pausetime: 14,14 + 4 * (enemy, movetype = A);
+		sparkno: 0;
+		sparkxy: -5,-35;
+		hitsound: 5,3;
+		guardsound: 6,0;
+		ground.type: High;
+		air.type: High;
+		ground.slidetime: 6;
+		ground.hittime: 27;
+		air.hittime: 30;
+		ground.velocity: -3;
+		fall.yvelocity: 0;
+		air.velocity: -2,-1.5;
+		guard.ctrltime: 16;
+		air.fall: 1;
+		ground.cornerpush.veloff: -3;
+		air.cornerpush.veloff: -3;
+		getpower: 100 * map(P4);
+	}
+}
+
+if pos y >= 0 && vel y > 0 {
+	ChangeState{value: 621}
+}
+
+
+# 610 whiff state
+#---------------------------------------------------------------------------
+# Heavy Splat
+
+[StateDef 621;
+	type: L;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	anim: 621;
+	ctrl: combocount > 0;
+]
+
+if Time = 0 {
+	FallEnvShake{}
+}
+
+if Time = 0 {
+	#Save fall velocity
+	varSet{sysv: 1; value: floor(vel y)}
+}
+
+PosSet{y: 0}
+
+if time = 0 {
+	PlaySnd{value: 1,6}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+[StateDef 630;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 630;
+	sprpriority: 2;
+	poweradd: 20;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Light;
+		damage: 31,0;
+		getpower: 20,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8000;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,0;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 8;
+		ground.hittime: 10;
+		air.hittime: 12;
+		yaccel: .53;
+		ground.velocity: -3.5,0;
+		ground.cornerpush.veloff: -8;
+		air.velocity: 0,-6;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+if animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Light;
+		damage: 31,0;
+		getpower: 20,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8000;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,0;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 8;
+		ground.hittime: 10;
+		air.hittime: 12;
+		yaccel: ifelse(vel y<-4,.82,.53);
+		ground.velocity: -3.5,0;
+		ground.cornerpush.veloff: 0;
+		air.velocity: 0,ifelse(vel y<-4,vel y,-4);
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+
+[StateDef 640;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 640;
+	sprpriority: 2;
+	poweradd: 50;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+if animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Medium;
+		damage: 37,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8001;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,1;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 10;
+		ground.hittime: 12;
+		air.hittime: 12;
+		yaccel: .53;
+		ground.velocity: -5,0;
+		ground.cornerpush.veloff: -8;
+		air.velocity: 0,-6;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+if animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Medium;
+		damage: 37,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8001;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,1;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 10;
+		ground.hittime: 12;
+		air.hittime: 12;
+		yaccel: ifelse(vel y<-4,.82,.53);
+		ground.velocity: -5,0;
+		ground.cornerpush.veloff: 0;
+		air.velocity: 0,ifelse(vel y<-4,vel y,-4);
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+
+[StateDef 650;
+	type: A;
+	movetype: A;
+	physics: A;
+	ctrl: 0;
+	anim: 650;
+	sprpriority: 2;
+	poweradd: 50;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,5}
+}
+
+if (time = 0 && !var(6))
+&& (var(18) > 1 && var(19) > 0) {
+	varSet{v: 6; value: 1}
+}
+
+if Time = 0 {
+	PlaySnd{value: 20,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 10,15; channel: 0}
+}
+
+if animelem = 8 {
+	CtrlSet{value: 1}
+}
+
+if !var(6) && animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Hard;
+		damage: 65,0;
+		getpower: 50,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8002;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,2;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 12;
+		ground.hittime: 14;
+		air.hittime: 12;
+		yaccel: .82;
+		ground.velocity: -7,0;
+		ground.cornerpush.veloff: -8;
+		air.velocity: -14,14;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		id: 2+4;
+	}
+}
+
+if var(6) && animelem = 2 {
+	HitDef{
+		attr: A,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Hard;
+		damage: 65,0;
+		getpower: 50,0;
+		givepower: 20,0;
+		pausetime: 8,7;
+		guard.pausetime: 8,7;
+		sparkno: S8002;
+		guard.sparkno: S8050;
+		sparkxy: -10, -76* const(size.yscale);
+		hitsound: S5,2;
+		guardsound: S6,0;
+		ground.type: High;
+		ground.slidetime: 12;
+		ground.hittime: 14;
+		air.hittime: 12;
+		yaccel: .82;
+		ground.velocity: -7,0;
+		ground.cornerpush.veloff: 0;
+		air.velocity: -20,12;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		fall.envshake.time: 10;
+		id: 4+64;
+	}
+}
+
+
+#6A
+
+[StateDef 670;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 650;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if Time = 0 {
+	PlaySnd{value: 670, Random % 3}
+}
+
+if time = 0
+&& prevstateno = 20 {
+	VelSet{x: 0}
+}
+
+persistent(0) ignorehitpause if animelem = 4 {
+	Explod{
+		ignorehitpause: 1;
+		anim: 8104;
+		scale: 0.22,0.22;
+		postype: p1;
+		facing: -1;
+		pos: -48,1;
+		sprpriority: 3;
+		ownpal: 1;
+		removeongethit: 1;
+		pausemovetime: 99999;
+		supermovetime: 99999;
+		bindtime: 0;
+	}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{map: "StarterLevel"; value: 1}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.85; #100% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if (movehit && map(ComboStateCheck))
+&& (prevstateno != 200 || prevstateno != 400) {
+	MapSet{
+		map: "P2";
+		value: 0.75; #85% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit
+&& (prevstateno != 200 || prevstateno != 400) {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if !movecontact && !movereversed {
+	#===============================
+	HitDef{
+		damage: 330 * MAP(P4),0;
+		pausetime: 10,10 + 2 * enemy, movetype = A;
+		getpower: 25 * MAP(GEAR.MUL),0;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		guardflag: M;
+		animtype: Light;
+		air.animtype: Light;
+		ground.type: High;
+		air.type: High;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 0;
+		sparkxy: -p2dist x * 0.25, -80;
+		hitsound: 5,0;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 16;
+		ground.slidetime: 10;
+		air.hittime: 22;
+		down.hittime: 10;
+		ground.velocity: -5;
+		air.velocity: -2.2,-2.6;
+		#===============================
+		guard.ctrltime: 11;
+		guard.slidetime: 8;
+		guard.velocity: -6;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 0;
+		air.fall: 1;
+		#===============================
+		envshake.time: 8;
+		envshake.freq: 8;
+		envshake.ampl: 1;
+		envshake.phase: 0.5;
+	}
+}
+
+ignorehitpause if movehit {
+	MapSet{map: "JC"; value: 1}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#3C Attempt
+
+[StateDef 700;
+	type: S; #State-type: S-stand, C-crouch, A-air, L-liedown
+	movetype: A; #Move-type: A-attack, I-idle, H-gethit
+	physics: S;
+	ctrl: 0; #Set ctrl (Def: no change)
+	anim: 700; #Change animation (Def: no change)
+	sprpriority: 2; #Set p1's sprite layering priority to 2 (in front)
+	facep2: 1;
+]
+
+if Time = 0 {
+	HitDef{
+		attr: S, NT;
+		hitflag: AF;
+		priority: 1, Miss;
+		sparkno: -1;
+		p1sprpriority: 1;
+		p1facing: ifelse(command = "holdfwd", 1, -1);
+		p2facing: 1;
+		p1stateno: 710;
+		p2stateno: 720;
+		missonoverride: 0;
+		guard.dist: 0;
+		fall: 1;
+	}
+}
+
+if animelem=1 {
+	velset{x: 5}
+}
+
+if AnimElem = 5 {
+	VelSet{x: 0}
+}
+
+if animelem = 4 {
+	PlaySnd{value: 0, 3}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#3C HIT
+
+[StateDef 710;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 710;
+	poweradd: 60;
+]
+
+if AnimElem = 1 {
+	TargetBind{pos: -35.25, -109.75}
+}
+
+if AnimElem = 2 {
+	TargetBind{pos: -44.25, -107.0}
+}
+
+if AnimElem = 3 {
+	TargetBind{pos: -47.0, -98.75}
+}
+
+if AnimElem = 4 {
+	TargetBind{pos: -46.0, -97.25}
+}
+
+if AnimElem = 5 {
+	TargetBind{pos: -18.25, -129.5}
+}
+
+if AnimElem = 6 {
+	TargetBind{pos: 93.5, 16.75}
+}
+
+if AnimElem = 5 {
+	TargetLifeAdd{value: -2500}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimElem = 8 {
+	PlaySnd{value: 1, 4}
+}
+
+if AnimElem = 6 {
+	TargetState{value: 721}
+}
+
+if AnimElem = 8 {
+	CtrlSet{value: 1}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+# 3C VICTIM TRANSITION
+
+[StateDef 720;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 715}
+}
+
+if time = 0 {
+	StateTypeSet{statetype: L; movetype: H; physics: N}
+}
+
+
+# 3C AFTERMATH
+
+[StateDef 721;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	poweradd: 40;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+#Hit ground
+SelfState{
+	value: 5250; #Crumple
+}
+
+
+#Throw attack
+
+[StateDef 801;
+	type: S;
+	movetype: A;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 805;
+	sprpriority: 2;
+]
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{map: "StarterLevel"; value: 1}
+}
+
+ignorehitpause if movehit = 1 {
+	MapSet{map: "ComboTimer"; value: 200}
+}
+
+ignorehitpause if movehit && !map(ComboStateCheck) {
+	MapSet{
+		map: "P1";
+		value: 0.50; #90% Starting DMG
+	}
+}
+
+persistent(0) ignorehitpause if movehit && map(ComboStateCheck) {
+	MapSet{
+		map: "P2";
+		value: 0.50; #84% DMG For next hit
+	}
+}
+
+persistent(0) ignorehitpause if movehit {
+	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
+}
+
+if time = 0 {
+	HitDef{
+		p2facing: 1;
+		attr: S, NT;
+		animtype: Hard;
+		damage: 600, 0;
+		pausetime: 8,8;
+		sparkno: 2;
+		sparkxy: -10,-40;
+		hitsound: 5,4;
+		guardsound: 6,2;
+		ground.type: Trip;
+		air.type: Trip;
+		ground.slidetime: 12;
+		ground.hittime: 17;
+		fall.yvelocity: 0;
+		ground.velocity: -5, -3.5;
+		air.velocity: -5.2,-3.5;
+		fall: 1;
+		getpower: 0;
+	}
+}
+
+if time = 0 {
+	TargetState{value: 812}
+}
+
+if animelem = 6 {
+	PlaySnd{value: S0,1}
+}
+
+if animelem = 1 {
+	PlaySnd{value: 810,0}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#-----------------------------
+#back throw attack
+[StateDef 802;
+	type: S;
+	movetype: A;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 805;
+	sprpriority: 2;
+]
+
+if time = 0 {
+	Turn{}
+}
+
+if time = 0 {
+	PosAdd{x: -25}
+}
+
+if time = 0 {
+	TargetBind{
+		time: 1;
+		id: -1;
+		pos: 10,0;
+	}
+}
+
+if time = 0 {
+	HitDef{
+		p2facing: 1;
+		attr: S, NT;
+		animtype: Hard;
+		damage: 1800, 0;
+		guardflag: MA;
+		pausetime: 8,8;
+		sparkno: 2;
+		sparkxy: -10,-40;
+		hitsound: 5,4;
+		guardsound: 6,2;
+		ground.type: High;
+		ground.hittime: 999;
+		air.hittime: 999;
+		ground.velocity: -5, -3.5;
+		air.velocity: -5.2,-3.5;
+		fall.yvelocity: 0;
+		fall: 1;
+		air.type: Trip;
+		getpower: 0;
+	}
+}
+
+if time = 0 {
+	TargetState{value: 812}
+}
+
+if animelem = 6 {
+	PlaySnd{value: S0,2}
+}
+
+if animelem = 1 {
+	PlaySnd{value: 810,0}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#Air Grab
+
+[StateDef 840;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	anim: 840;
+	ctrl: 0;
+]
+
+if Time = 0 {
+	HitDef{
+		attr: S, NT;
+		hitflag: A;
+		priority: 1, Miss;
+		sparkno: -1;
+		p1sprpriority: 1;
+		p1facing: 1;
+		p2facing: 1;
+		p2stateno: 860;
+		missonoverride: 0;
+		guard.dist: 0;
+		fall: 1;
+	}
+}
+
+if MoveHit && command = "holdback" {
+	ChangeState{value: 842; ctrl: 0}
+}
+
+if MoveHit {
+	ChangeState{value: 841; ctrl: 0}
+}
+
+
+#Air Grab Drag
+
+[StateDef 841;
+	type: S;
+	movetype: A;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 850;
+	sprpriority: 4;
+]
+
+if time = 0 {
+	TargetFacing{value: -1}
+}
+
+if time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+if time = 0 {
+	TargetState{value: 860}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 0, -50; time: -1}
+}
+
+if animelemno(0) = 3 {
+	veladd{y: .4}
+}
+
+if Pos Y >= 0
+&& Vel Y > 0 {
+	ChangeState{
+		value: 851;
+	}
+}
+
+[StateDef 842;
+	type: S;
+	movetype: A;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 850;
+	sprpriority: 4;
+]
+
+if time = 0 {
+	Turn{}
+}
+
+if time = 0 {
+	TargetFacing{value: -1}
+}
+
+if time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+if time = 0 {
+	TargetState{value: 860}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 0, -50; time: -1}
+}
+
+if animelemno(0) = 3 {
+	veladd{y: .4}
+}
+
+if Pos Y >= 0 {
+	ChangeState{
+		value: 851;
+	}
+}
+
+[StateDef 851;
+	type: A;
+	movetype: A;
+	physics: N;
+	juggle: 0;
+	anim: 851;
+	ctrl: 0;
+	velset: 0,0;
+]
+
+if !movecontact && !movereversed {
+	HitDef{
+		attr: A,NT;
+		hitflag: MAFD;
+		damage: 2000;
+		priority: 1, Miss;
+		ground.type: Trip;
+		sparkno: -1;
+		p1sprpriority: 1;
+		p1facing: 1;
+		p2facing: 1;
+	}
+}
+
+persistent(0) if AnimElem = 1 {
+	explod{
+		anim: 6000;
+		postype: P2;
+		pos: 0,0;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 1;
+		ownpal: 1;
+		scale: .15,.15;
+	}
+}
+
+persistent(0) if AnimElem = 1 {
+	explod{
+		anim: 6001;
+		pos: 0,0;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: 1;
+		ownpal: 1;
+		postype: p2;
+		scale: .15,.15;
+	}
+}
+
+if time = 15 {
+	VelAdd{y: -5; x: -5}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 50, 0; time: -1}
+}
+
+if AnimElem = 2 {
+	TargetDrop{}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+if AnimElem = 4 {
+	StateTypeSet{physics: A}
+}
+
+if AnimElem = 1 {
+	EnvShake{
+		time: 15;
+	}
+}
+
+[StateDef 860;
+	type: L;
+	movetype: H;
+	physics: A;
+	velset: 0,0;
+	anim: 860;
+	ctrl: 0;
+]
+
+[StateDef -1]
+
+if Anim = 800
+&& AnimElem = 4 {
+	VarRandom{v: 0; range: 0,4}
+}
+
+if Anim = 800
+&& AnimElem = 4 {
+	PlaySnd{value: 800,var(0)}
+}

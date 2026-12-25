@@ -1,0 +1,6069 @@
+# Zantei State Script
+# Syntax highlighter for Notepad++: https://github.com/ikemen-engine/zss_npp
+#-------------------------------------------------------------------------------
+# ZSS code needs to use UTF-8 character encoding system.
+# && and || are short-circuit evaluations.
+# The part enclosed in ignoreHitPause{} will be executed even during hit pause.
+# Ifs prefixed with ignoreHitPause will also be executed.
+# explod state controller allows arbitrary specification of ignoreHitPause.
+# ignoreHitPause and/or persistent(x) followed by if block affects nested ifs.
+# varSet and varAdd assignments should be replaced with :=, followed by value.
+# The assignment expression must be followed by a ; sign.
+# Local variables can be assigned with 'let variable name = trigger expression;'
+# Local variables calls via $variableName can be used in the trigger expression.
+# Local variable assignment with := is not possible in the trigger expression.
+# Local variable names are [a-z_][0-9a-z_]* and assignment to _ is discarded.
+# Local variables are up to 256, including arguments and return values.
+# Functions can only call predefined functions, so recursion is not possible.
+# In case of repeated function names, the first loaded one overrides others.
+# for/while loops (with break and continue) and switch statements are supported.
+
+#===============================================================================
+# Functions
+#===============================================================================
+#Used to avoid repeating change state code to reference returning to state 0 or
+#11 if crouching. $type is used to specify if it's standing or crouching.
+#1 - crouching
+#0 - standing
+[Function EndState(type)]
+if animTime = 0 {
+	changeState{value: 11 * $type; ctrl: roundState > 1}
+}
+
+[Function JumpCancel()]
+if command = "holdup" {
+	changeState {value: 40}
+}
+
+[Function SuperJumpCancel()]
+if command = "holdup" {
+	changeState {value: 41}
+}
+
+[Function AttackProperties(AttackLevel, StarterScaling, ExtenderScaling)]
+TeamMapSet{map: "StarterLevel"; value: $AttackLevel}
+if combocount = 1{
+	map(DamageScaling) := $StarterScaling * map(DamageScaling);
+	MapSet{map: "DISPLAY_STARTERSCALING"; value: $StarterScaling}
+}
+if combocount > 1{
+	map(DamageScaling) := $ExtenderScaling * map(DamageScaling);
+	MapSet{map: "DISPLAY_EXTENDERSCALING"; value: $ExtenderScaling}
+}
+
+#---------------------------------------------------------------------------
+# Stand
+[StateDef 0;
+	type: S;
+	physics: S;
+	sprpriority: 0;
+	velset: vel x, 0;
+	facep2: 1;
+	ctrl: 1;
+]
+
+ignorehitpause if time = 0 {
+	if prevstateno = 5120 {
+		#Can't be thrown right after getting up
+		NotHitBy{attr: , NT,ST,HT; slot: 0; time: 8}
+	}
+}
+
+if !time {
+	PosSet{y: 0}
+}
+
+if (Anim != 0 && Anim != 5)
+|| (Anim = 5 && AnimTime = 0) {
+	ChangeAnim{value: 0}
+}
+
+if abs(vel x) < Const(movement.stand.friction.threshold) {
+	#Stop moving if low velocity or 4 ticks pass
+	VelSet{x: 0}
+}
+
+if !alive {
+	#Are you dead?
+	ChangeState{value: 5050; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# Stand to Crouch
+[StateDef 10;
+	type: C;
+	physics: C;
+	velset: vel x, 0;
+	anim: 10;
+	ctrl: 1;
+]
+
+if AnimTime = 0 {
+	ChangeState{value: 11}
+}
+
+
+#---------------------------------------------------------------------------
+# Crouching
+[StateDef 11;
+	type: C;
+	physics: C;
+	anim: 11;
+	velset: vel x, 0;
+	sprpriority: 0;
+	ctrl: 1;
+]
+
+if Anim = 6 && AnimTime = 0 {
+	#Change from turning animation
+	ChangeAnim{value: 11}
+}
+
+
+#---------------------------------------------------------------------------
+# Crouch to Stand
+[StateDef 12;
+	type: S;
+	physics: S;
+	anim: 12;
+]
+
+if AnimTime = 0 {
+	ChangeState{value: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# Walk
+[StateDef 20;
+	type: S;
+	physics: S;
+	sprpriority: 0;
+]
+
+# PlaySnd
+if command = "holdback" {
+	if animelem = 10
+	|| animelem = 25 {
+		PlaySnd{value: S115,0}
+	}
+}
+
+# PlaySnd
+if command = "holdfwd" {
+	if animelem = 10
+	|| animelem = 25 {
+		PlaySnd{value: S115,0}
+	}
+}
+
+if command = "holdfwd" {
+	VelSet{x: const(velocity.walk.fwd.x)}
+}
+
+if command = "holdback" {
+	VelSet{x: const(velocity.walk.back.x)}
+}
+
+if vel x > 0 {
+	if (Anim != 20 && Anim != 5)
+	|| (Anim = 5 && AnimTime = 0) {
+		ChangeAnim{value: 20}
+	}
+}
+
+if vel x < 0 {
+	if (Anim != 21 && Anim != 5)
+	|| (Anim = 5 && AnimTime = 0) {
+		ChangeAnim{value: 21}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Jump Start
+[StateDef 40;
+	type: A;
+	physics: S;
+	anim: 40;
+	ctrl: 0;
+	sprpriority: 1;
+	facep2: 1;
+]
+
+NotHitBy{value: , AT; time: 1}
+
+# Jump Cancel
+MapSet{map: "JC"; value: 0}
+
+if time = 0 {
+	PlaySnd{value: 0, 4}
+}
+
+if Time = 0 {
+	varSet{sysv: 1; value: 0}
+}
+
+if command = "holdfwd" {
+	varSet{sysv: 1; value: 1}
+}
+
+if command = "holdback" {
+	varSet{sysv: 1; value: -1}
+}
+
+# Neutral Jump Checker
+if !time || sysvar(1) != 0 {
+	MapSet{map: "NeutralJump"; value: 0}
+}
+
+# Neutral Jump Checker
+if sysvar(1) = 0 {
+	MapSet{map: "NeutralJump"; value: 1}
+}
+
+if sysvar(1) = 1 {
+	if animtime = 0 {
+		#FWD jump
+		VelSet{
+			x: cond(prevstateno = [100,101], const(velocity.runjump.fwd.x), const(velocity.jump.fwd.x));
+			y: const(velocity.jump.y);
+		}
+	}
+}
+
+if sysvar(1) = 0 {
+	if animtime = 0 {
+		#Neutral Jump
+		VelSet{x: const(velocity.jump.neu.x); y: const(velocity.jump.y)}
+	}
+}
+
+if sysvar(1) = -1 {
+	if animtime = 0 {
+		#Backward Jump
+		VelSet{
+			x: cond(prevstateno = [100, 101], const(velocity.runjump.back.x), const(velocity.jump.back.x));
+			y: const(velocity.jump.y);
+		}
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 50; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# AirJump Start
+
+[StateDef 45;
+	type: A;
+	physics: N;
+	ctrl: 0;
+	velset: 0,0;
+]
+
+# - Air Option Limiter - Double Jump
+if time = 0 {
+	mapadd{map: "DoubleJump"; value: -1}
+}
+
+if SelfAnimExist(44) {
+	ChangeAnim{value: 44}
+}
+
+if !SelfAnimExist(44) {
+	ChangeAnim{value: 41}
+}
+
+if Time = 0 {
+	varSet{sysv: 1; value: 0}
+}
+
+if command = "holdfwd" {
+	varSet{sysv: 1; value: 1}
+}
+
+if command = "holdback" {
+	varSet{sysv: 1; value: -1}
+}
+
+if Time = 2 {
+	VelSet{
+		x: ifelse(sysvar(1)=0, const(velocity.airjump.neu.x), ifelse(sysvar(1)=1, const(velocity.airjump.fwd.x), const(velocity.airjump.back.x)));
+		y: const(velocity.airjump.y);
+	}
+}
+
+if Time = 2 {
+	ChangeState{value: 46; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# AirJump Up
+
+[StateDef 46;
+	type: A;
+	physics: A;
+	ctrl: 1;
+]
+
+if Time = 0 {
+	varSet{sysv: 1; value: 0}
+}
+
+if Time = 0
+&& sysvar(3) = 0 {
+	ChangeAnim{value: 41}
+}
+
+persistent(0) if Vel y > Const720p(-8)
+&& SelfAnimExist(anim + 3)
+&& (anim >= 41 && anim <= 43) {
+	ChangeAnim{value: Anim + 3}
+}
+
+# ChangeState
+if time = 6 {
+	ChangeState{value: 50; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Jump Up
+
+[StateDef 50;
+	type: A;
+	physics: A;
+	ctrl: 1;
+]
+
+if !time {
+	if sysvar(3) = 1 {
+		ChangeAnim{value: 45}
+	}
+}
+
+if Time = 0 {
+	varSet{sysv: 1; value: 0}
+}
+
+if Time = 0
+&& sysvar(3) = 0 {
+	ChangeAnim{value: 41}
+}
+
+persistent(0) if Vel y > Const720p(-8)
+&& SelfAnimExist(anim + 3)
+&& (anim >= 41 && anim <= 43) {
+	ChangeAnim{value: Anim + 3}
+}
+
+
+#---------------------------------------------------------------------------
+# Special Fall
+
+[StateDef 51;
+	type: A;
+	physics: A;
+	facep2: cond(Map(SJI) , 1, 0);
+	anim: 41;
+	ctrl: 0;
+]
+
+# MapSet
+#Punish State
+MapSet{map: "PunishCheck"; value: 1; redirectid: P2, ID}
+
+Null{}
+
+
+#---------------------------------------------------------------------------
+# Jump Land
+
+[StateDef 52;
+	type: S;
+	physics: S;
+	ctrl: 1;
+	anim: 47;
+	velset: vel x, 0;
+	facep2: 1;
+]
+
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 3 {
+	CtrlSet{value: 1}
+}
+
+VelSet{x: vel x * 0.99}
+
+if command = "holddown" {
+	ChangeState{value: 10; ctrl: 1}
+}
+
+# Turn
+if p2dist x < 0 {
+	Turn{}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Super Jump Squat
+
+[StateDef 55;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	velset: vel x, 0;
+	anim: 40;
+]
+NotHitBy{value: , AT; time: 1}
+
+# Neutral Jump Checker - Reset Value
+if !time {
+	MapSet{map: "NeutralJump"; value: 0}
+}
+
+# Neutral Jump Checker - Set Value
+if sysvar(1) = 0 {
+	MapSet{map: "NeutralJump"; value: 1}
+}
+
+if command != "holdback"
+&& command != "holdfwd" {
+	varSet{sysv: 1; value: 0}
+}
+
+if command = "holdfwd" {
+	varSet{sysv: 1; value: 1}
+}
+
+if command = "holdback" {
+	varSet{sysv: 1; value: -1}
+}
+
+# - Air Option Limiter - Double Jump
+if !time {
+	mapset{map: "DoubleJump"; value: const(AirJumps)}
+}
+
+# - Air Option Limiter - Double Jump
+if !time {
+	mapset{map: "AirDash"; value: const(AirDashes)}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 56; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Super Jump
+
+[StateDef 56;
+	type: A;
+	physics: A;
+	ctrl: 1;
+	anim: 41;
+	facep2: cond(Map(SJI) , 1, 0);
+]
+
+# Neutral Jump Checker
+if sysvar(1) != 0 {
+	MapSet{map: "NeutralJump"; value: 0}
+}
+
+# PosAdd
+if !time {
+	PosAdd{y: -30}
+}
+
+if vel y < -2 {
+	ChangeAnim{value: 41}
+}
+
+# MapSet
+if time = 0 {
+	MapSet{
+		map: "SJI"; #Super Jump Install
+		value: 1;
+	}
+}
+
+if Time = 0 {
+	VelSet{
+		x: ifelse(sysvar(1)=0, const(velocity.jump.neu.x), ifelse(sysvar(1)=1, const(velocity.jump.fwd.x) + vel x, const(velocity.jump.back.x)))*1.1;
+		y: const(superjump.velocity);
+	}
+}
+
+# Afterimage
+if Time = 0 {
+	AfterImage{
+		length: 15;
+		timegap: 2;
+		framegap: 1;
+		trans: Add;
+		time: 60;
+		palbright: 1, 1, 1;
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air Dash Fwd
+
+[StateDef 60;
+	type: A;
+	physics: A;
+	anim: 60;
+	sprpriority: 1;
+	ctrl: 0;
+	velset: 0, 0;
+]
+#Airdash Forward
+
+# AssertSpecial
+if time <= 20 {
+	AssertSpecial{flag: noairguard}
+}
+
+if time = 0 {
+	VelSet{x: const(ADM.SPEED)}
+}
+
+# VelMul
+if !map(ADM) {
+	VelMul{x: 0.96}
+}
+
+# - Air Option Limiter - Airdash
+if time = 0 {
+	mapadd{map: "AirDash"; value: -1}
+}
+
+# - Airdash Momentum Preserve
+if time = 0 {
+	mapset{
+		map: "ADM"; #AirDash Momentum Preserve
+		value: const(ADM.LENGTH);
+	}
+}
+
+# ChangeAnim
+persistent(0) ignorehitpause if vel y > 2 {
+	ChangeAnim{value: 41; elem: 4}
+}
+
+# CtrlSet
+if time = 4 {
+	CtrlSet{value: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Air Dash Back
+
+[StateDef 61;
+	type: A;
+	physics: A;
+	anim: 61;
+	sprpriority: 1;
+	ctrl: 0;
+	velset: 0, 0;
+]
+#Airdash Back Backward Airdash
+
+# AssertSpecial
+if time <= 20 {
+	AssertSpecial{flag: noairguard}
+}
+
+if time = 0 {
+	VelSet{x: const(ADM.BACK.SPEED)}
+}
+
+# VelMul
+if !map(ADM) {
+	VelMul{x: 0.95}
+}
+
+# - Air Option Limiter - Airdash
+if time = 0 {
+	mapadd{map: "AirDash"; value: -1}
+}
+
+# - Airdash Momentum Preserve
+if time = 0 {
+	mapset{
+		map: "ADM"; #AirDash Momentum Preserve
+		value: const(ADM.BACK.LENGTH);
+	}
+}
+
+# ChangeAnim
+persistent(0) ignorehitpause if vel y > 2 {
+	ChangeAnim{value: 41; elem: 4}
+}
+
+# CtrlSet
+if time = 4 {
+	CtrlSet{value: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Throw
+
+[StateDef 800;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 800;
+	sprpriority: 2;
+]
+
+# Do Not Trigger Proximity Block
+AttackDist{value: 0}
+
+if abs(p2dist x) <= 80 {
+	if p2statetype != A
+	&& enemy, movetype != H
+	&& time = 0 {
+		#With grab sound
+		HitDef{
+			p2facing: 1;
+			attr: S, NT; #Attributes: Standing, Normal Throw
+			hitflag: M-; #Affect only ground people who are not being hit
+			priority: 10, Miss;
+			sparkno: -1; #No spark
+			ground.type: Trip;
+			p1sprpriority: 1; #Draw p1's sprite in front of p2
+			p1facing: 1;
+			hitsound: S6,0; #Throw Hit
+			p1stateno: 803;
+			p2stateno: 820; #If hit, p2 changes to state 820 in KFM's cns
+			forcestand: 1; #Force p2 into falling down
+			forcenofall: 1;
+			ground.velocity: 0,0;
+			snap: 50,0;
+			air.velocity: 0,30;
+			missonoverride: 0;
+		}
+	}
+}
+
+# PlaySnd
+if animelem = 4 {
+	#Throw Woosh
+	PlaySnd{value: S0,0}
+}
+
+if movehit = 1 {
+	ChangeState{value: 803}
+}
+
+# ChangeState
+if animtime = 0 && movehit = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#-----------------------------
+
+[StateDef 812;
+	type: S;
+	movetype: H;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	sprpriority: 2;
+]
+
+# 
+ignorehitpause if !time {
+	Explod{
+		ignorehitpause: 1;
+		anim: 9887;
+		pos: -27,enemynear,const(size.head.pos.y);
+		postype: p1;
+		removetime: -2;
+		supermove: 1;
+		facing: 1;
+		scale: 0.25,0.25;
+		sprpriority: 0;
+		id: 9887;
+		bindtime: 1;
+		ontop: 1;
+		ownpal: 1;
+		pausemovetime: -1;
+	}
+}
+
+# Width
+Width{
+	edge: 0,0;
+	player: 0,0;
+	#value = 0,0
+	#ignorehitpause =
+	#persistent =
+}
+
+# ChangeAnim2
+ChangeAnim{value: 5000; elem: 1}
+
+# ChangeState
+if time = 90 {
+	SelfState{value: 0; ctrl: 1}
+}
+
+
+#Throw - Hold In Place - Tech Window
+#-----------------------------
+
+[StateDef 803;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 4;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 803;
+	sprpriority: 2;
+]
+
+# TargetState
+if time = 0 {
+	TargetState{value: 812}
+}
+
+# TargetBind
+if time = 0 {
+	TargetBind{time: 1; pos: 42,0}
+}
+
+# ChangeState
+if enemy, map(THROWTECH.OK) > 0 {
+	if time < 16 && target, command = "throwtech" {
+		ChangeState{value: 820; ctrl: 0}
+	}
+}
+
+if Time = 22 && command = "holdback" {
+	ChangeState{value: 802; ctrl: 0}
+}
+
+if Time = 22 && command != "holdback" {
+	ChangeState{value: 801; ctrl: 0}
+}
+
+
+#-----------------------------
+#Throw attack
+
+[StateDef 801;
+	type: S;
+	movetype: A;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 805;
+	sprpriority: 2;
+]
+
+# Starter Level
+ignorehitpause if movehitvar(frame) {
+	call AttackProperties(1, 0.5, 0.5);
+}
+
+if time = 0 {
+	HitDef{
+		p2facing: 1;
+		attr: S, NT;
+		animtype: Hard;
+		damage: 1600, 0;
+		pausetime: 8,8;
+		sparkno: 2;
+		sparkxy: -10,-40;
+		hitsound: 5,4;
+		guardsound: 6,2;
+		ground.type: Trip;
+		air.type: Trip;
+		ground.slidetime: 12;
+		ground.hittime: 17;
+		fall.yvelocity: 0;
+		ground.velocity: -5, -3.5;
+		air.velocity: -5.2,-3.5;
+		fall: 1;
+		getpower: 0;
+	}
+}
+
+if time = 0 {
+	TargetState{value: 812}
+}
+
+if animelem = 6 {
+	PlaySnd{value: S0,1}
+	PlaySnd{value: 669,7}
+}
+
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#-----------------------------
+#back throw attack
+
+[StateDef 802;
+	type: S;
+	movetype: A;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 805;
+	sprpriority: 2;
+]
+
+# Turn
+if time = 0 {
+	Turn{}
+}
+
+# PosAdd
+if time = 0 {
+	PosAdd{x: -25}
+}
+
+# TargetBind
+if time = 0 {
+	TargetBind{
+		time: 1;
+		id: -1;
+		pos: 10,0;
+		#ignorehitpause =
+		#persistent =
+	}
+}
+
+ignorehitpause if movehitvar(frame) {
+	call AttackProperties(1, 0.5, 0.5);
+}
+
+if time = 0 {
+	HitDef{
+		p2facing: 1;
+		attr: S, NT;
+		animtype: Hard;
+		damage: 1600, 0;
+		guardflag: MA;
+		pausetime: 8,8;
+		sparkno: 2;
+		sparkxy: -10,-40;
+		hitsound: 5,4;
+		guardsound: 6,2;
+		ground.type: High;
+		ground.hittime: 999;
+		air.hittime: 999;
+		ground.velocity: -5, -3.5;
+		air.velocity: -5.2,-3.5;
+		fall.yvelocity: 0;
+		fall: 1;
+		air.type: Trip;
+		getpower: 0;
+	}
+}
+
+# TargetState
+if time = 0 {
+	TargetState{value: 812}
+}
+
+# PlaySnd
+if animelem = 6 {
+	PlaySnd{value: S0,2}
+}
+
+# PlaySnd
+if animelem = 6 {
+	PlaySnd{value: 669,6}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#Throw Tech
+#-----------------------------
+
+[StateDef 820;
+	type: S;
+	movetype: A;
+	physics: S;
+	poweradd: 0;
+	ctrl: 0;
+	velset: -5,0;
+	sprpriority: 2;
+]
+
+# Shake Screen
+if time = 0 {
+	EnvShake{
+		time: 12; #Time to shake screen
+		ampl: 2; #Amount to shake
+		freq: 180; #A frequency of 180 shakes the screen rapidly
+	}
+	Pause{time: 10; movetime: 0}
+	TargetState{value: 821}
+	ChangeAnim{value: 120}
+}
+
+if Time = 18 {
+	SelfState{
+		value: 0;
+		ctrl: 1;
+	}
+}
+
+[StateDef 821;
+	type: S;
+	movetype: I;
+	physics: S;
+	poweradd: 0;
+	ctrl: 0;
+	velset: -5,0;
+	sprpriority: 2;
+]
+
+# ChangeAnim
+if time = 0 {
+	ChangeAnim{
+		value: 120;
+	}
+}
+
+if Time = 18 {
+	SelfState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Airthrow
+
+[StateDef 830;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	ctrl: 0;
+	anim: 830;
+	sprpriority: 2;
+]
+
+ignorehitpause if movehitvar(frame) {
+	call AttackProperties(1, 0.5, 0.5);
+}
+
+if (abs(p2dist x) <= abs(CONST(AIRTHROW.DISTX)) && abs(p2dist y) <= abs(CONST(AIRTHROW.DISTY)))
+&& !map(ComboStateCheck) {
+	if enemy, stateno != [120, 155] {
+		#Outside of Combos
+		HitDef{
+			p2facing: 1;
+			attr: A, NT;
+			hitflag: AF;
+			sparkno: -1;
+			ground.type: Trip;
+			p1sprpriority: 1; #Draw p1's sprite in front of p2
+			p1facing: 1;
+			hitsound: S6,0; #Throw Hit
+			p1stateno: 831;
+			p2stateno: 832; #If hit, p2 changes to state 820 in KFM's cns
+			forcestand: 1; #Force p2 into falling down
+			forcenofall: 1;
+			ground.velocity: 0,0;
+			snap: 50,0;
+			air.velocity: 0,0;
+		}
+	}
+}
+
+if (abs(p2dist x) <= abs(CONST(AIRTHROW.DISTX)) && abs(p2dist y) <= abs(CONST(AIRTHROW.DISTY)))
+&& map(ComboStateCheck) {
+	if enemy, stateno != [120, 155] {
+		#Mid-Combo
+		HitDef{
+			p2facing: 1;
+			attr: A, NT;
+			hitflag: AF;
+			sparkno: -1;
+			ground.type: Trip;
+			p1sprpriority: 1;
+			p1facing: 1;
+			hitsound: S6,0; #Throw Hit
+			p1stateno: 834;
+			p2stateno: 832; #If hit, p2 changes to state 820 in KFM's cns
+			forcestand: 1; #Force p2 into falling down
+			forcenofall: 1;
+			ground.velocity: 0,0;
+			snap: 50,0;
+			air.velocity: 0,0;
+		}
+	}
+}
+
+# PlaySnd
+if animelem = 4 {
+	#Throw Woosh
+	PlaySnd{value: S0,0}
+}
+
+if movehit = 1 {
+	ChangeState{value: 803}
+}
+
+# ChangeState
+if animtime = 0 && movehit = 0 {
+	ChangeState{value: 50; ctrl: 1}
+}
+
+
+#Throw - Hold In Place - Tech Window
+#-----------------------------
+
+[StateDef 831;
+	type: S;
+	movetype: A;
+	physics: S;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 831;
+	sprpriority: 2;
+]
+
+# VelSet
+VelSet{x: 0; y: 0}
+
+# TargetState
+if time = 0 {
+	TargetState{value: 832}
+}
+
+# TargetBind
+TargetBind{time: 1; pos: 42,0}
+
+# ChangeState
+if enemy, map(THROWTECH.OK) > 0 {
+	if time < 16 && target, command = "throwtech" {
+		ChangeState{value: 840; ctrl: 0}
+	}
+}
+
+if Time = 18 {
+	ChangeState{value: 835; ctrl: 0}
+}
+
+
+#-----------------------------
+
+[StateDef 832;
+	type: A;
+	movetype: H;
+	physics: N;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	sprpriority: 2;
+]
+#Airthrow - P2 Hold State
+
+# Width
+Width{edge: 0,0; player: 0,0}
+
+# ChangeAnim2
+ChangeAnim{value: 5010; elem: 1}
+
+# ChangeState
+if time = 90 {
+	SelfState{value: 50; ctrl: 1}
+}
+
+
+#Throw - Hold In Place - Mid Combo Untechable
+#-----------------------------
+
+[StateDef 834;
+	type: S;
+	movetype: A;
+	physics: S;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 831;
+	sprpriority: 2;
+]
+
+# VelSet
+VelSet{x: 0; y: 0}
+
+# TargetState
+if time = 0 {
+	TargetState{value: 832}
+}
+
+# TargetBind
+TargetBind{time: 1; pos: 42,30}
+
+if Time = 18 {
+	ChangeState{value: 835; ctrl: 0}
+}
+
+
+#-----------------------------
+#Airthrow - Attack
+
+[StateDef 835;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	poweradd: 0;
+	ctrl: 0;
+	velset: 0,0;
+	anim: 835;
+	sprpriority: 2;
+]
+#Air Throw Attack
+
+ignorehitpause if movehitvar(frame) {
+	call AttackProperties(1, 0.5, 0.5);
+}
+
+if prevstateno = 831
+&& (!movecontact && !movereversed) {
+	HitDef{
+		p2facing: 1;
+		hitonce: 1;
+		attr: A, NA;
+		damage: 100*MAP(P4);
+		hitflag: AF;
+		guardflag: HA;
+		pausetime: 10,10;
+		sparkno: 3;
+		sparkxy: -5,-35;
+		hitsound: 5,3;
+		guardsound: 6,2;
+		ground.type: Low;
+		air.type: Low;
+		ground.slidetime: 6;
+		ground.hittime: 20 - MAP(UntechDecay);
+		air.hittime: 99;
+		down.hittime: 99;
+		ground.velocity: -4;
+		fall.yvelocity: 0;
+		air.velocity: -1,16;
+		down.velocity: -2,-10;
+		guard.slidetime: 18;
+		guard.hittime: 20;
+		guard.ctrltime: 10;
+		air.fall: 1;
+		getpower: 50;
+		p2stateno: 5255;
+		p2getp1state: 0;
+	}
+}
+
+if prevstateno != 831
+&& (!movecontact && !movereversed) {
+	HitDef{
+		p2facing: 1;
+		attr: A, NA;
+		damage: 100*MAP(P4);
+		hitflag: AF;
+		guardflag: HA;
+		pausetime: 10,10;
+		sparkno: 3;
+		sparkxy: -5,-35;
+		hitsound: 5,3;
+		guardsound: 6,2;
+		ground.type: Low;
+		air.type: Trip;
+		ground.slidetime: 6;
+		ground.hittime: 20 - MAP(UntechDecay);
+		air.hittime: 99;
+		down.hittime: 99;
+		ground.velocity: -4;
+		fall.yvelocity: 0;
+		air.velocity: -1,16;
+		down.velocity: -2,-10;
+		guard.slidetime: 18;
+		guard.hittime: 20;
+		guard.ctrltime: 10;
+		air.fall: 1;
+		getpower: 50;
+	}
+}
+
+# VelSet
+if !movehit {
+	VelSet{x: 0; y: 0}
+}
+
+# VelSet
+if movehit = 1 {
+	VelSet{x: -1; y: -1}
+}
+
+# PlaySnd
+if animelem = 6 {
+	PlaySnd{value: S0,1}
+}
+
+# PlaySnd
+if animelem = 6 {
+	PlaySnd{value: 669,7}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 50; ctrl: 1}
+}
+
+
+#Throw Tech Air
+#-----------------------------
+
+[StateDef 840;
+	type: A;
+	movetype: A;
+	physics: Active;
+	poweradd: 0;
+	ctrl: 0;
+	velset: -3,-5;
+	sprpriority: 2;
+]
+
+# Shake Screen
+if time = 0 {
+	EnvShake{
+		time: 12; #Time to shake screen
+		ampl: 2; #Amount to shake
+		freq: 180; #A frequency of 180 shakes the screen rapidly
+	}
+}
+
+# Pause
+if time = 0 {
+	Pause{time: 10; movetime: 0}
+	TargetState{value: 840}
+	ChangeAnim{value: 120}
+	mapset{map: "DoubleJump"; value: const(AirJumps)}
+	mapset{map: "AirDash"; value: const(AirDashes)}
+}
+
+if Time = 18 {
+	SelfState{value: 50; ctrl: 1}
+}
+
+#======================================================================================
+#PARRY SECTION                                                                       []
+#=====================================================================================
+#PARRY Attempt
+[StateDef 900;
+	type: S;
+	movetype: I;
+	physics: S;
+	velset: vel x * 0.5,0;
+	anim: 900 + 5*(command = "holddown");
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+if !time {
+	PosSet{y: 0}
+	VelSet{y: 0}
+}
+
+# NotHitBy
+HitBy{attr: SCA, AA, AP, AT; slot: 0; time: 1}
+
+# PalFXWiz
+if time <= 8 {
+	PalFX{
+		time: 1;
+		add: 250,70,70;
+		mul: 256,256,256;
+		sinadd: -80,-80,-8,1;
+		invertall: 0;
+		color: 0;
+	}
+}
+
+# Standing Parry
+if anim = 900
+&& !time {
+	HitOverRide{
+		attr: SCA, AA, AP;
+		guardflag: H;
+		stateno: 905;
+		slot: 0;
+		time: 8;
+	}
+}
+
+# Crouching Parry
+if anim = 905
+&& !time {
+	HitOverRide{
+		attr: SCA, AA, AP;
+		guardflag.not: H;
+		stateno: 905;
+		slot: 0;
+		time: 8;
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0 + 11 * (anim = 905); ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Parry Success
+[StateDef 905;
+	type: S;
+	movetype: I;
+	physics: S;
+	poweradd: 100;
+	velset: vel x * 0.5, 0;
+	anim: 900 + 5 * (anim = 905);
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+# PowerAdd
+if !time
+&& gethitvar(attr) = SCA,NP, SP, HP {
+	#No Extra Bar on Projectile Parry
+	PowerAdd{value: -gethitvar(power)}
+}
+
+# PowerAdd
+if !time {
+	#Play Parry Noise
+	playsnd{value: 900, 0}
+}
+
+# Test
+ignorehitpause if !time {
+	ModifySnd{volumescale: 0; redirectid: enemy, ID}
+}
+
+# Mapadd
+persistent(1) ignorehitpause if gethitvar(attr) != SCA,NP, SP, HP {
+	MapSet{map: "BGDarkTime"; value: gethitvar(hitshaketime) * 1.25}
+}
+
+# No enemy jump cancel
+persistent(1) ignorehitpause {
+	MapSet{map: "JC"; value: 0; redirectid: enemynear, id}
+}
+
+# EnvShake
+persistent(1) ignorehitpause if !time {
+	EnvShake{
+		time: 20;
+		freq: 20;
+		ampl: -3;
+		phase: 120;
+	}
+}
+
+# Pause
+ignorehitpause if gethitvar(attr) != SCA,NP, SP, HP {
+	if !time {
+		SuperPause{
+			time: gethitvar(hitshaketime) + 5;
+			movetime: 7 * (gethitvar(attr) = SCA, HA,HP);
+			anim: -1;
+			sound: -1;
+			darken: 0;
+			unhittable: 1;
+		}
+	}
+}
+
+# Pause
+ignorehitpause if gethitvar(attr) = SCA,NP, SP, HP {
+	if !time {
+		SuperPause{
+			time: gethitvar(hitshaketime) + 5;
+			movetime: 9999; #Freeze only the projectile while parrying
+			anim: -1;
+			sound: -1;
+			darken: 0;
+			unhittable: 0;
+		}
+	}
+}
+
+# NotHitBy
+persistent(1) ignorehitpause {
+	NotHitBy{value: ,AP; time: 2}
+}
+
+# ModifyPlayer
+persistent(1) ignorehitpause if gethitvar(attr) = SCA,NP, SP, HP {
+	#Enemies Dont Get Frozen
+	ModifyPlayer{supermovetime: 5; redirectid: enemy, ID}
+}
+
+# 7
+if gethitvar(attr) != SCA,NP, SP, HP {
+	if time = 2 {
+		ChangeState{value: 0; ctrl: 1}
+	}
+}
+
+# 7
+if gethitvar(attr) = SCA,NP, SP, HP {
+	if time = 2 {
+		ChangeState{value: 0; ctrl: 1}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#Air Parry Attempt
+[StateDef 910;
+	type: A;
+	movetype: I;
+	physics: A;
+	velset: vel x,vel y + 1;
+	anim: 910;
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+# PalFXWiz
+if time <= 8 {
+	PalFX{
+		time: 1;
+		add: 250,70,70;
+		mul: 256,256,256;
+		sinadd: -80,-80,-8,1;
+		invertall: 0;
+		color: 0;
+	}
+}
+
+# Standing Parry
+if !time {
+	HitOverRide{
+		attr: SCA,NA,SA,HA,NP,SP,HP;
+		stateno: 915;
+		slot: 0;
+		time: 8;
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 51; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+#Air Parry Success
+[StateDef 915;
+	type: A;
+	movetype: I;
+	physics: A;
+	poweradd: 100;
+	velset: vel x, 0;
+	anim: 910;
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+persistent(1) ignorehitpause {
+	MapSet{map: "JC"; value: 0; redirectid: enemynear, id}
+}
+
+if time <= 10 {
+	PosFreeze{}
+}
+
+if !time
+&& gethitvar(attr) = SCA,NP, SP, HP {
+	#No Extra Bar on Projectile Parry
+	playsnd{value: 900, 0}
+	PowerAdd{value: -gethitvar(power)}
+}
+
+if time = 10 {
+	VelSet{y: -3}
+}
+
+VelAdd{y: -0.1}
+
+if !time {
+}
+
+ignorehitpause if !time {
+	ModifySnd{volumescale: 0; redirectid: enemy, ID}
+}
+
+persistent(1) ignorehitpause if gethitvar(attr) != SCA,NP, SP, HP {
+	MapSet{map: "BGDarkTime"; value: gethitvar(hitshaketime) * 1.25}
+}
+
+persistent(1) ignorehitpause if !time {
+	EnvShake{
+		time: 20;
+		freq: 20;
+		ampl: -3;
+		phase: 120;
+	}
+}
+
+persistent(1) ignorehitpause if gethitvar(attr) != SCA,NP, SP, HP
+&& P2, movehitvar(FRAME) {
+	MapAdd{map: "Pursuit"; value: 150}
+}
+
+ignorehitpause if gethitvar(attr) != SCA,NP, SP, HP {
+	if !time {
+		SuperPause{
+			time: gethitvar(hitshaketime) + 5;
+			movetime: 7 * (gethitvar(attr) = SCA, HA,HP);
+			anim: -1;
+			sound: -1;
+			darken: 0;
+			unhittable: 1;
+		}
+	}
+}
+
+# Pause
+ignorehitpause if gethitvar(attr) = SCA,NP, SP, HP {
+	if !time {
+		SuperPause{
+			time: gethitvar(hitshaketime) + 5;
+			movetime: 9999; #Freeze only the projectile while parrying
+			anim: -1;
+			sound: -1;
+			darken: 0;
+			unhittable: 0;
+		}
+	}
+}
+
+# NotHitBy
+persistent(1) ignorehitpause {
+	NotHitBy{value: ,AP; time: 2}
+}
+
+# ModifyPlayer
+persistent(1) ignorehitpause if gethitvar(attr) = SCA,NP, SP, HP {
+	#Enemies Dont Get Frozen
+	ModifyPlayer{supermovetime: 5; redirectid: enemy, ID}
+}
+
+if gethitvar(attr) != SCA,NP, SP, HP {
+	if time = 5 {
+		ChangeState{value: 50; ctrl: 1}
+	}
+}
+if gethitvar(attr) = SCA,NP, SP, HP {
+	if time = 2 {
+		ChangeState{value: 50; ctrl: 1}
+	}
+}
+
+
+
+#---------------------------------------------------------------------------
+# Run forward
+
+[StateDef 100;
+	type: S;
+	physics: S;
+	anim: 100;
+	sprpriority: 1;
+	ctrl: 0;
+]
+
+# Ctrlset
+if time = 1 {
+	CtrlSet{value: 1}
+}
+
+VelSet{x: const(velocity.run.fwd.x)}
+
+#Prevent run from canceling into walk
+AssertSpecial{flag: NoWalk; flag2: noautoturn}
+
+if command != "holdfwd" {
+	ChangeState{value: 101; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# Run stop
+
+[StateDef 101;
+	type: S;
+	physics: S;
+	sprpriority: 1;
+	ctrl: 1;
+	anim: 101;
+]
+
+#Prevent run from canceling into walk
+AssertSpecial{flag: NoWalk}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#Backdash
+
+[StateDef 105;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 105;
+	sprpriority: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0, 1}
+}
+
+if animelem = 4 {
+	PlaySnd{value: 20, 0}
+}
+
+#Add Dust Effects Eventually
+# Invul
+if !time {
+	NotHitBy{value: , NT, ST, NA, SA, NP, SP; time: 10}
+}
+
+if time = [0, 6] {
+	VelSet{x: CONST(velocity.run.back.x)}
+}
+
+if !animtime {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Hop backwards (land)
+
+[StateDef 106;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 47;
+]
+
+if Time = 0 {
+	VelSet{y: 0}
+}
+
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 2 {
+	Explod{anim: F120; pos: 0, 0; removetime: -2}
+}
+
+if abs(vel x) < Const(movement.stand.friction.threshold) {
+	VelSet{x: 0}
+}
+
+if Time = 7 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#==========< GUARD >==========
+#-------------------------------------------------------------------------------
+#GUARD
+
+[StateDef 120;
+	type: U;
+	physics: U;
+	anim: 120+(statetype=C)+(statetype=A)*2;
+]
+
+# Type
+if !time && statetype=S {
+	statetypeset{physics: S}
+}
+
+# Type
+if !time && statetype=C {
+	statetypeset{physics: C}
+}
+
+# Type
+if !time && statetype=A {
+	statetypeset{physics: A}
+}
+
+# Vel
+if !time && statetype!=A {
+	velset{x: 0; y: 0}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| (AILevel && statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C)) {
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| (AILevel && statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C)) {
+	statetypeset{statetype: S; physics: S}
+}
+
+# AI fix
+if AILevel && numenemy {
+	ctrlset{value: (enemynear,time>=150 || time>=180)}
+}
+
+# End
+if !animtime || AILevel {
+	changestate{value: 130+(statetype=C)+(statetype=A)*2}
+}
+
+# Stop
+if command != "holdback"
+|| !InGuardDist
+|| ((AILevel && numenemy)
+&& enemynear,hitdefattr=SCA,AT) {
+	changestate{value: 140}
+}
+
+
+#-------------------------------------------------------------------------------
+#STAND GUARD (guarding)
+
+[StateDef 130;
+	type: S;
+	physics: S;
+]
+
+# Anim
+if anim!=130 {
+	changeanim{value: 130}
+}
+
+# AI fix
+if AILevel && numenemy {
+	ctrlset{value: (enemynear,time>=120 || time>=180)}
+}
+
+# High to Low
+if (!AILevel && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (enemynear,movetype=A) && (enemynear,statetype=C)) {
+	# trigger2:(random<200+(15*var(54)))
+	changestate{value: 131}
+}
+
+# Stop Guarding
+if command != "holdback"
+|| !InGuardDist
+|| ((AILevel && numenemy)
+&& enemynear,hitdefattr=SCA,AT) {
+	changestate{
+		value: 0;
+		#-------------------------------------------------------------------------------
+		#CROUCH GUARD (guarding)
+	}
+}
+
+[StateDef 131;
+	type: C;
+	physics: C;
+]
+
+# Anim
+if anim!=131 {
+	changeanim{value: 131}
+}
+
+# Low to High
+if (!AILevel && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (enemynear,movetype=A) && (enemynear,statetype!=C)) {
+	# trigger2:(random<100+(20*var(54)))
+	changestate{value: 130}
+}
+
+# AI fix
+if AILevel && numenemy {
+	ctrlset{value: (enemynear,time>=150 || time>=180)}
+}
+
+# Stop Guarding
+if command != "holdback"
+|| !InGuardDist
+|| ((AILevel && numenemy)
+&& enemynear,hitdefattr=SCA,AT) {
+	changestate{value: 11}
+}
+
+
+#-------------------------------------------------------------------------------
+#AIR GUARD (guarding)
+
+[StateDef 132;
+	type: A;
+	physics: N;
+]
+
+# Anim
+if anim!=132 {
+	changeanim{value: 132}
+}
+
+# Grav
+veladd{y: const(movement.yaccel)}
+
+# Var
+varSet{sysv: 0; value: (pos y>=0 && vel y>0)}
+
+# Vel
+if sysvar(0) {
+	velset{y: 0}
+}
+
+# Pos
+if sysvar(0) {
+	posset{y: 0}
+}
+
+# AI fix
+if AILevel && numenemy {
+	ctrlset{value: (enemynear,time>=150 || time>=180)}
+}
+
+# End
+if (sysvar(0) && InGuardDist)
+&& command != "holdback" {
+	changestate{value: 130}
+}
+
+# End
+if sysvar(0) {
+	changestate{value: 52}
+}
+
+# stop guarding
+if command != "holdback"
+|| !InGuardDist
+|| ((AILevel && numenemy)
+&& enemynear,hitdefattr=SCA,AT) {
+	changestate{value: 140}
+}
+
+
+#-------------------------------------------------------------------------------
+#GUARD (end)
+
+[StateDef 140;
+	type: U;
+	physics: U;
+	ctrl: 1;
+	facep2: 1;
+]
+
+# Anim
+if !time {
+	changeanim{value: 140+(statetype=C)+(statetype=A)*2}
+}
+
+# Type
+if !time && statetype=S {
+	statetypeset{physics: S}
+}
+
+# Type
+if !time && statetype=C {
+	statetypeset{physics: C}
+}
+
+# Type
+if !time && statetype=A {
+	statetypeset{physics: A}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C))) {
+	# trigger2:(random<200+(10*var(54)))
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C))) {
+	# trigger2:(random<100+(15*var(54)))
+	statetypeset{statetype: S; physics: S}
+}
+
+# End
+changestate{
+	value: (statetype=C)*11+(statetype=A)*51;
+	#-------------------------------------------------------------------------------
+	#SGUARDHIT (shaking)
+}
+
+[StateDef 150;
+	type: S;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	facep2: 1;
+]
+
+# Anim
+changeanim{value: 150}
+
+# Vel
+if !time {
+	posset{y: 0}
+}
+
+# MapSet
+if time = 0 {
+	#Instant Block Check
+	MapSet{map: "IBCheck"; value: cond(map(IBTimer) > 20, 1, 0)}
+}
+
+# MapSet
+if time = 1 && map(IBTimer) {
+	#Instant Block Timer Reset
+	MapSet{map: "IBTimer"; value: 0}
+}
+
+# Changestate
+if Map(GC)=1 && BackEdgeBodyDist <=0 && !map(BGuard) {
+	#Guard Crush
+	Changestate{value: 5275}
+}
+
+# MapSet
+if !time {
+	#Regain ctrl frame
+	MapSet{map: "CtrlTime_set"; value: gethitvar(ctrltime)}
+}
+
+# End
+if hitshakeover {
+	changestate{value: 151 + 2 * (command = "holddown")}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C))) {
+	# trigger2:(random<200+(10*var(54)))
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C))) {
+	# trigger2:(random<100+(5*var(54)))
+	statetypeset{statetype: S; physics: S}
+}
+
+
+#-------------------------------------------------------------------------------
+#SGUARDHIT2 (knocked back)
+
+[StateDef 151;
+	type: S;
+	movetype: H;
+	physics: S;
+	anim: 150;
+]
+
+# Vel
+if !time {
+	posset{y: 0}
+}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing}
+}
+
+# Vel
+if time = gethitvar(slidetime) {
+	velset{x: 0}
+}
+
+# Ctrl
+if prevstateno != 155 {
+	persistent(0) if time = gethitvar(ctrltime) {
+		ctrlset{value: 1}
+	}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C))) {
+	# trigger2:(random<200+(10*var(54)))
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C))) {
+	# trigger2:(random<100+(5*var(54)))
+	statetypeset{statetype: S; physics: S}
+}
+
+# Changestate
+if map(GC)=1 && BackEdgeBodyDist <= 0 && !map(BGuard) {
+	#Guard Crush
+	Changestate{value: 5275}
+}
+
+# End
+if hitover || ctrl = 1 {
+	changestate{value: 130; ctrl: 1}
+}
+
+
+#-------------------------------------------------------------------------------
+#CGUARDHIT (shaking)
+
+[StateDef 152;
+	type: C;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	facep2: 1;
+]
+
+# Anim
+changeanim{value: 151}
+
+# MapSet
+if time = 0 {
+	#Instant Block Check
+	# trigger1 = enemy, HitDefVar(guardflag) != H
+	MapSet{map: "IBCheck"; value: cond(map(IBTimer) > 20, 1, 0)}
+}
+
+# MapSet
+if time = 1 && map(IBTimer) {
+	#Instant Block Timer Reset
+	MapSet{map: "IBTimer"; value: 0}
+}
+
+# Changestate
+if map(GC)=1 && BackEdgeBodyDist <= 0 && !map(BGuard) {
+	#Guard Crush
+	Changestate{value: 5275}
+}
+
+#Guard Cancel
+# [State 0, Guard Cancel]
+# type = ChangeState
+# triggerall = command = "AB"
+# triggerall = command = "holdfwd"
+# triggerall = power >= 250
+# trigger1 = statetype = C
+# helpertype = normal
+# value = 4008
+# End
+if hitshakeover {
+	changestate{value: 151 + 2 *  (command = "holddown")}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C))) {
+	# trigger2:(random<200+(10*var(54)))
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C))) {
+	# trigger2:(random<100+(5*var(54)))
+	statetypeset{statetype: S; physics: S}
+}
+
+
+#-------------------------------------------------------------------------------
+#CGUARDHIT2 (knocked back)
+
+[StateDef 153;
+	type: C;
+	movetype: H;
+	physics: C;
+	anim: 151;
+]
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing}
+}
+
+# Vel
+if time=gethitvar(slidetime)
+|| (hitover || ctrl = 1) {
+	velset{x: 0}
+}
+
+# Ctrl
+persistent(0) if time = gethitvar(ctrltime) {
+	ctrlset{value: 1}
+}
+
+# High to Low
+if (!AILevel && StateType = S && command = "holddown")
+|| ((AILevel && ceil(random<(200*(AILevel**2/64.0))))
+&& (statetype=S && (enemynear,movetype=A) && (enemynear,statetype=C))) {
+	# trigger2:(random<200+(10*var(54)))
+	statetypeset{statetype: C; physics: C}
+}
+
+# Low to High
+if (!AILevel && StateType = C && command != "holddown")
+|| ((AILevel && ceil(random<(100*(AILevel**2/64.0))))
+&& (statetype=C && (enemynear,movetype=A) && (enemynear,statetype!=C))) {
+	# trigger2:(random<100+(5*var(54)))
+	statetypeset{statetype: S; physics: S}
+}
+
+# Changestate
+if map(GC)=1 && BackEdgeBodyDist <= 0 {
+	#Guard Crush
+	Changestate{value: 5275}
+}
+
+# End
+if hitover || ctrl = 1 {
+	changestate{value: 131; ctrl: 1}
+}
+
+
+#-------------------------------------------------------------------------------
+#AGUARDHIT (shaking)
+
+[StateDef 154;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Anim
+changeanim{value: 152}
+
+# MapSet
+if prevstateno != [135,137] {
+	#Blueline Guard Check
+	MapSet{map: "BGuard"; value: 0}
+}
+
+# Turn
+if !time
+&& p2dist x < 0 {
+	Turn{}
+}
+
+# MapSet
+if time = 0 {
+	#Instant Block Check
+	MapSet{map: "IBCheck"; value: cond(map(IBTimer) > 20, 1, 0)}
+}
+
+# MapSet
+if time = 1 && map(IBTimer) {
+	#Instant Block Timer Reset
+	MapSet{map: "IBTimer"; value: 0}
+}
+
+# Changestate
+if Map(GC)=1 && BackEdgeBodyDist <=0 {
+	#Guard Crush
+	Changestate{value: 5240}
+}
+
+# End
+if hitshakeover {
+	changestate{value: 155}
+}
+
+
+#-------------------------------------------------------------------------------
+#AGUARDHIT2
+
+[StateDef 155;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 152;
+]
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing * map(BGuard_SlideMul); y: gethitvar(yvel)}
+}
+
+# Vel
+veladd{y: 0.4 + 0.2*(pos y > -10)  - 0.1 *(map(GC))}
+
+# Ctrl
+persistent(0) if time = gethitvar(ctrltime) - cond(map(IBCheck), 2 - 2 * map(BGuard_Penalty), -2 * map(BGuard_Penalty)) {
+	ctrlset{value: 1}
+}
+
+# Var
+varSet{sysv: 0; value: (pos y>=0 && vel y>0)}
+
+# Vel
+if sysvar(0) {
+	velset{y: 0}
+}
+
+# Pos
+if sysvar(0) {
+	posset{y: 0}
+}
+
+# Changestate
+if Map(GC)=1 && BackEdgeBodyDist <=0 && !map(BGuard) {
+	#Guard Crush
+	Changestate{value: 5240}
+}
+
+# End
+if (sysvar(0) && inguarddist)
+&& command = "holdback" {
+	changestate{value: 130}
+}
+
+# End
+if sysvar(0) {
+	changestate{value: 52}
+}
+
+
+#---------------------------------------------------------------------------
+# Lose (time over)
+
+[StateDef 170;
+	type: S;
+	ctrl: 0;
+	anim: 170;
+	velset: 0,0;
+]
+
+NotHitBy{value: SCA; time: 1}
+
+
+#---------------------------------------------------------------------------
+# Draw game (time over)
+
+[StateDef 175;
+	type: S;
+	ctrl: 0;
+	velset: 0,0;
+]
+
+if Time = 0
+&& !SelfAnimExist(175) {
+	# If no anim, use go to lose state.
+	ChangeState{value: 170}
+}
+
+if Time = 0 {
+	ChangeAnim{value: 175}
+}
+
+NotHitBy{value: SCA; time: 1}
+
+
+#---------------------------------------------------------------------------
+# Pre-intro
+
+[StateDef 190;
+	type: S;
+	ctrl: 0;
+	velset: 0,0;
+]
+
+if SelfAnimExist(190) {
+	ChangeAnim{value: 190}
+}
+
+if Time = 0 {
+	#Go straight to intro.
+	ChangeState{value: 191}
+}
+
+
+#---------------------------------------------------------------------------
+# Intro (override this state to give character an intro)
+
+[StateDef 191;
+	type: S;
+	ctrl: 0;
+]
+
+
+if Time = 0 {
+	ChangeState{value: 0}
+}
+
+
+
+[StateDef 5000;
+	type: S;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	anim: 5000;
+]
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if (Time = 0
+&& (GetHitVar(yvel) != 0 || GetHitVar(fall)))
+|| Pos Y != 0 {
+	#State type gets set to aerial if getting hit up
+	StateTypeSet{statetype: A}
+}
+
+if HitShakeOver
+&& (GetHitVar(yvel) = 0 && !GetHitVar(fall)) {
+	ChangeState{
+		value: 5001; #Stand get-hit (knocked back)
+	}
+}
+
+if (GetHitVar(yvel) != 0 && HitShakeOver|| GetHitVar(fall) && HitShakeOver)
+|| (Pos Y != 0 && HitShakeOver) {
+	ChangeState{value: 5030}
+}
+
+
+#---------------------------------------------------------------------------
+# Stand get-hit (knocked back)
+
+[StateDef 5001;
+	type: S;
+	movetype: H;
+	physics: S;
+]
+
+if Time = 0 {
+	velset{x: (gethitvar(xvel)* facing)}
+}
+
+# friction cancel
+ignorehitpause if !time {
+	veladd{x: (vel x / const(movement.stand.friction)) - vel x}
+}
+
+if Time >= GetHitVar(Slidetime) {
+	#Stop sliding back
+	VelMul{x: .7}
+}
+
+if HitOver {
+	VelSet{x: 0}
+}
+
+if HitOver {
+	DefenceMulSet{value: 1}
+}
+
+# NotHitBy
+ignorehitpause if HitOver {
+	NotHitBy{value: ,NT,ST,HT; time: 5}
+}
+
+if HitOver {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Stand get-hit (knocked back) RESTAND
+
+[StateDef 5002;
+	type: S;
+	movetype: H;
+	physics: S;
+]
+
+# ChangeAnim2
+if time = 0 {
+	ChangeAnim2{value: 5000; elem: 2}
+}
+
+# Sound - Grond Impact - Land
+if time = 0 {
+	PlaySnd{
+		freqmul: 1 + fvar(28);
+		value: 40,0;
+		volumescale: 100;
+		channel: 10;
+	}
+}
+
+# PosSet
+if Pos y >= 0 {
+	PosSet{y: 0}
+}
+
+if pos y = 0 {
+	VelSet{y: 0}
+}
+
+# Vel
+if prevstateno != 5238 {
+	if !time {
+		# triggerall:wall crush
+		VelSet{x: gethitvar(xvel) * facing}
+	}
+}
+
+if HitOver {
+	VelSet{x: 0}
+}
+
+# Test
+GetHitVarSet{fall: 0}
+
+#[State 5002, 5]
+#type = DefenceMulSet
+#trigger1 = HitOver
+#value = 1
+if pos y = 0 && time = gethitvar(ctrltime) {
+	SelfState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Stand get-hit (shaking)
+
+[StateDef 5010;
+	type: C;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0
+&& GetHitVar(animtype) != [3,5] {
+	#Anim for HIT_LIGHT to HIT_HARD
+	ChangeAnim{value: 5020 + GetHitVar(animtype)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) = [3,5] {
+	#Anim for HIT_BACK
+	ChangeAnim{value: 5030}
+}
+
+if Time = 0
+&& (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype))) {
+	#Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+	ChangeAnim{
+		value: 5047 + GetHitVar(animtype); #5051 - 4 + type
+	}
+}
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if Time = 0 {
+	if (GetHitVar(yvel) != 0 || GetHitVar(fall))
+	|| Pos Y != 0 {
+		#State type gets set to aerial if getting hit up
+		StateTypeSet{statetype: a}
+	}
+}
+
+if HitShakeOver
+&& (GetHitVar(yvel) = 0 && !GetHitVar(fall)) {
+	ChangeState{
+		value: 5011; #Crouch get-hit (knocked back)
+	}
+}
+
+if HitShakeOver {
+	ChangeState{value: 5030}
+}
+
+
+#---------------------------------------------------------------------------
+# Crouch get-hit (knocked back)
+
+[StateDef 5011;
+	type: C;
+	movetype: H;
+	physics: C;
+	anim: 5020;
+]
+
+if Time = 0 {
+	velset{x: gethitvar(xvel)* facing}
+}
+
+# friction cancel
+ignorehitpause if !time {
+	veladd{x: (vel x / const(movement.crouch.friction)) - vel x}
+}
+
+if Time >= GetHitVar(Slidetime) {
+	#Stop sliding back
+	VelMul{x: .6}
+}
+
+if HitOver {
+	VelSet{x: 0}
+}
+
+if HitOver {
+	DefenceMulSet{value: 1}
+}
+
+# NotHitBy
+ignorehitpause if HitOver {
+	NotHitBy{value: ,NT,ST,HT; time: 5}
+}
+
+if HitOver {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (shaking)
+
+[StateDef 5020;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0
+&& GetHitVar(animtype) != [3,5] {
+	#Anim for HIT_LIGHT to HIT_HARD
+	ChangeAnim{value: ifelse((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) = [3,5] {
+	#Anim for HIT_BACK
+	ChangeAnim{value: 5030}
+}
+
+if Time = 0
+&& (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype))) {
+	#Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+	ChangeAnim{
+		value: 5047 + GetHitVar(animtype); #5051 - 4 + type
+	}
+}
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if HitFall || pos y > -10 {
+	if HitShakeOver {
+		ChangeState{value: 5030}
+	}
+}
+
+if !HitFall|| pos y <= -10 {
+	if HitShakeOver {
+		ChangeState{
+			value: 5025; #Flip-Out
+		}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (Flipout)
+
+[StateDef 5025;
+	type: A;
+	movetype: H;
+	physics: A;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 5025;
+]
+
+if alive {
+	if Time = 0 {
+		velset{x: gethitvar(xvel) * facing; y: gethitvar(yvel) * enemy,map(JuggleScale)}
+	}
+}
+
+if vel y < 0 {
+	VelAdd{y: -0.25}
+}
+
+if vel y > 0 {
+	VelAdd{y: 0.15}
+}
+
+if time >= 12 {
+	NotHitBy{value: SCA; time: 1}
+}
+
+if (Vel y >= 0) && (Pos y >= 0) {
+	ChangeState{value: 0}
+}
+
+# Hit ground
+if !alive {
+	if !time {
+		SelfState{value: 5030}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (knocked away)
+
+[StateDef 5030;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+]
+
+if Anim != [5000, 5199]
+&& SelfAnimExist(5030) {
+	ChangeAnim{value: 5030}
+}
+
+if time > 0 {
+	VelAdd{y: GetHitVar(yaccel)}
+}
+
+if alive {
+	if Time = 0 {
+		velset{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+	}
+}
+
+if !alive {
+	if Time = 0 {
+		velset{
+			x: gethitvar(xvel) * facing;
+			y: cond((enemy, map(ComboTimer) < 1000), gethitvar(yvel), gethitvar(yvel) * (1000/(enemy, map(ComboTimer))*2));
+		}
+	}
+}
+
+if alive {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger2:Hit ground
+		ChangeState{
+			value: 5050; #HITA_FALL
+		}
+	}
+}
+
+# Hit ground
+if !alive {
+	if (Vel y >= 0) && (Pos y >= 0) {
+		SelfState{value: 5100}
+	}
+}
+
+if time = 25 {
+	ChangeState{
+		value: 5035; #Air get-hit (transition)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (transition)
+
+[StateDef 5035;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if Time = 0
+&& SelfAnimExist(5035)
+&& Anim != [5051,5059]
+&& Anim != 5090 {
+	# trigger1:Not if in hit up anim
+	# trigger1:Not if hit off ground anim
+	ChangeAnim{value: 5035}
+}
+
+if time > 0 {
+	VelAdd{y: GetHitVar(yaccel)}
+}
+
+if !HitFall {
+	if HitOver
+	|| time = 5
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel))
+	|| (Time = 0
+	&& Anim != 5035) {
+		# trigger1:Hit is over
+		# trigger3:Hit ground
+		# trigger4:No transition anim
+		# trigger4:.
+		ChangeState{
+			value: 5040; #Air get-hit (recovering in air, not falling)
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| time = 5
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel))
+	|| (Time = 0
+	&& Anim != 5035) {
+		# trigger1:Hit is over
+		# trigger3:Hit ground
+		# trigger4:No transition anim
+		# trigger4:.
+		ChangeState{
+			value: 5050; #Air get-hit (falling)
+		}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (recovering in air, not falling)
+
+[StateDef 5040;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if !Alive {
+	ChangeState{value: 5050; ctrl: 0}
+}
+
+if (AnimTime = 0
+&& Anim != 5040)
+|| (Time = 0
+&& Anim != 5035) {
+	ChangeAnim{value: 5040}
+}
+
+if HitOver {
+	CtrlSet{value: 1}
+}
+
+if HitOver {
+	StateTypeSet{movetype: I}
+}
+
+if time > 0 {
+	VelAdd{y: GetHitVar(yaccel)}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	ChangeState{
+		value: 52; #Jump land
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (falling)
+
+[StateDef 5050;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if !alive {
+	if time >= 15 - enemy, MAP(UntechDecay) {
+		NotHitBy{value: SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT; time: 10}
+	}
+}
+
+if (AnimTime = 0
+&& Anim = 5035)
+|| (Time = 0
+&& Anim != 5035
+&& (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+&& Anim != 5090) {
+	#Change anim when done with transition
+	# trigger2:If no transition anim
+	# trigger2:Not if hit off ground anim
+	ChangeAnim{value: 5050}
+}
+
+persistent(0) if anim = [5050,5059]
+&& Vel Y >= ifelse(anim = 5050, Const720p(4), Const720p(-8))
+&& SelfAnimExist(anim+10) {
+	#Coming down anim
+	ChangeAnim{value: anim+10}
+}
+
+if time > 0 {
+	#Gravity (Air Hit Gravity)
+	VelAdd{y: .4}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0
+&& (alive && prevstateno != 5080) {
+	if CanRecover {
+		#Recover near ground
+		ChangeState{
+			value: 5200; #Air get-hit (fall recovery on ground)
+		}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	if !alive {
+		#Recover near ground
+		ChangeState{
+			value: 5100; #Air get-hit (fall recovery on ground)
+		}
+	}
+}
+
+if alive
+&& gethitvar(hittime) = -1 {
+	# Recover in mid air
+	ChangeState{value: 5210}
+}
+
+if Vel Y > 0
+&& (Pos Y >= ifelse((anim = [5051,5059]) || (anim = [5061,5069]), 0, Const(movement.air.gethit.groundlevel)))
+&& enemy,Map(HKD) {
+	ChangeState{
+		value: 5100; #Downed get-hit (hit ground from fall)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Tripped get-hit (shaking)
+
+[StateDef 5070;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if gethitvar(animtype) != 5 {
+	ChangeAnim{value: 5070}
+}
+
+if gethitvar(animtype) = 5 {
+	#Spinout Anim
+	ChangeAnim{value: 5160}
+}
+
+if HitShakeOver {
+	SelfState{value: 5071}
+}
+
+
+#---------------------------------------------------------------------------
+# Tripped get-hit (knocked away)
+
+[StateDef 5071;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if Time = 0 {
+	velset{x: gethitvar(xvel)* facing; y: gethitvar(yvel)}
+}
+
+if time > 0 {
+	#Acceleration
+	VelAdd{y: GetHitVar(yaccel)}
+}
+
+if Vel Y > 0
+&& Pos Y >= Const(movement.air.gethit.trip.groundlevel) {
+	#Hit ground
+	SelfState{value: 5110}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (shaking)
+
+[StateDef 5080;
+	type: L;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if time = 0 {
+	#Set default anim
+	varSet{sysv: 2; value: ifelse (GetHitVar(yvel) = 0, 5080, 5090)}
+}
+
+if time = 0
+&& (anim = [5081,5089]) || (anim = [5111,5119])
+&& SelfAnimExist(sysvar(2) + (anim % 10)) {
+	varAdd{sysv: 2; value: anim % 10}
+}
+
+if time = 0
+&& sysvar(2) = 5090
+&& !SelfAnimExist(5090) {
+	#If 5090 doesn't exist, default to 5030
+	varSet{sysv: 2; value: 5030}
+}
+
+#Freeze
+ChangeAnim{value: sysvar(2)}
+
+if HitShakeOver
+&& GetHitVar(yvel) = 0 {
+	ChangeState{
+		value: 5081; #Downed get-hit (knocked back)
+	}
+}
+
+if HitShakeOver
+&& GetHitVar(yvel) != 0 {
+	ChangeState{
+		value: 5030; #Air get-hit (knocked away)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (knocked back)
+
+[StateDef 5081;
+	type: L;
+	movetype: H;
+	physics: C;
+]
+
+if Time = 0 {
+	velset{x: gethitvar(xvel)* facing}
+}
+
+if HitOver {
+	VelSet{x: 0}
+}
+
+if Time = 0 {
+	#Don't show hit ground frame
+	varSet{sysv: 0; value: 1}
+}
+
+if HitOver {
+	ChangeState{
+		value: 5110; #Downed get-hit (lying down)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (hit ground from fall)
+
+[StateDef 5100;
+	type: L;
+	movetype: H;
+	physics: N;
+]
+
+
+if Time = 0
+&& GetHitVar(fall.yvel) = 0
+&& vel x < -1 {
+	#VelSet
+	null{x: -1}
+}
+
+# EnvShake
+if Time = 0 {
+	FallEnvShake{}
+}
+
+# Var
+if Time = 0 {
+	#Save fall velocity
+	varSet{sysv: 1; value: floor(vel y)}
+}
+
+if time = 0 {
+	if (anim != [5051,5059]) && (anim != [5061,5069])
+	|| !SelfAnimExist(5100 + (anim % 10)) {
+		#Hit ground anim (normal)
+		ChangeAnim{value: 5100}
+	}
+}
+
+if time = 0
+&& (anim = [5051,5059]) || (anim = [5061,5069])
+&& SelfAnimExist(5100 + (anim % 10)) {
+	#Hit ground anim (for hit up)
+	ChangeAnim{value: 5100 + (anim % 10)}
+}
+
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	VelSet{y: 0}
+}
+
+if Time = 0 {
+	#Reduce speed
+	VelMul{x: 0.75}
+}
+
+if Time = 0
+&& GetHitVar(fall.yvel) = 0 {
+	ChangeState{
+		value: 5110; #Downed get-hit (lying down)
+	}
+}
+
+if Time = 1 {
+	Explod{
+		anim: F(60 + (sysvar(1) > Const720p(20)) + (sysvar(1) > Const720p(56)));
+		pos: 0, 0;
+		sprpriority: ifelse (sysvar(1) <= Const720p(56), -10, 10);
+	}
+}
+
+if Time = 3 {
+	HitFallDamage{}
+}
+
+if Time = 1 {
+	PlaySnd{value: F7, (sysvar(1) > Const720p(20)) + (sysvar(1) > Const720p(56))}
+}
+
+PosFreeze{}
+
+if AnimTime = 0 {
+	ChangeState{
+		value: 5101; #Downed get-hit (bounce off ground)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (bounce off ground)
+
+[StateDef 5101;
+	type: L;
+	movetype: H;
+	physics: N;
+]
+
+if time = 0 {
+	if anim != [5101,5109]
+	|| !SelfAnimExist(5160 + (anim % 10)) {
+		#Coming hit ground anim (normal)
+		ChangeAnim{value: 5160}
+	}
+}
+
+if time = 0 {
+	if anim = [5101,5109]
+	&& SelfAnimExist(5160 + (anim % 10)) {
+		#Coming hit ground anim (for hit up)
+		ChangeAnim{value: 5160 + (anim % 10)}
+	}
+}
+
+if Time = 0 {
+	HitFallVel{}
+}
+
+if Time = 0 {
+	PosSet{y: Const(movement.down.bounce.offset.y)}
+}
+
+if Time = 0 {
+	PosAdd{x: Const(movement.down.bounce.offset.x)}
+}
+
+if time > 0 {
+	#Acceleration
+	VelAdd{y: Const(movement.down.bounce.yaccel)}
+}
+
+if Vel Y > 0
+&& Pos Y >= Const(movement.down.bounce.groundlevel) {
+	#Hit ground
+	ChangeState{value: 5110}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (comboable knockdown)
+
+[StateDef 5110;
+	type: L;
+	movetype: H;
+	physics: N;
+]
+
+# 0. MapSet
+persistent(1) ignorehitpause if prevstateno = 915111 || prevstateno = 920111 {
+	MapSet{map: "fromSKD"; value: 1}
+}
+
+# 0. MapSet
+persistent(1) ignorehitpause if prevstateno != 915111 && prevstateno != 920111 {
+	MapSet{map: "fromSKD"; value: 0}
+}
+
+# EnvShake
+if Time = 0 {
+	FallEnvShake{}
+}
+
+if !time {
+	#Set default anim
+	changestate{value: 5111}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (lying down)
+
+[StateDef 5111;
+	type: L;
+	movetype: H;
+	physics: N;
+]
+#Hard Knockdown/HKD
+
+# EnvShake
+ignorehitpause if !time {
+	EnvShake{
+		time: 10;
+		freq: 60;
+		ampl: -2;
+		phase: 90;
+		mul: 1.2;
+	}
+}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F62;
+		pos: 0, 0;
+		postype: p1;
+		sprpriority: 3;
+	}
+}
+
+persistent(0) if SelfAnimExist(5110 + (anim % 10))
+&& anim = [5081,5089] {
+	#For hit up/up-diag type (from state 5081)
+	ChangeAnim{value: 5110 + (anim % 10)}
+}
+
+if time = 0
+&& anim != [5110,5119] {
+	if anim != [5161,5169]
+	|| !SelfAnimExist(5170 + (anim % 10)) {
+		#Hit ground anim (normal)
+		# triggerall:Not already changed anim
+		ChangeAnim{value: 5170}
+	}
+}
+
+if time = 0
+&& anim != [5110,5119] {
+	if anim = [5161,5169]
+	&& SelfAnimExist(5170 + (anim % 10)) {
+		#Hit ground anim (for hit up)
+		# triggerall:Not already changed anim
+		ChangeAnim{value: 5170 + (anim % 10)}
+	}
+}
+
+if Time = 0 {
+	HitFallDamage{}
+}
+
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	VelSet{y: 0}
+}
+
+# Var
+if Time = 0
+&& GetHitVar(fall.yvel) != 0 {
+	#Get fall velocity
+	varSet{sysv: 1; value: floor(vel y)}
+}
+
+if Time = 0
+&& !SysVar(0) {
+	PlaySnd{value: F7, (sysvar(1) > Const720p(20)) + (sysvar(1) > Const720p(56))}
+}
+
+if Time = 0
+&& !SysVar(0) {
+	Explod{
+		anim: F(60 + (sysvar(1) > Const720p(20)) + (sysvar(1) > Const720p(56)));
+		pos: 0, 0;
+		sprpriority: ifelse (sysvar(1) <= Const720p(56), -10, 10);
+	}
+}
+
+if anim = [5171,5179]
+&& SelfAnimExist(5110 + (anim % 10)) {
+	persistent(0) if AnimTime = 0
+	|| SysVar(0) {
+		#For hit up type
+		# trigger2:SysVar(0) = 1 avoids hit ground anim
+		ChangeAnim{value: 5110 + (anim % 10)}
+	}
+}
+
+if Anim != [5111,5119] {
+	persistent(0) if AnimTime = 0
+	|| SysVar(0) {
+		#For normal
+		# trigger2:SysVar(0) = 1 avoids hit ground frame
+		ChangeAnim{value: 5110}
+	}
+}
+
+if !alive {
+	if AnimTime = 0
+	|| SysVar(0)
+	|| Anim = [5110,5119] {
+		#If just died
+		# trigger2:SysVar(0) = 1 avoids hit ground frame
+		ChangeState{value: 5150}
+	}
+}
+
+if time >= 5 || prevstateno = 5243 {
+	NotHitBy{value: SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT; time: 10}
+}
+
+# Test
+Height{value: -50, 0}
+
+if SysVar(0)
+&& Time = 0 {
+	varSet{sysv: 0; value: 0}
+}
+
+#Friction
+VelMul{x: 0.85}
+
+persistent(0) if abs(Vel x) < Const(movement.down.friction.threshold) {
+	#Friction
+	VelSet{x: 0}
+}
+
+# ChangeState
+if gethitvar(attr) != SCA,HA,HP, HT
+&& command = "HOLD_D" {
+	if time = 15 {
+		#Backroll
+		SelfState{value: 5202; ctrl: 0}
+	}
+}
+
+if alive
+&& Anim = 5110 {
+	if Time = 25 {
+		#Transition to invincible getup
+		ChangeState{value: 5120}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#Invincible Knockdown
+
+[StateDef 5112;
+	type: L;
+	movetype: I;
+	physics: N;
+	velset: 0;
+]
+
+# VelSet
+VelSet{x: 0; y: 0}
+
+# Invulnerability
+if alive {
+	if time
+	&& Time = 40
+	&& command != "holdup"
+	&& command != "holddown" {
+		NotHitBy{
+			value: SCA,NA,SA,HA,NP,SP,HP,NT,ST;
+			time: 900;
+		}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# Downed get-hit (getting up)
+
+[StateDef 5120;
+	type: L;
+	movetype: I;
+	physics: N;
+	facep2: 1;
+]
+
+NotHitBy{value: SCA; time: 1}
+
+if time = 0 {
+	ChangeAnim{value: 5120}
+	velset{x:0}
+}
+
+if AnimTime = 0 {
+	HitFallSet{value: 1}
+	ChangeState{value: 0 + 11 * command = "holddown"; ctrl: 1}
+}
+
+#---------------------------------------------------------------------------
+# Downed get-hit (lying defeated)
+
+[StateDef 5150;
+	type: L;
+	movetype: H;
+	physics: N;
+	sprpriority: -3;
+	ctrl: 0;
+]
+
+NotHitBy{value: SCA; time: 1}
+
+if Time = 0 {
+	ChangeAnim{value: 5150}
+}
+
+#Friction
+VelMul{x: 0.85}
+persistent(0) if abs(Vel x) < Const(movement.down.friction.threshold) {
+	VelSet{x: 0}
+}
+
+#---------------------------------------------------------------------------
+# Air get-hit (fall recovery on ground; still falling)
+
+[StateDef 5200;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if Anim = 5035
+&& AnimTime = 0 {
+	#Change anim if done with transition
+	ChangeAnim{value: 5050}
+}
+
+if time > 0 {
+	VelAdd{y: GetHitVar(yaccel)}
+}
+
+if Vel Y >= 0 && Pos Y > 0 {
+	SelfState{value: 5201}
+}
+
+
+#---------------------------------------------------------------------------
+#Soft Knockdown
+
+[StateDef 5201;
+	type: L;
+	movetype: H;
+	physics: N;
+	anim: 5101;
+	velset: vel x,0;
+]
+
+# NotHitBy
+if time >= 0 {
+	NotHitBy{value: SCA; time: 1}
+}
+
+# VelMul
+if time {
+	VelMul{x: 0.9}
+}
+
+# PosSet
+if time = 0 {
+	PosSet{y: 0}
+}
+
+# ChangeState
+if time>20 {
+	#Normal Wakeup
+	SelfState{value: 5120; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# Air get-hit (fall recovery in air)
+
+[StateDef 5210;
+	type: A;
+	movetype: I;
+	physics: A;
+	anim: 5210;
+	ctrl: 0;
+	facep2: 0;
+]
+#Air Tech
+
+# NotHitBy
+NotHitBy{value: SCA; time: 1}
+
+if Time {
+	#Blink white
+	PalFX{
+		time: 1;
+		add: cond(128 - time*8 >= 0, 128 - time*8, 0),cond(128 - time*8 >= 0, 128 - time*8, 0),cond(128 - time*8 >= 0, 128 - time*8, 0);
+	}
+}
+
+if p2dist X < 0 && time {
+	#Turn if not facing opponent
+	Turn{}
+}
+
+if Time = 0 {
+	VelSet{y: -5.5}
+	if command = "holdright" {
+		VelSet{x: 6*facing}
+	}
+	else if command = "holdleft" {
+		VelSet{x: -6*facing}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Land on ground
+	ChangeState{
+		value: 52; #Jump land
+		ctrl: 1;
+	}
+}
+
+
+#=============================================================================
+
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#START OF CUSTOM STATES
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+#---------------------------------------------------------------
+#Wall Bounce Shake
+
+[StateDef 5220;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Anim
+#Custom animation
+ChangeAnim2{value: 5050}
+
+if HitShakeOver = 1 {
+	SelfState{value: 5221}
+}
+
+
+#---------------------------------------------------------------
+#Wall Bounce Fly
+[StateDef 5221;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# VelSet
+if Time = 0 {
+	velset{x: gethitvar(xvel)*facing; y: gethitvar(yvel)}
+}
+
+# Gravity
+VelAdd{y: .45}
+
+# No scroll
+if Pos y < -15 {
+	if BackEdgeBodyDist < 65
+	|| FrontEdgeBodyDist < 65 {
+		ScreenBound{value: 1; movecamera: 0,1}
+	}
+}
+
+# Hit wall
+if Pos y < -15 {
+	if BackEdgeBodyDist <= 20
+	|| FrontEdgeBodyDist <= 20 {
+		SelfState{value: 5222}
+	}
+}
+
+# Hit ground
+if (Vel y > 0) && (Pos y >= 0) {
+	SelfState{value: 5200}
+}
+
+
+#--------------------------------------------------
+#Wall Bounce Stick
+
+[StateDef 5222;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# Shake Screen
+if time = 0 {
+	EnvShake{
+		time: 15; #Time to shake screen
+		ampl: 3; #Amount to shake
+		freq: 120; #A frequency of 180 shakes the screen rapidly
+	}
+}
+
+# Turn
+if (Time = 0) && (FrontEdgeBodyDist <= 30) {
+	Turn{}
+}
+
+# Pos
+if Time = 0 {
+	PosAdd{x: 15 - BackEdgeBodyDist}
+}
+
+# Stop moving
+PosFreeze{value:1}
+
+# No scroll
+ScreenBound{value: 1; movecamera: 0,1}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F72;
+		pos: 0, floor (screenpos y) - 50;
+		postype: back;
+		sprpriority: 3;
+	}
+}
+
+# Anim
+if Time = 0 {
+	ChangeAnim2{value: 5222}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+# State
+if time = 5 {
+	SelfState{value: 5223}
+}
+
+
+#------------------
+#Wall Bounce Off Wall
+# (a custom gethit state)
+
+[StateDef 5223;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# Vel Y
+if enemy, map(wallbounce_yvel) = 0
+&& !time {
+	#Default
+	VelSet{y: -8}
+}
+
+# Vel Y
+if enemy, map(wallbounce_yvel) {
+	if Time = 0 {
+		#Custom Wall bounce velocity!
+		VelSet{y: enemy, map(wallbounce_yvel)}
+	}
+}
+
+# Vel X
+if Time = 0 {
+	VelSet{x: 1.6}
+}
+
+# Vel X
+if enemy, map(wallbounce_boomerang) {
+	if Time = 0 {
+		#"Boomerang" Wall bounce check. Sends the hit player back to the first player instead of just having a set velocity.
+		VelSet{x: p2dist x * 0.015}
+	}
+}
+
+# Wallbounce Type Set
+persistent(1) ignorehitpause if time = 0 {
+	MapSet{map: "wallbounce_yvel"; value: -6; redirectid: enemynear, id}
+}
+
+# Wallbounce Type Set
+persistent(1) ignorehitpause if time = 0 {
+	MapSet{map: "wallbounce_boomerang"; value: 0; redirectid: enemynear, id}
+}
+
+# Gravity
+VelAdd{y: .4}
+
+# Anim 5050
+if Time = 0 {
+	#Transition to Spinout Animation
+	ChangeAnim{value: 5223}
+}
+
+if alive
+&& time >= gethitvar(ctrltime) {
+	# Recover in mid air
+	# trigger1:Condition that makes you always airtech on the first possible frame
+	SelfState{value: 5210}
+}
+
+# Hit ground
+if alive {
+	if (Vel y > 0) && (Pos y >= 0)
+	&& gethitvar(type) = 3 {
+		#Hard Knockdown
+		SelfState{value: 5100}
+	}
+}
+
+# Hit ground
+if alive {
+	if (Vel y > 0) && (Pos y >= 0)
+	&& gethitvar(type) != 3 {
+		#Soft Knockdown
+		SelfState{value: 5200}
+	}
+}
+
+# Hit ground
+if !alive {
+	if (Vel y >= 0) && (Pos y >= 0) {
+		SelfState{value: 5100}
+	}
+}
+
+
+#------------------
+#Wall Slide - Shake
+
+[StateDef 5225;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+#X Smash--------------------
+
+# MapSet
+ignorehitpause if !time {
+	MapSet{map: "pos_x"; value: pos x}
+}
+
+# VelMul
+ignorehitpause if (statetype = A && BackEdgeBodyDist > 10)
+&& gethitvar(HitShakeTime) > 10 {
+	if !HitShakeOver && time {
+		PosAdd{x: cos(time*10/4)*(100/time)}
+	}
+}
+
+# PosSet
+ignorehitpause if HitShakeOver {
+	PosSet{x: map(pos_x)}
+}
+
+# VelSet
+if prevstateno = [5226, 5228]
+&& enemy, movehit = 1 {
+	PosAdd{y: -3}
+}
+
+# Anim
+ChangeAnim2{value: 5030}
+
+# State
+ignorehitpause if HitShakeOver {
+	ChangeState{value: 5226}
+}
+
+
+#------------------
+#Wall Slide - Fly
+
+[StateDef 5226;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# Gravity
+if time {
+	VelAdd{y: .35}
+}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+# Hit CORNER Wall
+if Pos y < -15*(prevstateno = [5226, 5228])
+&& time > 5 {
+	if BackEdgeBodyDist <= 1
+	|| FrontEdgeBodyDist <= 1 {
+		ChangeState{value: 5227}
+	}
+}
+
+# Hit ground
+if (Vel y > -.1) && (Pos y >= 0) {
+	SelfState{value: 5100}
+}
+
+
+#------------------
+#Wall Slide - Hit Wall
+
+[StateDef 5227;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5030;
+	velset: 0, 0;
+]
+#X Smash--------------------
+
+# MapSet
+ignorehitpause if !time {
+	MapSet{map: "pos_x"; value: pos x}
+}
+
+# PosSet
+ignorehitpause if HitShakeOver {
+	PosSet{x: map(pos_x)}
+}
+
+# Stop moving
+PosFreeze{value:1}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F72;
+		pos: 0, floor (screenpos y) - 50;
+		postype: back;
+		sprpriority: 3;
+	}
+}
+
+# Anim
+if Time = 0 {
+	ChangeAnim{value: 5222}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+# State
+if Time = 2 {
+	ChangeState{value: 5228}
+}
+
+
+#------------------
+#Wall Slide - Slide
+
+[StateDef 5228;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0, 0;
+]
+
+# Explod
+if time > 25 {
+	if time % 5 = 0 {
+		Explod{
+			anim: F120;
+			id: 206;
+			pos: -10,-20;
+			postype: p1; #p2,front,back,left,right
+			facing: -1;
+			vfacing: 1;
+			bindtime: 1;
+			vel: 0,0;
+			accel: 0,0;
+			random: 0,0;
+			removetime: -2;
+			pausemovetime: 0;
+			scale: .6,.6;
+			sprpriority: -1;
+			ontop: 1;
+			shadow: 0,0,0;
+			ownpal: 0;
+			removeongethit: 0;
+		}
+	}
+}
+
+# VelSet
+VelSet{x: 0}
+
+# VelAdd
+if time > 25 {
+	VelAdd{x: 0; y: .15}
+}
+
+# Vel X
+if Time = 0 {
+	VelSet{x: .7}
+}
+
+# Hit ground
+if (Vel y > 0) && (Pos y >= 0) {
+	SelfState{value: 5111}
+}
+
+
+#------------------
+#Wall Stick - Shake
+
+[StateDef 5230;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Anim
+ChangeAnim2{value: 5030}
+
+# State
+if HitShakeOver = 1 {
+	ChangeState{value: 5231}
+}
+
+
+#------------------
+#Wall Stick - Fly
+
+[StateDef 5231;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# Gravity
+VelAdd{y: .45}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+# Hit wall
+if Pos y < -1 {
+	if BackEdgeBodyDist <= 1
+	|| FrontEdgeBodyDist <= 1 {
+		ChangeState{value: 5232}
+	}
+}
+
+# Hit ground
+if (Vel y > -.1) && (Pos y >= 0) {
+	SelfState{value: 5100}
+}
+
+
+#------------------
+#Wall Stick - Stick to Wall
+
+[StateDef 5232;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: vel x, 0;
+]
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+# PosAdd
+if animelem = 1 {
+	PosAdd{x: -10 - BackEdgeBodyDist}
+}
+
+# Width
+if AnimElemTime(1) >= 0 {
+	Width{player: 15,0}
+}
+
+# Turn
+if (Time = 0) && (FrontEdgeBodyDist <= 30) {
+	Turn{}
+}
+
+# No scroll
+ScreenBound{value: 1; movecamera: 0,1}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F72;
+		pos: 0, floor (screenpos y) - 50;
+		postype: back;
+		sprpriority: 3;
+	}
+}
+
+# Anim
+if Time = 0 {
+	ChangeAnim{value: 5222}
+}
+
+if alive
+&& gethitvar(hittime) = -1 {
+	# Recover in mid air
+	ChangeState{value: 5210}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+
+#------------------
+#Wall Crush Shake
+
+[StateDef 5235;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Anim
+ChangeAnim2{value: 5240}
+
+# State
+if HitShakeOver = 1 {
+	ChangeState{value: 5236}
+}
+
+
+#------------------
+#Wall Crush Fly
+
+[StateDef 5236;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5240;
+]
+
+# Gravity
+VelAdd{y: .4}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+# Hit wall
+if Pos y < -1 {
+	if BackEdgeBodyDist <= 10
+	|| FrontEdgeBodyDist <= 10 {
+		ChangeState{value: 5237}
+	}
+}
+
+# Hit ground
+if (Vel y > -.1) && (Pos y >= 0) {
+	SelfState{value: 5100}
+}
+
+
+#------------------
+#Wall Crush Splat
+
+[StateDef 5237;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5222;
+	velset: 0, 0;
+]
+
+# PosAdd
+if animelem = 1 {
+	PosAdd{x: -5 - BackEdgeBodyDist}
+}
+
+# Width
+if AnimElemTime(1) >= 0 {
+	Width{player: 15,0}
+}
+
+# Turn
+if (Time = 0) && (FrontEdgeBodyDist <= 30) {
+	Turn{}
+}
+
+# Stop moving
+PosFreeze{value: 1}
+
+# Invul Setter
+ignorehitpause if time = 0 {
+	MapSet{map: "SuperOnly"; value: prevstateno = 5301}
+}
+
+# Only Hit By Supers
+persistent(1) if map(SuperOnly) {
+	hitby{value: SCA,HA,HP,HT; time: 1}
+}
+
+# No scroll
+ScreenBound{value: 1; movecamera: 0,1}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F72;
+		pos: 0, floor (screenpos y) - 50;
+		postype: back;
+		sprpriority: 3;
+	}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+# State
+if Time = 2 {
+	ChangeState{value: 5238}
+}
+
+
+#------------------
+#Midscreen Wall Crush Slide on Wall
+
+[StateDef 5238;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# VelSet
+if !time {
+	VelSet{x: 0}
+}
+
+# VelAdd
+if time {
+	VelAdd{x: 0; y: .4}
+}
+
+# Restand from WallCrush
+if (Vel y > 0) && (Pos y >= 0) {
+	SelfState{value: 5002}
+}
+
+
+#------------------
+#CORNER ONLY Wall Splat Shake
+
+[StateDef 5240;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Anim
+ChangeAnim2{value: 5240}
+
+# State
+if HitShakeOver = 1 {
+	ChangeState{value: 5241}
+}
+
+
+#------------------
+#Wall Splat Fly
+
+[StateDef 5241;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5240;
+]
+
+# Gravity
+VelAdd{y: .4}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+# Hit wall
+if Pos y < -1 {
+	if BackEdgeBodyDist <= 1
+	|| FrontEdgeBodyDist <= 1 {
+		ChangeState{value: 5242}
+	}
+}
+
+# Hit ground
+if (Vel y > -.1) && (Pos y >= 0) {
+	SelfState{value: 5100}
+}
+
+
+#------------------
+#Wall Splat Splat
+
+[StateDef 5242;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5222;
+]
+
+# PosAdd
+if animelem = 1 {
+	PosAdd{x: -5 - BackEdgeBodyDist}
+}
+
+# Width
+if AnimElemTime(1) >= 0 {
+	Width{player: 15,0}
+}
+
+# Turn
+if (Time = 0) && (FrontEdgeBodyDist <= 30) {
+	Turn{}
+}
+
+# Stop moving
+PosFreeze{value:1}
+
+# Invul Setter
+ignorehitpause if time = 0 {
+	MapSet{map: "SuperOnly"; value: prevstateno = 5301}
+}
+
+# Only Hit By Supers
+persistent(1) if map(SuperOnly) {
+	hitby{value: SCA,HA,HP,HT; time: 1}
+}
+
+# No scroll
+ScreenBound{value: 1; movecamera: 0,1}
+
+# Spark
+if Time = 0 {
+	Explod{
+		anim: F72;
+		pos: 0, floor (screenpos y) - 50;
+		postype: back;
+		sprpriority: 3;
+	}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,0}
+}
+
+# State
+if Time = 2 {
+	ChangeState{value: 5243}
+}
+
+
+#------------------
+#Wall Splat Slide on Wall
+
+[StateDef 5243;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# Only Hit By Supers
+persistent(1) if map(SuperOnly) {
+	hitby{value: SCA,HA,HP,HT; time: 10}
+}
+
+# Width
+if AnimElemTime(1) >= 0 {
+	Width{player: 15,0}
+}
+
+# VelSet
+VelSet{x: 0}
+
+# VelAdd
+if time%cond(enemy,stateno=1020,5,4) {
+	VelAdd{x: 0; y: .1}
+}
+
+# Vel Y
+if Time <cond(enemy,stateno=1020,35,25) {
+	VelSet{y: 0}
+}
+
+# Vel X
+if Time = 0 {
+	VelSet{x: .7}
+}
+
+# Hit ground
+if (Vel y > 0) && (Pos y >= 0) {
+	SelfState{value: 5100}
+}
+
+
+#---------------------------------------------------------------------------
+#SKD(shaking)
+
+[StateDef 5245;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Win Voices
+if time = 1 && random <249 {
+	#Win
+	PlaySnd{value: S3001, 0+(Random%8)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) != [3,5] {
+	#Anim for HIT_LIGHT to HIT_HARD
+	ChangeAnim{value: ifelse((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) = [3,5] {
+	#Anim for HIT_BACK
+	ChangeAnim{value: 5030}
+}
+
+if Time = 0
+&& (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype))) {
+	#Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+	ChangeAnim{
+		value: 5047 + GetHitVar(animtype); #5051 - 4 + type
+	}
+}
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if HitShakeOver
+|| (Vel Y > 0
+&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+	# trigger2:Hit ground
+	SelfState{
+		value: 5246; #HITA_FALL
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#---------------------------------------------------------------------------
+# Slide (knocked away)
+
+[StateDef 5246;
+	type: A;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+]
+
+if Anim != [5000, 5199]
+&& SelfAnimExist(5030) {
+	ChangeAnim{value: 5030}
+}
+
+VelAdd{y: GetHitVar(yaccel)}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+if !HitFall {
+	if HitOver {
+		ChangeState{
+			value: 5249; #HITA_RECOV
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= 0) {
+		# trigger2:Hit ground
+		ChangeState{
+			value: 5249; #HITA_FALL
+		}
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{
+		value: 5247; #Air get-hit (transition)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#Slide (transition)
+
+[StateDef 5247;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if Time = 0
+&& SelfAnimExist(5035)
+&& Anim != [5051,5059]
+&& Anim != 5090 {
+	# trigger1:Not if in hit up anim
+	# trigger1:Not if hit off ground anim
+	ChangeAnim{value: 5035}
+}
+
+VelAdd{y: GetHitVar(yaccel)}
+
+if !HitFall {
+	if HitOver
+	|| AnimTime = 0
+	|| (Vel Y > 0
+	&& Pos Y >= 0)
+	|| (Time = 0
+	&& Anim != 5035) {
+		# trigger1:Hit is over
+		# trigger2:Animation over
+		# trigger3:Hit ground
+		# trigger4:No transition anim
+		# trigger4:.
+		ChangeState{
+			value: 5249; #Air get-hit (recovering in air, not falling)
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| AnimTime = 0
+	|| (Vel Y > 0
+	&& Pos Y >= 0) {
+		# trigger1:Hit is over
+		# trigger2:Anim is over
+		# trigger3:Hit ground
+		ChangeState{
+			value: 5248; #Air get-hit (falling)
+		}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#---------------------------------------------------------------------------
+#Slide (falling)
+
+[StateDef 5248;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if (AnimTime = 0
+&& Anim = 5035)
+|| (Time = 0
+&& Anim != 5035
+&& (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+&& Anim != 5090) {
+	#Change anim when done with transition
+	# trigger2:If no transition anim
+	# trigger2:Not if hit off ground anim
+	ChangeAnim{value: 5050}
+}
+
+persistent(0) if anim = [5050,5059]
+&& Vel Y >= ifelse(anim = 5050, Const720p(4), Const720p(-8))
+&& SelfAnimExist(anim+10) {
+	#Coming down anim
+	ChangeAnim{value: anim+10}
+}
+
+#Gravity
+VelAdd{y: GetHitVar(yaccel)}
+
+if (Vel Y > 0 && Pos Y >= Const(movement.air.gethit.groundlevel))
+|| hitover {
+	ChangeState{
+		value: 5249; #Downed get-hit (hit ground from fall)
+		#---------------------------------------------------------------------------
+		#Slide (lying down)
+	}
+}
+
+[StateDef 5249;
+	type: L;
+	movetype: H;
+	physics: N;
+	anim: 5101;
+	velset: -10*cond(enemy,facing=facing,-1,1),0;
+]
+
+# Shake Screen
+if time % 20 = 0 {
+	EnvShake{
+		time: 5; #Time to shake screen
+		ampl: -2; #Amount to shake
+		freq: 120;
+	}
+}
+
+# ModifyExplod
+if time % 5 = 0 {
+	MakeDust{}
+}
+
+# PosSet
+if time = 0 {
+	PosSet{y: 0}
+}
+
+# VelMul
+VelMul{x: .91}
+
+# ChangeState
+if time > gethitvar(ctrltime) {
+	SelfState{value: 5110; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+#tumble
+
+[StateDef 5250;
+	type: C;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	anim: 5220;
+]
+
+# PosSet
+PosSet{y: 0}
+
+# VelSet
+if time = 0 {
+	VelSet{x: floor(gethitvar(xvel)) * facing}
+}
+
+# VelMul
+VelMul{x: .9}
+
+# ChangeState
+if AnimTime = 0 {
+	SelfState{value: 5251; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# tumble get up
+
+[StateDef 5251;
+	type: S;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	anim: 5221;
+]
+
+# PosSet
+PosSet{y: 0}
+
+# ChangeState
+if AnimTime = 0 {
+	SelfState{value: 0; ctrl: 1}
+}
+
+
+#-----------------------------------------------------------------------------
+#Ground Bounce Shake
+
+[StateDef 5255;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+]
+
+if Time = 0
+&& GetHitVar(animtype) != [3,5] {
+	#Anim for HIT_LIGHT to HIT_HARD
+	ChangeAnim{value: ifelse((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) = [3,5] {
+	#Anim for HIT_BACK
+	ChangeAnim{value: 5030}
+}
+
+if Time = 0
+&& (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype))) {
+	#Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+	ChangeAnim{
+		value: 5047 + GetHitVar(animtype); #5051 - 4 + type
+	}
+}
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if HitShakeOver {
+	ChangeState{value: 5256}
+}
+
+
+#-----------------------------------------------------------------------------
+#Ground Bounce Launch
+
+[StateDef 5256;
+	type: A;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+]
+
+VelAdd{y: GetHitVar(yaccel)}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+if !HitFall {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger2:Hit ground
+		selfState{
+			value: 5040; #HITA_RECOV
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger2:Hit ground
+		ChangeState{
+			value: 5257; #HITA_FALL
+			#-----------------------------------------------------------------------------
+			#Ground Bounce
+		}
+	}
+}
+
+[StateDef 5257;
+	type: A;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+]
+
+# Gravity
+VelAdd{y: .225}
+
+# Hit Floor
+if Pos Y >= 0 {
+	ChangeState{value: 5258}
+}
+
+
+#--------------------------------------------------------------------------------------
+#Ground Bounce Slam
+
+[StateDef 5258;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5160;
+]
+
+persistent(0) if AnimElem = 1 {
+	explod{
+		anim: 6000;
+		postype: p1;
+		pos: 0,0;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 1;
+		ownpal: 1;
+		scale: .15,.15;
+	}
+}
+
+persistent(0) if AnimElem = 1 {
+	explod{
+		anim: 6001;
+		pos: 0,0;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: 1;
+		ownpal: 1;
+		postype: p1;
+		scale: .15,.15;
+	}
+}
+
+# PosSet
+if time = 0 {
+	PosSet{y: 0}
+}
+
+# Stop moving
+PosFreeze{value:1}
+
+if Time = 1 {
+	Explod{
+		anim: F60;
+		postype: none;
+		pos: pos x + camerapos x, 0;
+		sprpriority: -1;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if Time = 0 {
+	PlaySnd{value: F7,1}
+}
+
+# State
+if Time = 3 {
+	ChangeState{value: 5259}
+}
+
+
+#---------------------------------------------------------------------------
+#Ground Bounce Bounce
+
+[StateDef 5259;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5259;
+]
+
+# Vel Y
+if time = 0 {
+	VelMul{x: 0.5}
+}
+
+# Vel Y
+if time = 0 {
+	VelSet{y: -7}
+}
+
+# Gravity
+if pos y <= -40 {
+	VelAdd{y: .5}
+}
+
+if vel y > 1 && time > 3 {
+	ChangeAnim{value: 5100}
+}
+
+if alive
+&& gethitvar(hittime) = -1 {
+	# Recover in mid air
+	# trigger1:Condition that makes you always airtech on the first possible frame
+	ChangeState{value: 5210}
+}
+
+# Hit ground
+if Time > 10
+&& vel y + pos y >= 0 {
+	SelfState{value: 5100}
+}
+
+
+#---------------------------------------------------------------------------
+#Spinout Arc
+
+[StateDef 5260;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5260;
+]
+
+# Vel Y
+if time = 0 {
+	VelSet{y: GetHitVar(yvel); x: gethitvar(xvel) * facing}
+}
+
+# Gravity
+VelAdd{y: .25}
+
+# Hit ground
+if Time > 10
+&& vel y + pos y >= 0 {
+	SelfState{value: 5100}
+}
+
+
+#---------------------------------------------------------------------------
+#Spinout Splat
+
+[StateDef 5261;
+	type: A;
+	movetype: H;
+	physics: N;
+	anim: 5030;
+]
+
+# PosFreeze
+if time <= enemy, hitpausetime {
+	pause{time: 1}
+}
+
+# PosFreeze
+if time <= enemy, hitpausetime {
+	PosFreeze{value:1}
+}
+
+# Vel Y
+if time = 0 {
+	VelSet{y: GetHitVar(yvel); x: gethitvar(xvel) * facing}
+}
+
+# Gravity
+if time*.3 {
+	VelAdd{y: .5}
+}
+
+# Hit wall
+if BackEdgeBodyDist <= 1
+|| FrontEdgeBodyDist <= 1 {
+	ChangeState{value: 5242}
+}
+
+# Hit ground
+if Time > 10
+&& vel y + pos y >= 0 {
+	SelfState{value: 5100}
+}
+
+
+#---------------------------------------------------------------------------
+#Exceed Breaker Tumble (shaking)
+
+[StateDef 5262;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+# Win Voices
+if time = 1 && random <249 {
+	#Win
+	PlaySnd{value: S3001, 0+(Random%8)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) != [3,5] {
+	#Anim for HIT_LIGHT to HIT_HARD
+	ChangeAnim{value: ifelse((GetHitVar(airtype) = 1),5000,5010) + GetHitVar(animtype)}
+}
+
+if Time = 0
+&& GetHitVar(animtype) = [3,5] {
+	#Anim for HIT_BACK
+	ChangeAnim{value: 5030}
+}
+
+if Time = 0
+&& (GetHitVar(animtype) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(animtype))) {
+	#Anim for HIT_UP/HIT_DIAGUP (only if it exists)
+	ChangeAnim{
+		value: 5047 + GetHitVar(animtype); #5051 - 4 + type
+	}
+}
+
+if Time > 0 {
+	#Freeze anim
+	ChangeAnim{value: anim}
+}
+
+if HitFall {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger2:Hit ground
+		ChangeState{
+			value: 5246; #HITA_FALL
+		}
+	}
+}
+
+if HitShakeOver {
+	ChangeState{value: 5246}
+}
+
+
+#---------------------------------------------------------------------------
+#---------------------------------------------------------------------------
+#Exceed Breaker Tumble (knocked away)
+
+[StateDef 5263;
+	type: A;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+]
+
+if Anim != [5000, 5199]
+&& SelfAnimExist(5030) {
+	ChangeAnim{value: 5030}
+}
+
+VelAdd{y: GetHitVar(yaccel)}
+
+# Vel
+if !time {
+	VelSet{x: gethitvar(xvel) * facing; y: gethitvar(yvel)}
+}
+
+# Hit wall
+if BackEdgeBodyDist <= 1
+|| FrontEdgeBodyDist <= 1 {
+	ChangeState{value: 5242}
+}
+
+if !HitFall {
+	if HitOver {
+		ChangeState{
+			value: 5249; #HITA_RECOV
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger2:Hit ground
+		ChangeState{
+			value: 5266; #HITA_FALL
+		}
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{
+		value: 5264; #Air get-hit (transition)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#Slide (transition)
+
+[StateDef 5264;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if Time = 0
+&& SelfAnimExist(5035)
+&& Anim != [5051,5059]
+&& Anim != 5090 {
+	# trigger1:Not if in hit up anim
+	# trigger1:Not if hit off ground anim
+	ChangeAnim{value: 5035}
+}
+
+VelAdd{y: GetHitVar(yaccel)}
+
+# Hit wall
+if BackEdgeBodyDist <= 1
+|| FrontEdgeBodyDist <= 1 {
+	ChangeState{value: 5242}
+}
+
+if !HitFall {
+	if HitOver
+	|| AnimTime = 0
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel))
+	|| (Time = 0
+	&& Anim != 5035) {
+		# trigger1:Hit is over
+		# trigger2:Animation over
+		# trigger3:Hit ground
+		# trigger4:No transition anim
+		# trigger4:.
+		ChangeState{
+			value: 5266; #Air get-hit (recovering in air, not falling)
+		}
+	}
+}
+
+if HitFall {
+	if HitOver
+	|| AnimTime = 0
+	|| (Vel Y > 0
+	&& Pos Y >= Const(movement.air.gethit.groundlevel)) {
+		# trigger1:Hit is over
+		# trigger2:Anim is over
+		# trigger3:Hit ground
+		ChangeState{
+			value: 5265; #Air get-hit (falling)
+			#---------------------------------------------------------------------------
+			#---------------------------------------------------------------------------
+			#Slide (falling)
+		}
+	}
+}
+
+[StateDef 5265;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+if (AnimTime = 0
+&& Anim = 5035)
+|| (Time = 0
+&& Anim != 5035
+&& (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+&& Anim != 5090) {
+	#Change anim when done with transition
+	# trigger2:If no transition anim
+	# trigger2:Not if hit off ground anim
+	ChangeAnim{value: 5050}
+}
+
+persistent(0) if anim = [5050,5059]
+&& Vel Y >= ifelse(anim = 5050, Const720p(4), Const720p(-8))
+&& SelfAnimExist(anim+10) {
+	#Coming down anim
+	ChangeAnim{value: anim+10}
+}
+
+#Gravity
+VelAdd{y: GetHitVar(yaccel)}
+
+# Hit wall
+if BackEdgeBodyDist <= 1
+|| FrontEdgeBodyDist <= 1 {
+	ChangeState{value: 5242}
+}
+
+if (Vel Y > 0 && Pos Y >= Const(movement.air.gethit.groundlevel))
+|| hitover {
+	ChangeState{
+		value: 5266; #Downed get-hit (hit ground from fall)
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#Slide (lying down)
+
+[StateDef 5266;
+	type: L;
+	movetype: H;
+	physics: N;
+	anim: 5249;
+	velset: -10*cond(enemy,facing=facing,-1,1),0;
+]
+
+# Hit wall
+if BackEdgeBodyDist <= 1
+|| FrontEdgeBodyDist <= 1 {
+	ChangeState{value: 5242}
+}
+
+#[State 0, ModifyExplod]
+#type = MakeDust
+#trigger1 = time%5 = 0
+# PosSet
+if time = 0 {
+	PosSet{y: 0}
+}
+
+# VelMul
+VelMul{x: .91}
+
+# ChangeState
+if time>35 {
+	SelfState{value: 5110; ctrl: 0}
+}
+
+
+#---------------------------------------------------------------------------
+#Guard Crushed
+
+[StateDef 5275;
+	type: S;
+	movetype: H;
+	physics: S;
+	velset: 0,0;
+	anim: 5002;
+]
+
+# GEAR DECREASE
+if !time {
+	MapSet{map: "GEAR.GAUGE"; value: 1}
+}
+
+# GEAR DECREASE
+if !time {
+	MapAdd{map: "GEAR.GAUGE"; value: 333; redirectid: enemynear, id}
+}
+
+# PosSet
+PosSet{y: 0}
+
+# VelSet
+if time = 0 {
+	VelSet{x: 10*cond(enemy,facing=facing,-1,1)}
+}
+
+# VelMul
+VelMul{x: .95}
+
+# ChangeState
+if time = 50 {
+	SelfState{value: 5110; ctrl: 0}
+}
+
+
+# Crumple
+
+[StateDef 5280;
+	type: S;
+	movetype: H;
+	sprpriority: 0;
+	velset: 0, 0;
+	ctrl: 0;
+]
+
+#---------------------------------------------------------------
+#Ringout Shake
+
+[StateDef 5300;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	anim: 5030;
+]
+#OG Y Pos --------------------
+
+# MapSet
+ignorehitpause if !time {
+	#Random DBFZ Smash code i made while bored
+	MapSet{map: "pos_y"; value: pos y}
+}
+
+# VelMul
+ignorehitpause if !HitShakeOver && time {
+	VelSet{y: cos(time*10/4)*(100/time)}
+}
+
+# VelMul
+ignorehitpause if HitShakeOver {
+	PosSet{y: map(pos_y)}
+}
+
+# State
+if HitShakeOver = 1 {
+	SelfState{value: 5301}
+}
+
+
+#---------------------------------------------------------------
+#Ringout Fly
+
+[StateDef 5301;
+	type: A;
+	movetype: H;
+	physics: N;
+]
+
+# 5301 VelSet
+if Time = 0 {
+	velset{x: gethitvar(xvel)*facing; y: gethitvar(yvel)}
+}
+
+# Gravity
+VelAdd{y: .45}
+
+# Hit wall
+if vel x < -1 && pos y < -10 {
+	if backedgebodydist <= 0 && (abs(camerapos x) > 435 && facing * camerapos x < 0) {
+		SelfState{value: 5242}
+	}
+}
+
+# Hit ground
+if (Vel y > 0) && (Pos y >= 0) && time > 5 {
+	SelfState{value: 5200}
+}
+
+
+#---------------------------------------------------------------------------
+# Continue screen animation
+
+[StateDef 5500;
+	type: S;
+	ctrl: 0;
+	anim: 5300;
+	velset: 0,0;
+]
+
+if time = 0
+&& SelfAnimExist(5500) {
+	#Use continue animation if available
+	ChangeAnim{value: 5500}
+}
+
+
+#---------------------------------------------------------------------------
+#TERMINA ACTIVATION
+
+[StateDef 4000;
+	type: S;
+	ctrl: 0;
+	anim: 4000;
+	velset: 0,0;
+]
+
+# MapSet
+ignorehitpause if !time {
+	#START CHECKER
+	MapSet{map: "TERMINA.START"; value: 1}
+}
+
+# MapSet
+ignorehitpause if !time {
+	#ACTIVE BOOLEAN
+	MapSet{map: "TERMINA.ACTIVE"; value: 1}
+}
+
+# MapSet
+ignorehitpause if map(TERMINA.ACTIVE) {
+	#START
+	MapSet{map: "TERMINA.TIME"; value: 600}
+}
+
+if time = [1, 20] {
+	Zoom{scale: exp(0.040 * ln(time)); pos: pos x,0}
+}
+
+# SuperPause
+if time = 0 {
+	SuperPause{
+		time: 20;
+		sound: 20,0;
+		pos: 0,0;
+		movetime: 20;
+		darken: 1;
+		p2defmul: 0;
+		poweradd: 0;
+		unhittable: 1;
+	}
+}
+
+if !animtime {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Initialize (at the start of the round)
+
+[StateDef 5900;
+	type: S;
+]
+
+if roundsexisted = 0 {
+	#Clear all int variables
+	VarRangeSet{value: 0}
+}
+
+if roundsexisted = 0 {
+	#Clear all float variables
+	VarRangeSet{fvalue: 0}
+}
+
+#Change palette
+RemapPal{source: 1,1; dest: 1,palno}
+
+if roundno = 1 {
+	#Intro for round 1
+	ChangeState{value: 190}
+}
+
+#All other rounds
+ChangeState{value: 0}
+
+
+# ======================== PERFECT GUARD STATES =======================
+#Perfect Guard Stand
+
+[StateDef 6130;
+	type: S;
+	movetype: I;
+	physics: S;
+	anim: 6130;
+	velset: 0, 0;
+	ctrl: 0;
+	sprpriority: 2;
+	poweradd: 70; # TODO: tweak value, should be 2x meter gain from normal blocking
+]
+
+# EnvShake
+persistent(0) ignorehitpause if time = 1 {
+	# This means you can only activate this once during this state. See "Trigger Persistency" in the cns docs
+	EnvShake{time: 10; ampl: 5}
+}
+
+# Explod
+Explod{
+	anim: 8020;
+	scale: 1, 1;
+	pos: 25, -80;
+	sprpriority: 4;
+	ownpal: 1;
+}
+
+# Pause
+if !Time {
+	Pause{
+		time: 12;
+		movetime: 12; # allows player to move within all 12/time frames of the start of the pause. I believe this is effectively the frame advantage lever for perfect guard?
+	}
+}
+
+# Hitby
+NotHitBy{time: 1; value: SCA}
+
+# ChangeState
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# PlaySound
+if time = 1 {
+	PlaySnd{value: 0, 13}
+}
+
+
+#Perfect Guard Crouch
+
+[StateDef 6131;
+	type: C;
+	movetype: I;
+	physics: C;
+	anim: 6131;
+	velset: 0, 0;
+	ctrl: 0;
+	sprpriority: 2;
+	poweradd: 70; # TODO: tweak value, should be 2x meter gain from normal blocking
+]
+
+# EnvShake
+persistent(0) ignorehitpause if time = 1 {
+	# This means you can only activate this once during this state. See "Trigger Persistency" in the cns docs
+	EnvShake{time: 10; ampl: 5}
+}
+
+# Explod
+Explod{
+	anim: 8020;
+	scale: 1, 1;
+	pos: 25, -10;
+	sprpriority: 4;
+	ownpal: 1;
+}
+
+# Pause
+if !Time {
+	Pause{time: 12; movetime: 12}
+}
+
+# Hitby
+NotHitBy{time: 1; value: SCA}
+
+# ChangeState
+if AnimTime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+# PlaySound
+if time = 1 {
+	PlaySnd{value: 0, 13}
+}
+
+
+[StateDef -1]
+#Common CMD actions. Mostly utilized for system mechanics and universal actions.
+#===========================================================================
+#UNIVERSAL ACTIONS ----------------------------------------------------------
+#===========================================================================
+
+#PARRY
+# PARRY
+ignorehitpause if command = "D" || (prevstateno = 5120 || stateno = 140) && command = "HOLD_D" || (prevstateno = 905 || prevstateno = 915) && command = "D" {
+	if ctrl {
+		ChangeState{value: 900 + 10*statetype = A}
+	}
+}
+
+# Grab
+if command = "THROW"
+&& statetype != A
+&& (ctrl || (stateno = [200,230] && time < 3) && prevstateno != [200, 430]) {
+	#Throw Command
+	ChangeState{value: 800}
+}
+
+#Air Raid
+# Super Jump Cancel
+if statetype != A
+&& (command = "holdup" || command = "up") {
+	if Map(JC) && movehitvar(overridden) = 0 {
+		ChangeState{value: 55}
+	}
+}
+
+
+#==============================================================================
+#------------------------------------------------------------------------------
+
+[StateDef +1]
+
+# NotHitBy
+ignorehitpause if movehitvar(overridden) && enemy, stateno = [900, 915] {
+	#Lose All Invul when parried
+	HitBy{attr: SCA, AA, AP, AT; slot: 0; time: 1}
+}
+
+#===============================================================================
+# ------- Jump Cancel --------
+#===============================================================================
+# Jump Cancel Reset
+if time = 0 {
+	MapSet{map: "JC"; value: 0}
+}
+
+
+[StateDef -2]
+#Reset Damage Scaling after exiting a combo
+if !combocount && map(DamageScaling) != 1{
+	map(DamageScaling) := 1;
+}
+
+
+# Corner Only WallSplat Check
+MapSet{
+	map: "cornerSplat";
+	value: cond((abs(camerapos x) > 300 && frontedgedist < 450) && (stagefrontedgedist < stagebackedgedist), 5225, 5220);
+}
+
+#=================================
+#Air Drift
+#=================================
+# VelAdd
+if statetype = A && !map(SJI) && stateno < 1000 {
+	if command = "holdfwd" || command = "holdback" {
+		VelAdd{x: 0.075*(cond(command = "holdfwd" && command != "holdback", 1, -1))}
+	}
+}
+
+#=============================================================
+#Collision Box Adjustments
+#=============================================================
+# Test
+if sysvar(3) = 0
+&& statetype = A {
+	Height{value: -30, 10}
+}
+if sysvar(3) = 1
+&& statetype = A {
+	Height{value: -30, 50}
+}
+if statetype = A {
+	Width{value: 5, 0}
+}
+if statetype = C {
+	Height{value: -30, 0}
+}
+
+#===============================================================================
+# ------- Combo State Checker --------
+#===============================================================================
+# Combo State Check
+ignorehitpause if combocount >= 1 {
+	MapSet{map: "ComboStateCheck"; value: 1}
+}
+else {
+	MapSet{map: "ComboStateCheck"; value: 0}
+}
+
+
+#===============================================================================
+# ------- Universal Screen Darkening - Visual Effects --------
+#===============================================================================
+# MapAdd
+ignorehitpause if MAP(DARKTIME) {
+	MapADD{map: "DARKTIME"; value: -1}
+}
+
+# BGPalFX
+ignorehitpause if map(DARKTIME) {
+	BGPalFX{time: 5; add: -(map(DARKTIME)) * 1.1,-(map(DARKTIME)) * 1.1,-(map(DARKTIME)) * 1.1}
+}
+
+#======================================
+#TRAILER MODE
+#======================================
+# Trailer Mode Toggle.
+MAPSET{map: "TrailerMode"; value: 0}
+
+# Play No Music
+ignorehitpause if map(TrailerMode) {
+	AssertSpecial{flag: NoMusic}
+}
+
+#======================================
+#Custom State TargetStates
+#======================================
+# TargetState
+ignorehitpause if MoveHit = 1 {
+	#SPINOUT
+	TargetState{id: 5300; value: 5300}
+}
+
+#========================================
+#Custom Wallbounce Velocity Fix
+#========================================
+# Wallbounce Type Set
+ignorehitpause if !map(Wallbounce_yvel) {
+	MapSet{map: "wallbounce_yvel"; value: -6}
+}
+
+#==============================================
+#Enemy Attack Checks (For Training Mode Stuff)
+#==============================================
+# Mapadd
+ignorehitpause if enemy, movetype = A {
+	MapSet{map: "EnemyATK"; value: 1}
+}
+
+# Mapadd
+ignorehitpause if enemy, movetype != A {
+	MapSet{map: "EnemyATK"; value: 0}
+}
+
+#================================
+#Instant Block - Extras
+#================================
+# PowerAdd
+ignorehitpause if (stateno = 150 || stateno = 152 || stateno = 154)
+&& (map(IBTimer) > 20 && time = 1) {
+	PowerAdd{value: gethitvar(hittime) + 30}
+}
+
+# 0. MapSet
+ignorehitpause if (stateno = 150 || stateno = 152 || stateno = 154)
+&& (map(IBTimer) > 20 && time = 1) {
+	MapSet{map: "IBPalFX"; value: 1}
+}
+
+# 0. MapSet
+ignorehitpause if map(IBPalFX) {
+	MapAdd{map: "IBPalFX"; value: 1}
+}
+
+# PalFX Perfect Guard
+ignorehitpause if map(IBPalFX) {
+	PalFX{
+		time: 1;
+		add: cond(170 - map(IBPalFX) * 8 >= 0, 170 - map(IBPalFX) * 8, 0),cond(170 - map(IBPalFX) * 8 >= 0, 170 - map(IBPalFX) * 8, 0),cond(170 - map(IBPalFX) * 8 >= 0, 170 - map(IBPalFX) * 8, 0);
+	}
+}
+
+# MapSet
+if map(IBTimer) > 20 && time = 1 {
+	#Map for "remembering" that you instant blocked
+	MapSet{map: "IBparam"; value: 10}
+}
+
+# MapSet
+if map(IBParam) {
+	#Tick Down
+	MapAdd{map: "IBparam"; value: -1}
+}
+
+# MapSet
+if movetype != H {
+	#Instant Block Check
+	MapSet{
+		map: "IBCheck";
+		value: 0;
+		#==================================================================================================
+		#TRAINING MODE STUFF
+		#==================================================================================================
+	}
+}
+
+# MapSet
+if map(_iksys_TrainingPursuitGauge) > 0 {
+	if GameMode = "Training"
+	&& combocount = 0 {
+		MapSet{map: "Pursuit"; value: 333 * (map(_iksys_TrainingPursuitGauge) - 1)}
+	}
+}
+
+# MapSet
+if map(_iksys_TrainingMeter) > 0 {
+	if GameMode = "Training"
+	&& combocount = 0 {
+		PowerSet{value: 1000 * (map(_iksys_TrainingMeter) - 1)}
+	}
+}
+
+# LifeAdd
+if teamside = 2
+&& (GameMode = "Training" && map(_iksys_trainingRegen) = 0) {
+	if movetype=I {
+		LifeAdd{value: 10000}
+	}
+}
+
+# LifeAdd
+if teamside = 2
+&& (GameMode = "Training" && map(_iksys_trainingRegen) = 1) {
+	if (stateno = 0 || stateno = 11) && time >= 15 {
+		LifeAdd{value: 10000}
+	}
+}
+
+# VarAdd
+if GameMode = "Training" {
+	if command="start" {
+		MapAdd{map: "cock"; value: 1}
+	}
+}
+
+# VarAdd
+if GameMode = "Training" {
+	if command!="start" {
+		MapSet{map: "cock"; value: 0}
+	}
+}
+
+# VarAdd
+if GameMode = "Training" {
+	if command="start"
+	&& map(cock) = 1 {
+		MapSet{map: "cokc"; value: cond((map(cokc)>0),0,1)}
+	}
+}
+
+# VarAdd
+if GameMode = "Training" {
+	if map(cock) = 1 {
+		PowerSet{value: cond((map(cokc) > 0),0,PowerMax)}
+	}
+}
+
+# VarAdd
+if GameMode = "Training" {
+	if roundstate=0 {
+		PowerSet{value: PowerMax}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if stateno = 5000
+	|| stateno = 5010
+	|| stateno = 5020
+	|| stateno = 150
+	|| stateno = 152
+	|| stateno = 154 {
+		mapset{map: "enemy"; value: 1}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training"
+&& time = 0 {
+	if stateno = 5000
+	|| stateno = 5010
+	|| stateno = 5020
+	|| stateno = 150
+	|| stateno = 152
+	|| stateno = 154 {
+		mapset{map: "thing2"; value: 0}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if Enemy(0),ctrl = 0
+	&& map(enemy) {
+		mapadd{map: "thing2"; value: 1}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if Enemy(0),ctrl = 1 {
+		mapset{map: "enemy"; value: 0}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if stateno = 5000
+	|| stateno = 5010
+	|| stateno = 5020
+	|| stateno = 150
+	|| stateno = 152
+	|| stateno = 154 {
+		#trigger7 = movetype = H
+		mapset{map: "noctrl"; value: 1}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training"
+&& time = 0 {
+	if stateno = 5000
+	|| stateno = 5010
+	|| stateno = 5020
+	|| stateno = 150
+	|| stateno = 152
+	|| stateno = 154 {
+		#trigger7 = movetype = H
+		mapset{map: "thing1"; value: 0}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training"
+&& time = 0 {
+	if stateno = 5000
+	|| stateno = 5010
+	|| stateno = 5020
+	|| stateno = 150
+	|| stateno = 152
+	|| stateno = 154 {
+		#trigger7 = movetype = H
+		mapset{map: "damage"; value: gethitvar(damage)}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if ctrl = 0
+	&& map(noctrl) {
+		mapadd{map: "thing1"; value: 1}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if ctrl = 1
+	&& map(noctrl) {
+		mapadd{map: "thing1"; value: -1}
+	}
+}
+
+# -2
+if teamside=2
+&& GameMode = "Training" {
+	if ctrl = 1 {
+		mapset{map: "noctrl"; value: 0}
+	}
+}
+
+# FRAMES
+ignorehitpause if teamside=2
+&& GameMode = "Training" {
+	varSet{v: 20; value: map(thing1) -map(thing2)}
+}
+
+# DAMAGE
+ignorehitpause if teamside=2
+&& GameMode = "Training" {
+	varSet{v: 21; value: map(damage)}
+}
+
+# PalFX
+ignorehitpause if gamemode = "Training" && map(_iksys_trainingCtrlDataDisp) = 2 || map(_iksys_trainingCtrlDataDisp) = 3 {
+	if ctrl = 0
+	&& teamside = 2 {
+		PalFX{
+			time: 1;
+			add: 256,0,0;
+			mul: 256,256,256;
+			invertall: 0;
+			color: 256;
+		}
+	}
+}
+
+# PalFX
+ignorehitpause if gamemode = "Training" && map(_iksys_trainingCtrlDataDisp) = 2 || map(_iksys_trainingCtrlDataDisp) = 3 {
+	if ctrl = 1
+	&& teamside = 2 {
+		PalFX{
+			time: 1;
+			add: 0,0,256;
+			mul: 256,256,256;
+			invertall: 0;
+			color: 256;
+		}
+	}
+}
+
+# PalFX
+ignorehitpause if gamemode = "Training"
+&& (enemy, map(_iksys_trainingCtrlDataDisp) = 1 || enemy, map(_iksys_trainingCtrlDataDisp) = 3)
+&& teamside = 1 {
+	if ctrl = 0 {
+		PalFX{
+			time: 1;
+			add: 256,0,0;
+			mul: 256,256,256;
+			invertall: 0;
+			color: 256;
+		}
+	}
+}
+
+# PalFX
+ignorehitpause if gamemode = "Training"
+&& (enemy, map(_iksys_trainingCtrlDataDisp) = 1 || enemy, map(_iksys_trainingCtrlDataDisp) = 3)
+&& teamside = 1 {
+	if ctrl = 1 {
+		PalFX{
+			time: 1;
+			add: 0,0,256;
+			mul: 256,256,256;
+			invertall: 0;
+			color: 256;
+		}
+	}
+}
+
+# ActionWindow Tick Up
+ignorehitpause if (ctrl && (stateno != 150 || stateno != 152 || stateno != 154))
+&& stateno != [10, 11]
+&& map(ActionWindow) < 30 {
+	MapAdd{map: "ActionWindow"; value: 1}
+}
+
+# ActionWindow Reset
+if (stateno = 0 || stateno = [10,11]) && time >= 30 {
+	MapSet{map: "ActionWindow"; value: 0}
+}
+
+# ActionWindow ValueFreeze
+ignorehitpause if !ctrl {
+	MapSet{map: "AWFreeze"; value: cond(MAP(actionwindow) = 0, map(ActionWindow),map(ActionWindow)+1)}
+}
+
+# ActionWindow ValueFreeze
+if stateno = 0 && time >= 30 {
+	MapSet{map: "AWFreeze"; value: 0}
+}
+
+# VarSet
+ignorehitpause if gameMode = "Training" {
+	#Display Untech Decay
+	varSet{v: 3; value: enemy, MAP(HitstunScaling) * 100}
+}
+
+# AssertSpecial
+ignorehitpause if map(_iksys_trainingGuardMode) = [2,3] {
+	AssertSpecial{flag: autoGuard}
+}
+
+# MapSet
+ignorehitpause if map(_iksys_trainingGuardMode) = 3 {
+	MapSet{map: "IBTimer"; value: 28}
+}
+
+# VarSet
+ignorehitpause if GameMode = "Training" {
+	if movetype = I {
+		varSet{v: 35; value: 1}
+	}
+}
+
+
+#-----------------------------------------------------
+#Throw Protection
+# NotHitBy
+ignorehitpause if (stateno = [130,155]) && stateno != [135,137] {
+	NotHitBy{
+		value: ,NT,ST,HT;
+		time: 3;
+		#persistent =
+	}
+}
+
+#================================================
+#===============================================================================
+# ------- COMBO TIMER - Tick Up --------
+#===============================================================================
+# Combo Timer - Tick
+ignorehitpause if combocount {
+	MapAdd{map: "ComboTimer"; value: 1}
+}
+
+# Combo Timer - Starter Levels
+# Each starter level affects how much time you have until hitstun scaling kicks in.
+	# Level 1 - Short Combo
+	# Level 2 - Normal Combo
+	# Level 3 - Long Combo
+	# Level 4 - Very Long Combo
+ignorehitpause if combocount = 1{
+	if map(StarterLevel) = 1 {
+		TeamMapSet{map: "ComboTimer"; value: 120}
+		#I use a teammapset instead of a regular map set to future proof combo scaling if we want to add tag later on as a gamemode.
+	}
+	if map(StarterLevel) = 2 {
+		TeamMapSet{map: "ComboTimer"; value: 60}
+	}
+	if map(StarterLevel) = 3 {
+		TeamMapSet{map: "ComboTimer"; value: -60}
+	}
+	if map(StarterLevel) = 4 {
+		TeamMapSet{map: "ComboTimer"; value: -240}
+	}
+}
+
+# Starter Level Reset
+ignorehitpause if map(ComboTimer) {
+	TeamMapSet{map: "StarterLevel"; value: 0}
+}
+
+# Combo Timer Reset
+if !combocount {
+	TeamMapSet{map: "ComboTimer"; value: 0} #Reset Combo Timer
+	TeamMapSet{map: "HitstunScaling"; value: 1} #Reset Hitstun Scaling
+}
+
+# Combo State Check
+ignorehitpause if !combocount {
+	TeamMapSet{map: "ComboStateCheck"; value: 0}
+}
+
+#=============================================================================
+# Untech Decay
+	#Every 3 seconds, hitstun is reduced by 15% of its maximum value
+ignorehitpause if map(ComboTimer) % 180 = 0 {
+	if map(ComboStateCheck) && map(ComboTimer) > 0 && map(HitstunScaling) > 0 {
+		MapAdd{
+			map: "HitstunScaling";
+			value: -0.15;
+		}
+	}
+}
+
+#-----------------------------------------------
+#Throw Teching
+# Throw Tech
+if ctrl {
+	mapset{map: "THROWTECH.OK"; value: 1}
+}
+# Throw Tech
+if stateno != 812
+&& (!ctrl || movetype = A) {
+	mapset{map: "THROWTECH.OK"; value: 0}
+}
+
+#---------------------------------------------------------------------------------
+
+[StateDef -3]
+#======================================================================
+#WINQUOTE SELECT
+#======================================================================
+if MatchOver {
+	if enemy, name = "NIA" {
+		mapset{map: "quoteNum"; value: 1}
+	}
+	else if enemy, name = "GARROW" {
+		mapset{map: "quoteNum"; value: 2}
+	}
+
+	VictoryQuote{value: MAP(quoteNum)} #Select the Winquote
+}
+
+[StateDef -4]
+if roundstate = [0, 1] {
+	CtrlSet{value: 0}
+}

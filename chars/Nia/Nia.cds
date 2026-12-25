@@ -271,8 +271,6 @@ trigger5 = stateno = 1324
 [State -1, 3C]
 type = ChangeState
 value = 700
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "C" && command = "holddown" && command = "holdfwd"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = [200,233] || stateno = [400,440]) && movecontact
@@ -282,8 +280,6 @@ trigger2 = stateno = 101
 [State -1, 6A]
 type = ChangeState
 value = 670
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "a" && command = "holdfwd"
 triggerall = statetype != A
 trigger1 = ctrl || (stateno = [200,225] || stateno = [400,440]) && movecontact
@@ -293,37 +289,29 @@ trigger2 = stateno = 101
 [State -1]
 type = ChangeState
 value = 440
-triggerall = !ishelper
-triggerall = !AIlevel
+triggerall = statetype != A
 triggerall = command = "C" && command = "holddown"
-trigger1 = statetype = C && ctrl
-trigger2 = stateno = 200 && movecontact
-trigger3 = stateno = 210 && movecontact
-trigger4 = stateno = 400 && movecontact
-trigger5 = stateno = 410 && movecontact
-trigger6 = stateno = 430 && movecontact
-trigger7 = (stateno = [220,225]) && movecontact && prevStateNo != 440
-trigger8 = stateno = 215 && movecontact 
-trigger9 = stateno = 101 
+trigger1 = ctrl
+trigger2 = (stateno = [200,210] || stateno = [400,430]) && movecontact
+trigger3 = (stateno = [220,225]) && movecontact && prevStateNo != 440
+trigger4 = stateno = 101 
 
 
 ;assault
-[State -1]
-type = ChangeState
-value = 500
-triggerall = !ishelper
-triggerall = !AIlevel
-triggerall = command = "d"
-triggerall = statetype != A
-trigger1 = ctrl
-trigger2 = stateno = 101
+;[State -1]
+;type = ChangeState
+;value = 500
+;triggerall = !ishelper
+;triggerall = !AIlevel
+;triggerall = command = "d"
+;triggerall = statetype != A
+;trigger1 = ctrl
+;trigger2 = stateno = 101
 
 
 [State -1, 66L]
 type = ChangeState
 value = 230
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B" && command = "holdfwd"
 trigger1 = statetype != A
 trigger1 = Stateno = 100
@@ -342,8 +330,6 @@ trigger1 = stateno = 101 &&Time < 12
 [State -1, 66LL]
 type = ChangeState
 value = 231
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = statetype != A
 trigger1 = stateno = 230
@@ -353,8 +339,6 @@ trigger1 = Movecontact
 [State -1, 66LLL]
 type = ChangeState
 value = 232
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = statetype != A
 trigger1 = stateno = 231
@@ -365,8 +349,6 @@ trigger1 = Movecontact
 [State -1, 66LLLL]
 type = ChangeState
 value = 233
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = statetype != A
 trigger1 = stateno = 232
@@ -380,8 +362,6 @@ trigger1 = Movecontact
 [State -1]
 type = ChangeState
 value = 200
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "A"
 triggerall = command != "holddown"
 triggerall = statetype != A
@@ -394,8 +374,6 @@ trigger4 = stateno = 400 && movecontact
 [State -1]
 type = ChangeState
 value = 209
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = command != "holddown"
 triggerall = p2bodydist X=[-45,45]
@@ -410,8 +388,6 @@ trigger5 = stateno = 410 && movecontact && prevStateNo != 210
 [State -1]
 type = ChangeState
 value = 215
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = command != "holddown"
 triggerall = p2bodydist X > 45
@@ -426,8 +402,6 @@ trigger5 = stateno = 410 && movecontact && prevStateNo != 210 && prevStateNo != 
 [State -1]
 type = ChangeState
 value = 220
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "C"
 triggerall = command != "holddown"
 triggerall = p2bodydist X > 40
@@ -443,8 +417,6 @@ trigger6 = stateno = 101
 [State -1]
 type = ChangeState
 value = 225
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "C"
 triggerall = command != "holddown"
 trigger1 = statetype != A
@@ -461,8 +433,6 @@ trigger6 = stateno = 101
 [State -1]
 type = ChangeState
 value = 400
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "A"
 triggerall = command = "holddown"
 trigger1 = statetype != A
@@ -471,13 +441,10 @@ trigger2 = stateno = 200 && movecontact
 trigger3 = stateno = 400 && movecontact
 trigger4 = stateno = 101 
 
-
 ;2B
 [State -1]
 type = ChangeState
 value = 410
-triggerall = !ishelper
-triggerall = !AIlevel
 triggerall = command = "B"
 triggerall = command = "holddown"
 trigger1 = statetype != A
@@ -487,9 +454,6 @@ trigger3 = stateno = 210 && movecontact && prevStateNo != 410
 trigger4 = stateno = 215 && movecontact && prevStateNo != 410
 trigger5 = stateno = 400 && movecontact 
 trigger6 = stateno = 101 
-
-
-
 
 ;j.A
 [State -1]
@@ -518,7 +482,6 @@ triggerall = statetype = A
 trigger1 = ctrl
 trigger2 = stateno = [600,615] && movecontact
 
-
 ;j.C
 [State -1]
 type = ChangeState
@@ -527,8 +490,6 @@ triggerall = command = "C"
 triggerall = statetype = A 
 trigger1 = ctrl
 trigger2 = stateno = [600,610] && movecontact
-
-
 
 ;Taunt
 [State -1]

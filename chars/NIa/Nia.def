@@ -3,20 +3,19 @@ name = "Nia:D"
 displayname ="Nia"
 author ="ALL OR NOTHING TEAM"
 versiondate = 09,30,2009    
-ikemenversion = 0.99
+ikemenversion = 1.0
 pal.defaults =1,2,3,4,5,6,7,8,9,10,11,12 
 
 
 ; Files for the player
 [Files]
-cmd     = Nia.cmd
+cmd     = Nia.cds
 cns     = Nia.cns
 st      = Nia.cns
-st1		= Normals.cns
-st2     	= Specials.cns
+st1		= Normals.zss
+st2     	= Specials.zss
 st3		= movement.cns
-st4     =Damage states.cns
-stcommon 	= COMMON.cns
+stcommon 	= COMMON.zss
 sprite  	= Nia.sff
 anim    	= Nia.air
 sound   	= Nia.snd

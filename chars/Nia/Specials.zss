@@ -1,0 +1,3121 @@
+#---------------------------------------------------------------------------
+#236A: Maximum missle
+
+[StateDef 1000;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1200;
+	poweradd: 40;
+	velset: 0,0;
+	ctrl: 0;
+	sprpriority: 1;
+	facep2: 1;
+]
+#=================== L STACK ARMOR =========================
+
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+# ==========================================================
+if !time {
+	statetypeset{statetype: A}
+	playsnd{value: 1200, ifelse(Random < 500, 0, 2)}
+}
+
+if time = 3 {
+	PlaySnd{value: 5,19}
+}
+
+ignorehitpause if animelemtime(5) = 0 {
+	explod{
+		ignorehitpause: 1;
+		anim: 2100;
+		id: 2100;
+		postype: p1;
+		pos: -33,-91;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: -1;
+		ownpal: 1;
+		scale: 0.16,0.16;
+	}
+}
+
+if animelemtime(5) > 0 {
+	VelSet{x: 14}
+}
+
+if !MoveContact && !movereversed {
+	HitDef{
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: MA;
+		animtype: Medium;
+		damage: 900,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 8,8;
+		guard.pausetime: 12,12;
+		sparkno: s8010;
+		guard.sparkno: -1 + 0 * (var(34) := 8000);
+		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+		hitsound: S1,26;
+		guardsound: S6,0;
+		ground.type: Low;
+		ground.slidetime: 19;
+		guard.slidetime: 19;
+		ground.hittime: 27;
+		guard.ctrltime: 20;
+		air.hittime: 40;
+		yaccel: .53;
+		ground.velocity: -13,0;
+		air.velocity: -3,-8;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+if animtime = 0 {
+	ChangeState{value: 1201}
+}
+
+
+# 236A: Maximum Missile (22B stacks)
+
+[StateDef 1210;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1210;
+	poweradd: 40;
+	velset: 0,0;
+	ctrl: 0;
+	sprpriority: 1;
+	facep2: 1;
+]
+#=================== NIA STACK LOGIC =========================
+
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(M_stack_NIA) > 0 && time = 0 {
+	MapAdd{map: "M_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{
+		map: "NiaCannotLStackArmor";
+		value: 0;
+		# ==========================================================
+	}
+}
+
+if Time = 0 {
+	playsnd{value: 1200, ifelse(Random < 500, 0, 2)}
+	statetypeset{statetype: A}
+}
+
+if time = 3 {
+	PlaySnd{value: 5,19}
+}
+
+ignorehitpause if animelemtime(5) = 0 {
+	explod{
+		ignorehitpause: 1;
+		anim: 2100;
+		id: 2100;
+		postype: p1;
+		pos: -33,-91;
+		facing: 1;
+		sprpriority: -1;
+		bindtime: -1;
+		ownpal: 1;
+		scale: 0.16,0.16;
+	}
+}
+
+if animelemtime(5) > 0 {
+	VelSet{x: 14}
+}
+
+if !MoveContact && !movereversed {
+	HitDef{
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: MA;
+		animtype: Medium;
+		damage: 900,0;
+		getpower: 30,0;
+		givepower: 20,0;
+		pausetime: 5,20;
+		guard.pausetime: 9,13;
+		sparkno: s8010;
+		guard.sparkno: -1 + 0 * (var(34) := 8000);
+		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+		hitsound: S1,26;
+		guardsound: S6,0;
+		ground.type: Low;
+		ground.slidetime: 19;
+		guard.slidetime: 19;
+		ground.hittime: 16;
+		guard.ctrltime: 40;
+		air.hittime: 22;
+		yaccel: .53;
+		ground.velocity: -13,0;
+		air.velocity: -3,-8;
+		airguard.velocity: -6,-2;
+		fall.xvelocity: 0;
+		fall.yvelocity: -2;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1;
+	}
+}
+
+if animtime = 0 {
+	ChangeState{value: 1201}
+}
+
+
+#---------------------------------------------------------------------------
+#land
+
+[StateDef 1201;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 1201;
+]
+
+if Time = 0 {
+	VelSet{y: 0}
+	PosSet{y: 0}
+}
+
+if AnimTime = 0 {
+	ChangeState{
+		value: 0;
+		ctrl: 1;
+		
+	}
+}
+
+#236A > 6A Big Drop!
+[StateDef 1211;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1211;
+	velset: 0,0;
+	ctrl: 0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if !time {
+	statetypeset{statetype: A}
+}
+
+if animelem=3 {
+	PlaySnd{value: 210,0}
+}
+
+if animelem = 2 {
+	VelSet{x: vel x + 7; y: -3}
+}
+
+if animelemtime(6) > 0 {
+	veladd{y: 0.8}
+}
+
+if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
+	# 2BB stack version with ground bounce
+	#===============================
+	HitDef{
+		damage: 800;
+		pausetime: 10,10 + 2 * enemy, movetype = A;
+		getpower: 25;
+		#===============================
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 3, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: s1,7;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 44;
+		ground.slidetime: 16;
+		air.hittime: 40;
+		down.hittime: 10;
+		ground.velocity: -3;
+		air.velocity: -4,9;
+		#===============================
+		guard.hittime: 10;
+		guard.slidetime: 15;
+		guard.velocity: -8;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		p2stateno: 5255;
+		p2getp1state: 0;
+		fall: 1;
+		missonoverride: 0;
+		#===============================
+	}
+}
+
+if !movecontact && !movereversed &&  map(M_stack_NIA) = 0 {
+	#===============================
+	HitDef{
+		damage: 800;
+		pausetime: 10,10 + 2 * enemy, movetype = A;
+		getpower: 25;
+		#===============================
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: HA;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 3, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: s1,7;
+		guardsound: 6,0;
+		#===============================
+		ground.hittime: 20;
+		ground.slidetime: 16;
+		air.hittime: 40;
+		down.hittime: 10;
+		ground.velocity: -3;
+		air.velocity: -4,9;
+		#===============================
+		guard.hittime: 10;
+		guard.slidetime: 15;
+		guard.velocity: -8;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		p2getp1state: 0;
+		fall: 1;
+		missonoverride: 0;
+		#===============================
+	}
+}
+
+if pos y >= 0 && vel y > 0 {
+	ChangeState{value: 1212}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+# =================== M STACK DECREMENT ====================
+if !IsHelper && map(M_stack_NIA) > 0 && time = 0 {
+	MapAdd{map: "M_stack_NIA"; value: -1}
+}
+
+
+#---------------------------------------------------------------------------
+#land
+
+[StateDef 1212;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 1212;
+]
+
+if Time = 0 {
+	PlaySnd{value: 40, 0}
+	VelSet{y: 0}
+	PosSet{y: 0}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#236A 6B Afterburner
+
+[StateDef 1213;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 1213;
+	velset: vel x,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if time = 0 {
+	PlaySnd{value: 0,3}
+}
+
+if animelem=2 {
+	PlaySnd{value: 210,0}
+}
+
+if animelem=1 {
+	velset{x: vel x + 3}
+}
+
+if AnimElem =3 {
+	EnvShake{time: 10; freq: 10; ampl: 4}
+}
+
+persistent(0) if AnimElem =4 {
+	explod{
+		anim: 1214;
+		postype: p1;
+		pos: 53,-86;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 1;
+		ownpal: 1;
+		scale: 0.26,0.20;
+	}
+}
+
+if !MoveContact && !movereversed && map(M_stack_NIA) > 0 {
+	#===============================
+	HitDef{
+		damage: 950;
+		pausetime: 14,14 + 2 * enemy, movetype = A;
+		getpower: 25;
+		#===============================
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: M;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 3, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: S1,0;
+		guardsound: S1,0;
+		#===============================
+		ground.hittime: 57;
+		ground.slidetime: 16;
+		air.hittime: 50;
+		down.hittime: 10;
+		ground.velocity: -29,-9;
+		air.velocity: -29,-6;
+		#===============================
+		guard.hittime: 14;
+		guard.slidetime: 12;
+		guard.velocity: -14;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 1;
+		p2stateno: map(Cornersplat);
+		p2getp1state: 0;
+		missonoverride: 0;
+		#===============================
+	}
+}
+
+if !MoveContact && !movereversed && map(M_stack_NIA) = 0 {
+	#===============================
+	HitDef{
+		damage: 950;
+		pausetime: 14,14 + 2 * enemy, movetype = A;
+		getpower: 25;
+		#===============================
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: M;
+		animtype: Hard;
+		air.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		priority: 3, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: S1,0;
+		guardsound: S1,0;
+		#===============================
+		ground.hittime: 57;
+		ground.slidetime: 16;
+		air.hittime: 50;
+		down.hittime: 10;
+		ground.velocity: -10,-5;
+		air.velocity: -15,-3;
+		#===============================
+		guard.hittime: 14;
+		guard.slidetime: 12;
+		guard.velocity: -14;
+		airguard.velocity: -1,-1;
+		#===============================
+		ground.cornerpush.veloff: -4;
+		air.cornerpush.veloff: -4;
+		down.cornerpush.veloff: -8;
+		guard.cornerpush.veloff: -8;
+		#===============================
+		fall: 1;
+	}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# =================== NIA STACKS =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{
+		map: "NiaCannotLStackArmor";
+		value: 0;
+		# ==========================================================
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#236M: Heavy Maximum Missle
+
+[StateDef 1010;
+	type: S;
+	movetype: A;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 1003;
+	poweradd: 0;
+	facep2: 1;
+]
+
+if animelem = 1 {
+	playsnd{value: 1200, 1}
+	PlaySnd{value: S4000,10}
+	PosSet{y: 0}
+}
+
+if animelem = 4 {
+	PlaySnd{value: 5,19}
+}
+
+Width{edge: 1,0}
+
+if animelemTime(4) > 0 {
+	width{edge: 40,10; player: 20,10}
+}
+
+# ========= Standard Velocity
+if map(M_stack_NIA) = 0 {
+	if AnimElem = 4 {
+		VelSet{x: 9; y: -4}
+	}
+}
+
+if map(M_stack_NIA) = 0 {
+	persistent(0) if anim = 1001 {
+		velset{x: 9; y: -4}
+	}
+}
+
+# ========== 2M Velocity
+if map(M_stack_NIA) > 0 {
+	if AnimElem = 4 {
+		VelSet{x: 18; y: -4}
+	}
+}
+
+if map(M_stack_NIA) > 0 {
+	persistent(0) if anim = 1001 {
+		velset{x: 18; y: -4}
+	}
+}
+
+if anim = 1001 {
+	velmul{x: 0.98}
+}
+
+if anim = 1001 {
+	velAdd{y: .44}
+}
+
+if map(M_stack_NIA) = 0 {
+	if AnimElem = 3 {
+		HitDef{
+			attr: S, SA;
+			animtype: Hard;
+			air.animtype: Back;
+			hitflag: MAF;
+			guardflag: MA;
+			priority: 6,Hit;
+			pausetime: 12,12;
+			guard.pausetime: 10, 15;
+			sparkno: s8010;
+			guard.sparkno: -1 + 0 * (var(34) := 8000);
+			sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+			hitsound: S1,26;
+			guardsound: S2,0;
+			damage: 0,25;
+			guard.dist: 0;
+			getpower: 0, 0;
+			givepower: 24,24;
+			ground.type: Low;
+			ground.slidetime: 20;
+			ground.hittime: 20;
+			guard.ctrltime: 20;
+			ground.velocity: 0;
+			air.velocity: -6,-6;
+			airguard.velocity: -6.67,-1;
+			yaccel: .5;
+			ground.cornerpush.veloff: 0;
+			guard.cornerpush.veloff: -11.2;
+			air.cornerpush.veloff: 0;
+			airguard.cornerpush.veloff: 0;
+			kill: 0;
+			envshake.time: 5;
+			envshake.ampl: 2;
+			fall: 0;
+			air.fall: 1;
+			fall.recover: 0;
+			forcestand: 1;
+			id: 1010;
+			numhits: 0;
+		}
+	}
+}
+
+if map(M_stack_NIA) > 0 {
+	if AnimElem = 3 {
+		HitDef{
+			attr: S, SA;
+			animtype: Hard;
+			air.animtype: Back;
+			hitflag: MAF;
+			guardflag: MA;
+			priority: 6,Hit;
+			pausetime: 12,12;
+			guard.pausetime: 0, 23;
+			sparkno: s8010;
+			guard.sparkno: -1 + 0 * (var(34) := 8000);
+			sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+			hitsound: S1,26;
+			guardsound: S2,0;
+			damage: 0,25;
+			guard.dist: 0;
+			getpower: 0, 0;
+			givepower: 24,24;
+			ground.type: Low;
+			ground.slidetime: 20;
+			ground.hittime: 20;
+			guard.ctrltime: 20;
+			ground.velocity: 0;
+			air.velocity: -6,-6;
+			airguard.velocity: -6.67,-1;
+			yaccel: .5;
+			ground.cornerpush.veloff: 0;
+			guard.cornerpush.veloff: -11.2;
+			air.cornerpush.veloff: 0;
+			airguard.cornerpush.veloff: 0;
+			kill: 0;
+			envshake.time: 5;
+			envshake.ampl: 2;
+			fall: 0;
+			air.fall: 1;
+			fall.recover: 0;
+			forcestand: 1;
+			id: 1010;
+			numhits: 0;
+		}
+	}
+}
+
+if time > 1 && numtarget && movehit {
+	TargetBind{
+		pos: 40, 0;
+		time: -1;
+		id: 1010;
+	}
+}
+
+persistent(0) if time > 1 && numtarget && movehit {
+	ChangeState{value: 1011}
+}
+
+if anim = 1003 && pos y < 0 {
+	changeanim{value: 1001}
+}
+
+if AnimTime = 0 && pos y >= 0 {
+	ChangeState{value: 1001; ctrl: 0}
+}
+
+# =================== NIA STACK LOGIC =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+#---------------------------------------------------------------------------
+#Lariat Drag
+
+[StateDef 1011;
+	type: S;
+	movetype: A;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 1004;
+	sprpriority: 4;
+]
+
+if time = 0 {
+	TargetFacing{value: -1}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: s40,0; channel: 3}
+}
+
+if time = 0 {
+	TargetState{value: 1207}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 65, -25; time: -1}
+}
+
+# ========= Standard Velocity
+if map(M_stack_NIA) = 0 {
+	if Time = 0 {
+		VelSet{x: 12; y: -4}
+	}
+}
+
+# ========= 22M Stack Velocity
+if map(M_stack_NIA) > 0 {
+	if Time = 0 {
+		VelSet{x: 25; y: -4}
+	}
+}
+
+veladd{y: .5}
+
+if Pos Y >= 0
+|| Time >= 55 {
+	ChangeState{value: 1012}
+}
+
+
+#---------------------------------------------------------------------------
+#Lariat Hit
+
+[StateDef 1012;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: ifelse(target,gethitvar(fall),0,8);
+	velset: 0,0;
+	ctrl: 0;
+	anim: 1005;
+]
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if animelem = 1 {
+	width{edge: 40,0}
+}
+
+if animelem = 2 {
+	width{edge: 75,0}
+}
+
+if animelem = 3 {
+	width{edge: 90,0}
+}
+
+if AnimElem = 2 {
+	EnvShake{time: 25}
+}
+
+if AnimElem = 1 && map(M_stack_NIA) = 0 {
+	HitDef{
+		attr: S, SA;
+		animtype: Up;
+		hitflag: MAF;
+		guardflag: MA;
+		snap: 95,0;
+		priority: 5,Hit;
+		sparkno: s8010;
+		guard.sparkno: -1 + 0 * (var(34) := 8000);
+		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+		hitsound: S0,17;
+		guardsound: -1;
+		damage: 1200;
+		guard.dist: 0;
+		givepower: 35, 35;
+		ground.type: Low;
+		ground.slidetime: 20;
+		ground.hittime: 10;
+		ground.velocity: -3,-8.5;
+		air.velocity: -3,-8.5;
+		yaccel: .55;
+		fall: 1;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1010;
+		numhits: 0;
+	}
+}
+
+if AnimElem = 1 && map(M_stack_NIA) > 0 {
+	HitDef{
+		attr: S, SA;
+		animtype: Up;
+		hitflag: MAF;
+		guardflag: MA;
+		snap: 95,0;
+		priority: 5,Hit;
+		pausetime: 0,1;
+		sparkno: s8010;
+		guard.sparkno: -1 + 0 * (var(34) := 8000);
+		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+		hitsound: S0,17;
+		guardsound: -1;
+		damage: 1200;
+		guard.dist: 0;
+		givepower: 35, 35;
+		ground.type: Low;
+		ground.slidetime: 20;
+		ground.hittime: 20;
+		guard.ctrltime: 20;
+		ground.velocity: -15,-8.5;
+		air.velocity: -15,-8.5;
+		yaccel: .55;
+		fall: 1;
+		air.fall: 1;
+		fall.recover: 0;
+		id: 1010;
+		numhits: 0;
+	}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# Need to decrement stacks at the END of lariat in order to adjust properties in the subsequent states
+if !IsHelper && map(M_stack_NIA) > 0 && time = 0 {
+	MapAdd{map: "M_stack_NIA"; value: -1}
+}
+
+
+#---------------------------------------------------------------------------
+#236C: EX Maximun missle (reuse from original code)
+
+[StateDef 1019;
+	type: A;
+	physics: N;
+	movetype: A;
+	ctrl: 0;
+	anim: 1103;
+	velset: 0,0;
+	sprpriority: 2;
+	facep2: 1;
+]
+
+if !IsHelper && MoveGuarded && map(M_stack_NIA) > 0 {
+	CtrlSet{value: 1}
+}
+
+ignorehitpause if !time {
+	explod{
+		ignorehitpause: 1;
+		anim: 6114;
+		id: 6114;
+		postype: p1;
+		pos: 0,-75;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 4;
+		ownpal: 1;
+		scale: 0.5,0.5;
+	}
+}
+
+if !time {
+	PalFX{time: 20; add: 0,0,52; sinadd: 64,32,5,3}
+}
+
+if !time {
+	playsnd{value: 3000, 0}
+}
+
+ignorehitpause if Time = 0 {
+	Helper{
+		helpertype: normal;
+		name: "EX Cut-In";
+		id: 6000;
+		stateno: 6000;
+		pos: 0, 0;
+		postype: p1;
+		facing: ifelse(TeamSide = 1, 1, -1);
+		ownpal: 1;
+	}
+}
+
+if !time {
+	poweradd{value: -1000}
+}
+
+if animelem = 1 {
+	PlaySnd{value: S4000,10}
+}
+
+if animelem = 4 {
+	PlaySnd{value: 5,19}
+}
+
+if Time = 0 {
+	playsnd{value: 1200, 1}
+}
+
+Width{edge: 1,0}
+
+if AnimElem = 1 {
+	PosSet{y: 0}
+}
+
+if animelemTime(4) > 0 {
+	width{edge: 40,10; player: 20,10}
+}
+
+if AnimElem = 4 {
+	VelSet{x: 18; y: -4}
+}
+
+persistent(0) if anim = 1001 {
+	velset{x: 18; y: -4}
+}
+
+if anim = 1001 {
+	velmul{x: 0.98}
+}
+
+if anim = 1001 {
+	velAdd{y: .44}
+}
+
+if AnimElem = 3 {
+	HitDef{
+		attr: S, SA;
+		animtype: Hard;
+		air.animtype: Back;
+		hitflag: MAF;
+		guardflag: MA;
+		priority: 6,Hit;
+		pausetime: 12,12;
+		sparkno: s8010;
+		guard.sparkno: -1 + 0 * (var(34) := 8000);
+		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
+		hitsound: S1,26;
+		guardsound: S2,0;
+		damage: 0,25;
+		guard.dist: 0;
+		getpower: 0, 0;
+		givepower: 24,24;
+		ground.type: Low;
+		ground.slidetime: 20;
+		ground.hittime: 20;
+		guard.pausetime: 0, 20;
+		guard.ctrltime: 20;
+		ground.velocity: 0;
+		air.velocity: -6,-6;
+		airguard.velocity: -6.67,-1;
+		yaccel: .5;
+		ground.cornerpush.veloff: 0;
+		guard.cornerpush.veloff: -11.2;
+		air.cornerpush.veloff: 0;
+		airguard.cornerpush.veloff: 0;
+		kill: 0;
+		envshake.time: 5;
+		envshake.ampl: 2;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		forcestand: 1;
+		id: 1010;
+		numhits: 0;
+	}
+}
+
+if time > 1 && numtarget && movehit {
+	TargetBind{
+		pos: 40, 0;
+		time: -1;
+		id: 1010;
+	}
+}
+
+persistent(0) if time > 1 && numtarget && movehit {
+	ChangeState{value: 1020}
+}
+
+if anim = 1103 && pos y < 0 {
+	changeanim{value: 1001}
+}
+
+if AnimTime = 0 && pos y >= 0 {
+	ChangeState{value: 1001; ctrl: 0}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+# Need to decrement stacks at the END of lariat in order to adjust properties in the subsequent states
+if !IsHelper && map(M_stack_NIA) > 0 && time = 0 {
+	MapAdd{map: "M_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ===========================================================
+
+#Lariat Drag EX
+
+[StateDef 1020;
+	type: S;
+	movetype: A;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	anim: 1004;
+	sprpriority: 4;
+]
+
+if time = 0 {
+	TargetFacing{value: -1}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: s40,0; channel: 3}
+}
+
+if time = 0 {
+	TargetState{value: 1207}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 65, -25; time: -1}
+}
+
+if Time = 0 {
+	VelSet{x: 40; y: -8}
+}
+
+veladd{y: .5}
+
+if Pos Y >= 0
+|| Time >= 55 {
+	ChangeState{value: 1012}
+}
+
+
+#p2grabbed, dashing
+
+[StateDef 1207;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+	ctrl: 0;
+	sprpriority: 2;
+]
+
+screenbound{value: 1}
+
+if !Time {
+	ChangeAnim2{value: 5010}
+}
+
+if time = 0 {
+	changeanim2{value: 1207}
+}
+
+
+#---------------------------------------------------------------------------
+#Lariat Fall
+
+[StateDef 1001;
+	type: S;
+	movetype: A;
+	physics: S;
+	ctrl: 0;
+	anim: 1005;
+	velset: 0,0;
+	sprpriority: 2;
+	poweradd: 50;
+	juggle: 1;
+]
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#j.214A Crash Landing
+
+[StateDef 1300;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	sprpriority: 2;
+	anim: 1300;
+	ctrl: 0;
+]
+
+if Time = 11 {
+	VarRandom{v: 0; range: 0,1}
+}
+
+if Time = 11 {
+	PlaySnd{value: 1300,var(0)}
+}
+
+if animelemtime(1) >= 0
+&& animelemTime(4) < 0 {
+	velset{x: -0.6; y: -1.5}
+}
+
+if animelemTime(5) > 0 {
+	veladd{x: 4; y: 3}
+}
+
+if P2Dist X <= 15 {
+	VelSet{x: 0}
+}
+
+if animelemTime(5) > 0 {
+	width{edge: 40,10; player: 20,10}
+}
+
+if animelem = 6 {
+	StateTypeSet{physics: N}
+}
+
+if enemynear, movetype != H {
+	if !movecontact && !movereversed {
+		#===============================
+		HitDef{
+			attr: A,NA;
+			hitflag: MAF;
+			guardflag: MA;
+			priority: 1, Hit;
+			#===============================
+			sparkno: 1;
+			sparkxy: -p2dist x * 0.25, -50;
+			hitsound: 5,0;
+			guardsound: 6,0;
+			#===============================
+			ground.slidetime: 10;
+			down.hittime: 10;
+			#===============================
+			guard.ctrltime: 16;
+			guard.slidetime: 8;
+			guard.velocity: -6;
+			airguard.velocity: -1,-1;
+			#===============================
+			ground.cornerpush.veloff: -4;
+			air.cornerpush.veloff: -4;
+			down.cornerpush.veloff: -8;
+			guard.cornerpush.veloff: -8;
+			#===============================
+			fall: 1;
+			air.fall: 1;
+			#===============================
+			envshake.time: 8;
+			envshake.freq: 8;
+			envshake.ampl: 1;
+			envshake.phase: 0.5;
+			#===============================
+			p1facing: 1;
+			p2facing: -1;
+			p1stateno: 1301;
+			p2stateno: 1302;
+		}
+	}
+}
+
+if pos y >= 0 && vel y > 0 {
+	ChangeState{value: 1304}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+# j.214A Crash Landing HIT
+
+[StateDef 1301;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1303;
+	poweradd: 60;
+]
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if AnimElem = 4 {
+	SprPriority{value: -4}
+}
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimElem = 6 {
+	PlaySnd{value: 1, 4}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 25.75, 11.0}
+}
+
+if AnimElem = 2 {
+	TargetBind{pos: 18.25, 17.75}
+}
+
+if AnimElem = 3 {
+	TargetBind{pos: 33.25, 11.25}
+}
+
+if AnimElem = 4 {
+	TargetBind{pos: 21.0, -2.25}
+}
+
+if AnimElem = 5 {
+	TargetBind{pos: 4.5, -0.25}
+}
+
+if AnimElem = 6 {
+	TargetBind{pos: -4.0, -4.5}
+}
+
+if AnimElem = 7 {
+	TargetBind{pos: -1.0, -26.5}
+}
+
+if AnimElem = 7 {
+	TargetLifeAdd{value: -2000}
+}
+
+if AnimElem = 7 {
+	TargetState{value: 1303}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+# j. 214A P2 Getting Thrown
+
+[StateDef 1302;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 1314}
+}
+
+
+# j.214A P2 Recovery
+
+[StateDef 1303;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: -10,-10;
+	poweradd: 40;
+	anim: 5061;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Vel Y > 0
+&& Pos Y >= -20
+&& alive
+&& CanRecover {
+	if Command = "recovery" {
+		# Recover near ground (use ChangeState)
+		ChangeState{
+			value: 5200; #HITFALL_RECOVER
+		}
+	}
+}
+
+if Vel Y > 0
+&& alive
+&& CanRecover {
+	if Command = "recovery" {
+		# Recover in mid air (use SelfState)
+		SelfState{
+			value: 5210; #HITFALL_AIRRECOVER
+		}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Hit ground
+	SelfState{
+		value: 5100; #Hit ground
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# j.214A Landing
+
+[StateDef 1304;
+	type: L;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+	anim: 1301;
+]
+
+if Time = 0 {
+	FallEnvShake{}
+}
+
+if AnimElem = 2 {
+	PlaySnd{value: 1,6}
+}
+
+if Time = 0 {
+	#Save fall velocity
+	varSet{sysv: 1; value: floor(vel y)}
+}
+
+if !time {
+	posset{y: 0}
+}
+
+if Time = 0 {
+	VelSet{x: 1; y: 0}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#j.214B Crash Landing
+
+[StateDef 1310;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	sprpriority: 2;
+	anim: 1310;
+	ctrl: 0;
+]
+
+if Time = 23 {
+	VarRandom{v: 0; range: 0,1}
+}
+
+if Time = 23 {
+	PlaySnd{value: 1300,var(0)}
+}
+
+if animelemtime(1) >= 0
+&& animelemTime(4) < 0 {
+	velset{x: -0.6; y: -1.5}
+}
+
+if animelemTime(5) > 0 {
+	veladd{x: 4; y: 3}
+}
+
+if P2Dist X <= 15 {
+	VelSet{x: 0}
+}
+
+if animelemTime(5) > 0 {
+	width{edge: 40,10; player: 20,10}
+}
+
+if animelem = 6 {
+	StateTypeSet{physics: N}
+}
+
+if enemynear, movetype != H {
+	if !movecontact && !movereversed {
+		#===============================
+		HitDef{
+			damage: 1600;
+			getpower: 25 * MAP(GEAR.MUL),0;
+			#===============================
+			attr: A,NT;
+			hitflag: M-;
+			animtype: Light;
+			air.animtype: Light;
+			ground.type: High;
+			air.type: High;
+			priority: 1, Miss;
+			#===============================
+			sparkno: -1;
+			sparkxy: -p2dist x * 0.25, -50;
+			#===============================
+			envshake.time: 8;
+			envshake.freq: 8;
+			envshake.ampl: 1;
+			envshake.phase: 0.5;
+			#===============================
+			p1stateno: 1311;
+			p2stateno: 1312;
+			fall: 1;
+		}
+	}
+}
+
+if Pos Y >= 0 {
+	PosSet{y: 0}
+}
+
+if pos y >= 0 && vel y > 0 {
+	ChangeState{value: 1314}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+# j2.14B Crash Landing HIT
+
+[StateDef 1311;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1312;
+	poweradd: 60;
+]
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if AnimElem = 4 {
+	SprPriority{value: -4}
+}
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimElem = 4 {
+	PlaySnd{value: 1, 4}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 24.75, 12.75}
+}
+
+if AnimElem = 2 {
+	TargetBind{pos: 20.75, 17.0}
+}
+
+if AnimElem = 3 {
+	TargetBind{pos: 32.25, 15.0}
+}
+
+if AnimElem = 4 {
+	TargetBind{pos: 115.5, -59.75}
+}
+
+if AnimElem = 4 {
+	TargetLifeAdd{value: -2000}
+}
+
+if AnimElem = 4 {
+	TargetState{value: 1313}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+# j.214B P2 Getting Thrown
+
+[StateDef 1312;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 1314}
+}
+
+
+# j.214B P2 Recovery
+
+[StateDef 1313;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,-10;
+	poweradd: 40;
+	anim: 5061;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Vel Y > 0
+&& Pos Y >= -20
+&& alive
+&& CanRecover {
+	if Command = "recovery" {
+		# Recover near ground (use ChangeState)
+		ChangeState{
+			value: 5200; #HITFALL_RECOVER
+		}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Hit ground
+	SelfState{
+		value: 5100; #Hit ground
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# j.214B  Landing
+
+[StateDef 1314;
+	type: L;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+	anim: 1311;
+]
+
+if Time = 0 {
+	FallEnvShake{}
+}
+
+if Time = 0 {
+	#Save fall velocity
+	varSet{sysv: 1; value: floor(vel y)}
+}
+
+if !time {
+	posset{y: 0}
+}
+
+if Time = 0 {
+	VelSet{x: 1; y: 0}
+}
+
+if animtime = 0 {
+	ChangeState{
+		value: 0;
+		ctrl: 1;
+		#---------------------------------------------------------------------------
+		#j.214C Crash Landing
+	}
+}
+
+[StateDef 1320;
+	type: A;
+	movetype: A;
+	physics: A;
+	juggle: 0;
+	sprpriority: 2;
+	anim: 1315;
+	ctrl: 0;
+]
+
+ignorehitpause if !time {
+	explod{
+		ignorehitpause: 1;
+		anim: 6114;
+		id: 6114;
+		postype: p1;
+		pos: 0,-75;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 4;
+		ownpal: 1;
+		scale: 0.5,0.5;
+	}
+}
+
+if !time {
+	PalFX{time: 20; add: 0,0,52; sinadd: 64,32,5,3}
+}
+
+if !time {
+	playsnd{value: 3000, 0}
+}
+
+ignorehitpause if Time = 0 {
+	Helper{
+		helpertype: normal;
+		name: "EX Cut-In";
+		id: 6000;
+		stateno: 6000;
+		ownpal: 1;
+	}
+}
+
+if !time {
+	poweradd{value: -1000}
+}
+
+if Time = 11 {
+	VarRandom{v: 0; range: 0,1}
+}
+
+if Time = 11 {
+	PlaySnd{value: 1300,var(0)}
+}
+
+if animelemtime(1) >= 0
+&& animelemTime(4) < 0 {
+	velset{x: -0.6; y: -1.5}
+}
+
+if animelemTime(5) > 0 {
+	veladd{x: 4; y: 3}
+}
+
+if P2Dist X <= 15 {
+	VelSet{x: 0}
+}
+
+if animelemTime(5) > 0 {
+	width{edge: 40,10; player: 20,10}
+}
+
+if animelem = 6 {
+	StateTypeSet{physics: N}
+}
+
+if enemynear, movetype != H {
+	if !movecontact && !movereversed {
+		#===============================
+		HitDef{
+			damage: 800;
+			pausetime: 10,10 + 2 * enemy, movetype = A;
+			getpower: 25 * MAP(GEAR.MUL),0;
+			#===============================
+			attr: A,NA;
+			hitflag: MAF;
+			guardflag: MA;
+			priority: 1, Hit;
+			#===============================
+			sparkno: 1;
+			sparkxy: -p2dist x * 0.25, -50;
+			hitsound: 5,0;
+			guardsound: 6,0;
+			#===============================
+			ground.slidetime: 10;
+			down.hittime: 10;
+			#===============================
+			guard.ctrltime: 16;
+			guard.slidetime: 8;
+			guard.velocity: -6;
+			airguard.velocity: -1,-1;
+			#===============================
+			ground.cornerpush.veloff: -4;
+			air.cornerpush.veloff: -4;
+			down.cornerpush.veloff: -8;
+			guard.cornerpush.veloff: -8;
+			#===============================
+			fall: 1;
+			air.fall: 1;
+			#===============================
+			envshake.time: 8;
+			envshake.freq: 8;
+			envshake.ampl: 1;
+			envshake.phase: 0.5;
+			#===============================
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1321;
+			p2stateno: 1322;
+		}
+	}
+}
+
+if pos y >= 0 && vel y > 0 {
+	ChangeState{value: 1324}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+# M stack decrement is in state 1321 - j.214C Crash Landing at the end since we need to decrement after the last hitdef is triggered
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+#j.214C Crash Landing HIT
+
+[StateDef 1321;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1317;
+	poweradd: 60;
+]
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if AnimElem = 4 {
+	SprPriority{value: -4}
+}
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 11}
+}
+
+if AnimElem = 3 {
+	PlaySnd{value: 1, 11}
+}
+
+if AnimElem = 5 {
+	PlaySnd{value: 1, 11}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: 28.25, 13.75}
+}
+
+if AnimElem = 2 {
+	TargetBind{pos: 18.25, 11.25}
+}
+
+if AnimElem = 3 {
+	TargetBind{pos: 26.75, 15.75}
+}
+
+if AnimElem = 4 {
+	TargetBind{pos: 28.75, 8.5}
+}
+
+if AnimElem = 5 {
+	TargetBind{pos: 22.75, 12.75}
+}
+
+if AnimElem = 6 {
+	TargetBind{pos: 23.5, 14.0}
+}
+
+if AnimElem = 1
+|| AnimElem = 3 {
+	TargetLifeAdd{value: -1000}
+}
+
+if AnimElem = 1
+|| AnimElem = 3 {
+	HitAdd{value: 1}
+}
+
+if !movecontact && !movereversed && map(M_stack_NIA) = 0 {
+	#===============================
+	HitDef{
+		damage: 1000;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -70;
+		hitsound: 0,7;
+		#===============================
+		air.velocity: -7, 0;
+	}
+}
+
+if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
+	#===============================
+	HitDef{
+		damage: 1000;
+		#===============================
+		attr: S,NA;
+		hitflag: MAFD;
+		priority: 1, Hit;
+		#===============================
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -70;
+		hitsound: 0,7;
+		#===============================
+		air.velocity: 0, 0;
+	}
+}
+
+if AnimElem = 8 {
+	TargetState{value: 1323}
+}
+
+if !IsHelper && AnimTime = 0 && map(M_stack_NIA) > 0 {
+	# trigger1: Need to decrement after the second hitdef has been triggered
+	MapAdd{map: "M_stack_NIA"; value: -1}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+# j.214C P2 Getting Thrown
+
+[StateDef 1322;
+	type: L;
+	movetype: H;
+	physics: N;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 1318}
+}
+
+
+# j.214C P2 Recovery
+
+[StateDef 1323;
+	type: L;
+	movetype: H;
+	physics: N;
+	poweradd: 40;
+	anim: 5080;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Hit ground
+	SelfState{value: 5111}
+}
+
+
+#---------------------------------------------------------------------------
+# j.214C Landing
+
+[StateDef 1324;
+	type: L;
+	movetype: H;
+	physics: N;
+	ctrl: 0;
+	anim: 1316;
+]
+
+if time = 0 {
+	FallEnvShake{}
+	varSet{sysv: 1; value: floor(vel y)}
+	posset{y: 0}
+	VelSet{x: 1; y: 0}
+}
+
+if animtime = 0 {
+	ChangeState{value: 11; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#214A: Hug of Destruction Attempt Light
+
+[StateDef 1600;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	anim: 1600;
+	ctrl: 0;
+	facep2: 1;
+]
+
+if enemynear, movetype != H {
+	if !movehit && !movereversed {
+		HitDef{
+			attr: S, NT;
+			hitflag: M-;
+			priority: 1, Miss;
+			sparkno: -1;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1601;
+			p2stateno: 1602;
+			missonoverride: 0;
+			guard.dist: 0;
+			fall: 1;
+		}
+	}
+}
+
+if enemynear, movetype = H {
+	if !movehit && !movereversed {
+		HitDef{
+			nochainid: 8000;
+			attr: S, ST;
+			hitflag: MAF+;
+			priority: 1, Miss;
+			sparkno: -1;
+			sparkxy: 0,-50;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1601;
+			p2stateno: 1602;
+			missonoverride: 0;
+			fall: 1;
+			fall.recover: 0;
+			guard.dist: 0;
+		}
+	}
+}
+
+if animelem = 3 {
+	velset{x: 7}
+}
+
+if time = 20 {
+	PlaySnd{value: 0,0}
+	PlaySnd{value: 1600,4}
+}
+
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+#---------------------------------------------------------------------------
+# Hug of Destruction Hit Light
+
+[StateDef 1601;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1602;
+	poweradd: 60;
+]
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+	PlaySnd{value: 1600, Random % 4}
+	PosSet{y: 0}
+}
+
+switch Animelem{
+	case 1:
+		PlaySnd{value: 1, 6}
+		TargetBind{pos: -30.624999543652, -82.187498775311}
+	case 2:
+		TargetBind{pos: -36.87499945052, -84.999998733401}
+	case 3:
+		TargetBind{pos: -26.187499818392, -90.37499844469}
+	case 4:
+		TargetBind{pos: -51.874999823049, -89.87499810942}
+	case 5:
+		TargetBind{pos: -51.49999973923, -89.06249800231}
+	case 6:
+		TargetBind{pos: -19.874999748543, -112.37499807216}
+	case 7:
+		TargetBind{pos: 5.0, -122.25}
+	case 8:
+		TargetBind{pos: 65.0, -73.25}
+		TargetLifeAdd{value: -2500}
+		PlaySnd{value: 1, 4}
+		TargetState{value: 1603}
+	}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# HOD Light Getting Grabbed
+
+[StateDef 1602;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{
+		value: 1603;
+		#---------------------------------------------------------------------------
+		# HOD Light Grab Aftermath
+	}
+}
+
+[StateDef 1603;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: -10,10;
+	poweradd: 40;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Vel Y > 0
+&& Pos Y >= -20
+&& alive
+&& CanRecover {
+	if Command = "recovery" {
+		# Recover near ground (use ChangeState)
+		ChangeState{
+			value: 5200; #HITFALL_RECOVER
+		}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Hit ground
+	SelfState{
+		value: 5201; #Hit ground
+	}
+}
+
+
+#214B: HOD Heavy Attempt
+
+[StateDef 1610;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	anim: 1604;
+	ctrl: 0;
+	facep2: 1;
+]
+
+if enemynear, movetype != H {
+	if !movehit && !movereversed {
+		HitDef{
+			attr: S, NT;
+			hitflag: M-;
+			priority: 1, Miss;
+			sparkno: -1;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1611;
+			p2stateno: 1612;
+			missonoverride: 0;
+			guard.dist: 0;
+			fall: 1;
+		}
+	}
+}
+
+if enemynear, movetype = H {
+	if !movehit && !movereversed {
+		HitDef{
+			nochainid: 8000;
+			attr: S, ST;
+			hitflag: MAF+;
+			priority: 1, Miss;
+			sparkno: -1;
+			sparkxy: 0,-50;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1611;
+			p2stateno: 1612;
+			missonoverride: 0;
+			fall: 1;
+			fall.recover: 0;
+			guard.dist: 0;
+		}
+	}
+}
+
+if animelem = 3 {
+	velset{x: 13}
+}
+
+if time = 30 {
+	PlaySnd{value: 0,0}
+}
+
+if time = 30 {
+	PlaySnd{value: 1600,4}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+#---------------------------------------------------------------------------
+# Hug of Destruction Hit Heavy
+
+[StateDef 1611;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1602;
+	poweradd: 60;
+]
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+if AnimElem = 1 {
+	PlaySnd{value: 1, 6}
+}
+
+if AnimElem = 1 {
+	TargetBind{pos: -30.624999543652, -82.187498775311}
+}
+
+if AnimElem = 2 {
+	TargetBind{pos: -36.87499945052, -84.999998733401}
+}
+
+if AnimElem = 3 {
+	TargetBind{pos: -26.187499818392, -90.37499844469}
+}
+
+if AnimElem = 4 {
+	TargetBind{pos: -51.874999823049, -89.87499810942}
+}
+
+if AnimElem = 5 {
+	TargetBind{pos: -51.49999973923, -89.06249800231}
+}
+
+if AnimElem = 6 {
+	TargetBind{pos: -19.874999748543, -112.37499807216}
+}
+
+if AnimElem = 7 {
+	TargetBind{pos: -19.187499594875, -112.749999124557}
+}
+
+if AnimElem = 8 {
+	TargetBind{pos: 75.0, 0.0}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if !movecontact && !movereversed {
+	HitDef{
+		p2facing: 1;
+		hitonce: 1;
+		attr: S, SA;
+		damage: 1800, 10;
+		hitflag: MAFD;
+		guardflag: MAF;
+		pausetime: 0,0;
+		sparkno: 3;
+		sparkxy: -10,-45;
+		hitsound: 5,4;
+		guardsound: 6,0;
+		ground.type: High;
+		air.type: High;
+		animtype: Medium;
+		ground.slidetime: 14;
+		ground.hittime: 30;
+		ground.velocity: -20,-5;
+		air.velocity: -20,-5;
+		air.hittime: 30;
+		fall: 1;
+		fall.yvelocity: 0;
+		guard.slidetime: 12;
+		guard.hittime: 21;
+		guard.ctrltime: 10;
+		envshake.time: 8;
+		envshake.freq: 10;
+		envshake.ampl: 5;
+		envshake.phase: 1;
+		getpower: 200;
+		p2stateno: 5220;
+		p2getp1state: 0;
+		missonoverride: 0;
+	}
+}
+
+if AnimElem = 8 {
+	PlaySnd{value: 1, 4}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# HOD Heavy Getting Grabbed
+
+[StateDef 1612;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 1603}
+}
+
+
+#---------------------------------------------------------------------------
+# HOD Heavy Grab Aftermath
+
+[StateDef 1613;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: -14, -3;
+	poweradd: 40;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Vel Y > 0
+&& Pos Y >= -20
+&& alive
+&& CanRecover
+&& Time > 5 {
+	if Command = "recovery" {
+		# Recover near ground (use ChangeState)
+		ChangeState{
+			value: 5200; #HITFALL_RECOVER
+		}
+	}
+}
+
+if StageBackEdgeDist <= 10
+|| StageFrontEdgeDist <= 10 {
+	ChangeState{value: 1127}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	#Hit ground
+	SelfState{
+		value: 5100; #Hit ground
+	}
+}
+
+
+#214C Hug of Destruction Attempt EX
+
+[StateDef 1620;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	anim: 1605;
+	ctrl: 0;
+	facep2: 1;
+]
+
+ignorehitpause if !time {
+	explod{
+		ignorehitpause: 1;
+		anim: 6114;
+		id: 6114;
+		postype: p1;
+		pos: 0,-75;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 4;
+		ownpal: 1;
+		scale: 0.5,0.5;
+	}
+}
+
+if !time {
+	PalFX{time: 20; add: 0,0,52; sinadd: 64,32,5,3}
+}
+
+if !time {
+	playsnd{value: 3000, 0}
+}
+
+ignorehitpause if Time = 0 {
+	Helper{
+		helpertype: normal;
+		name: "EX Cut-In";
+		id: 6000;
+		stateno: 6000;
+		pos: 0, 0;
+		postype: p1;
+		facing: ifelse(TeamSide = 1, 1, -1);
+		ownpal: 1;
+	}
+}
+
+if !time {
+	poweradd{value: -1000}
+}
+
+if enemynear, movetype != H {
+	if !movehit && !movereversed {
+		HitDef{
+			attr: S, NT;
+			hitflag: M-;
+			priority: 1, Miss;
+			sparkno: -1;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p2facing: 1;
+			p1stateno: 1621;
+			p2stateno: 1622;
+			guard.dist: 0;
+			fall: 1;
+			missonoverride: 0;
+		}
+	}
+}
+
+if enemynear, movetype = H {
+	if !movehit && !movereversed {
+		HitDef{
+			nochainid: 8000;
+			attr: S, ST;
+			hitflag: MAF+;
+			priority: 1, Miss;
+			sparkno: -1;
+			sparkxy: 0,-50;
+			p1sprpriority: 1;
+			p1facing: 1;
+			p1stateno: 1621;
+			p2stateno: 1622;
+			fall: 1;
+			fall.recover: 0;
+			guard.dist: 0;
+			missonoverride: 0;
+		}
+	}
+}
+
+if AnimElemTime(4) >= 0 && AnimElemTime(6) < 0 {
+	Width{value: 5,0}
+}
+
+if AnimElem = 4 {
+	PlaySnd{value: 0, 2}
+}
+
+if AnimElem = 5 || animelem = 13 || animelem = 21 {
+	PlaySnd{value: S0, 5}
+}
+
+if animelem = 3 {
+	velset{x: 19}
+}
+
+if time = 26 {
+	PlaySnd{value: 0,0}
+}
+
+if time = 26 {
+	PlaySnd{value: 1600,4}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+# =================== L STACK ARMOR =========================
+if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {
+	MapAdd{map: "L_stack_NIA"; value: -1}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 && map(NiaCannotLStackArmor) = 0 {
+	HitOverride{attr: SCA,NA,SA,HA,NP,SP,HP; keepstate: 1; time: 1}
+}
+
+if HitOverridden {
+	MapSet{map: "NiaCannotLStackArmor"; value: 1}
+}
+
+ignorehitpause if HitOver = 1 {
+	MapSet{map: "NiaCannotLStackArmor"; value: 0}
+}
+
+
+# ==========================================================
+
+# Hug of Destruction Hit EX
+
+[StateDef 1621;
+	type: S;
+	movetype: A;
+	physics: N;
+	anim: 1602;
+	poweradd: 0;
+]
+
+if time = 0 {
+	VelSet{x: 0; y: 0}
+}
+
+if time = 0 {
+	PosSet{y: 0}
+}
+
+if Time = 0 {
+	PlaySnd{value: 1600, Random % 4}
+}
+
+switch Animelem{
+	case 1:
+		PlaySnd{value: 1, 6}
+		TargetBind{pos: -30.624999543652, -82.187498775311}
+	case 2:
+		TargetBind{pos: -36.87499945052, -84.999998733401}
+	case 3:
+		TargetBind{pos: -26.187499818392, -90.37499844469}
+	case 4:
+		TargetBind{pos: -51.874999823049, -89.87499810942}
+	case 5:
+		TargetBind{pos: -51.49999973923, -89.06249800231}
+	case 6:
+		TargetBind{pos: -19.874999748543, -112.37499807216}
+	case 7:
+		TargetBind{pos: 5.0, -122.25}
+	case 8:
+		TargetBind{pos: 65.0, -73.25}
+	}
+
+if !movecontact && !movereversed {
+	HitDef{
+		p2facing: 1;
+		hitonce: 1;
+		attr: S, SA;
+		damage: 2500, 10;
+		hitflag: MAFD;
+		guardflag: MAF;
+		pausetime: 0,0;
+		sparkno: 3;
+		sparkxy: -10,-45;
+		hitsound: 5,4;
+		guardsound: 6,0;
+		ground.type: Trip;
+		air.type: Trip;
+		animtype: Medium;
+		ground.slidetime: 14;
+		ground.hittime: 999;
+		ground.velocity: -20,-11;
+		air.velocity: -20,-10;
+		air.hittime: 999;
+		fall: 1;
+		fall.yvelocity: 0;
+		guard.slidetime: 12;
+		guard.hittime: 21;
+		guard.ctrltime: 10;
+		envshake.time: 8;
+		envshake.freq: 10;
+		envshake.ampl: 5;
+		envshake.phase: 1;
+		getpower: 200;
+		p2stateno: 5220;
+		p2getp1state: 0;
+		missonoverride: 0;
+	}
+}
+
+ignorehitpause if !movehit {
+	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
+}
+
+if AnimElem = 8 {
+	PlaySnd{value: 1, 4}
+}
+
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+# Getting Grabbed EX
+
+[StateDef 1622;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: 0,0;
+]
+
+if Time = 0 {
+	ChangeAnim2{value: 1603}
+}
+
+
+# Grab Aftermath EX
+[StateDef 1623;
+	type: A;
+	movetype: H;
+	physics: N;
+	velset: -10,-2;
+	poweradd: 40;
+	facep2: 1;
+]
+
+#Gravity
+VelAdd{y: .4}
+
+if Pos y < -15 {
+	if BackEdgeBodyDist < 65 || FrontEdgeBodyDist < 65 {
+		ScreenBound{value: 1; movecamera: 0,1}
+	}
+	if BackEdgeBodyDist <= 20 || FrontEdgeBodyDist <= 20 {
+		ChangeState{
+			value: 1132;
+		}
+	}
+}
+
+if Vel Y > 0
+&& Pos Y >= 0 {
+	SelfState{
+		value: 5100;
+	}
+}
+
+
+#---------------------------------------------------------------------------
+#22A Nia Maximum A
+
+[StateDef 2000;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	poweradd: 25;
+	sprpriority: 2;
+	anim: 2000;
+	ctrl: 0;
+]
+
+if animelem = 4 {
+	PlaySnd{value: 2000,0}
+}
+
+if animelem = 2 {
+	PlaySnd{value: 2001, Random % 3}
+}
+
+persistent(0) ignorehitpause if animelemtime(2) = 0 {
+	explod{
+		ignorehitpause: 1;
+		anim: 7506;
+		postype: p1;
+		pos: 1.5,-67;
+		facing: 1;
+		sprpriority: 0;
+		bindtime: 1;
+		ownpal: 1;
+		scale: 0.30,0.30;
+	}
+}
+
+if Time = 0 {
+	LifeAdd{value: -500}
+}
+
+if Time = 0 {
+	MapSet{map: "L_stack_NIA"; value: 3}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#22B Nia Maximum B
+
+[StateDef 2001;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	poweradd: 25;
+	anim: 2000;
+	ctrl: 0;
+]
+
+if animelem = 4 {
+	PlaySnd{value: 2000,0}
+}
+
+if animelem = 2 {
+	PlaySnd{value: 2001, Random % 3}
+}
+
+persistent(0) ignorehitpause if animelemtime(2) = 0 {
+	explod{
+		ignorehitpause: 1;
+		anim: 7506;
+		postype: p1;
+		pos: 1.5,-67;
+		facing: 1;
+		sprpriority: 0;
+		bindtime: 1;
+		ownpal: 1;
+		scale: 0.30,0.30;
+	}
+}
+
+if Time = 0 {
+	LifeAdd{value: -500}
+}
+
+if Time = 0 {
+	MapSet{map: "M_stack_NIA"; value: 3}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+#22C Nia Maximum C (EX version)
+
+[StateDef 2002;
+	type: S;
+	movetype: A;
+	physics: S;
+	juggle: 0;
+	velset: 0, 0;
+	anim: 2001;
+	sprpriority: 2;
+	ctrl: 0;
+]
+
+ignorehitpause if !time {
+	explod{
+		ignorehitpause: 1;
+		anim: 6114;
+		id: 6114;
+		postype: p1;
+		pos: 0,-75;
+		facing: 1;
+		sprpriority: 3;
+		bindtime: 4;
+		ownpal: 1;
+		scale: 0.5,0.5;
+	}
+}
+
+if !time {
+	PalFX{time: 20; add: 0,0,52; sinadd: 64,32,5,3}
+}
+
+if !time {
+	playsnd{value: 3000, 0}
+}
+
+ignorehitpause if Time = 0 {
+	Helper{
+		helpertype: normal;
+		name: "EX Cut-In";
+		id: 6000;
+		stateno: 6000;
+		pos: 0, 0;
+		postype: p1;
+		facing: ifelse(TeamSide = 1, 1, -1);
+		ownpal: 1;
+	}
+}
+
+if !time {
+	poweradd{value: -1000}
+}
+
+if animelem = 4 {
+	PlaySnd{value: 2000,0}
+}
+
+if animelem = 1 {
+	PlaySnd{value: 2001,3}
+}
+
+if Time = 0 {
+	LifeAdd{value: -500}
+}
+
+if !MoveContact && !movereversed {
+	HitDef{
+		priority: 3, Hit;
+		attr: S, NA;
+		damage: 520;
+		animtype: Hard;
+		hitflag: MAFD;
+		guardflag: M;
+		pausetime: 12,12;
+		sparkno: 1;
+		sparkxy: -p2dist x * 0.25, -50;
+		hitsound: S1,0;
+		guardsound: S0,12;
+		ground.type: Low;
+		ground.slidetime: 12;
+		ground.hittime: 20 + 10 * (prevstateno = 101);
+		guard.hittime: 16;
+		ground.velocity: -4,-4.5;
+		air.velocity: -.5,-6.5;
+		fall: 1;
+	}
+}
+
+persistent(0) ignorehitpause if animelemtime(2) = 0 {
+	explod{
+		ignorehitpause: 1;
+		anim: 7506;
+		postype: p1;
+		pos: 1.5,-67;
+		facing: 1;
+		sprpriority: 0;
+		bindtime: 1;
+		ownpal: 1;
+		scale: 0.30,0.30;
+	}
+}
+
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+[StateDef -4]
+#---------------------------------------------------------------------------
+
+if RoundState = 2 {
+	if RoundTime = 0 {
+		# triggerall: Round Start
+		MapSet{map: "L_stack_NIA"; value: 0}
+	}
+}
+
+#22L Stack Set
+if RoundState = 2 {
+	if RoundTime = 0 {
+		# triggerall: Round Start
+		MapSet{map: "L_stack_NIA"; value: 0}
+	}
+}
+
+if !IsHelper && map(L_stack_NIA) > 0 {
+	PalFX{time: 30; add: 100, 0, 0}
+}
+
+#22L Can Armor Flag Set
+if RoundState = 2 {
+	if RoundTime = 0 {
+		# triggerall: Round Start
+		MapSet{
+			map: "NiaCannotLStackArmor";
+			value: 0; # 0 = cannot armor, 1 = yes can.
+		}
+	}
+}
+
+#---------------------------------------------------------------------------
+#22M Stack Set
+if RoundState = 2 {
+	if RoundTime = 0 {
+		# triggerall: Round Start
+		MapSet{map: "M_stack_NIA"; value: 0}
+	}
+}
+
+
+#---------------------------------------------------------------------------
+# EX Move Cut-In Helper [Statedef 6000]
+
+[StateDef 6000;
+	type: A;
+	movetype: I;
+	physics: N;
+	anim: 9999; # using invis anim from .air file
+	ctrl: 0;
+]
+
+if Time = 0 {
+	SuperPause{
+		time: 3; # Freezes the rest of the stage/opponent for frame duration
+		anim: -1; # Suppress default MUGEN blue flash/spark
+		sound: -1; # Suppress default MUGEN super sound (in case we wanna play our own PlaySnd)
+		pos: 0,0;
+		movetime: 3; # Allows THIS helper to keep moving/animating during the freeze
+		darken: 0; # Set to 1 if we want to dim the stage background during the freeze
+	}
+}
+
+if Time = 0 {
+	Zoom{
+		scale: 1.05; # slighlty zoom in camera (1.0 is default)
+		pos: Root, pos x; # focus zoom on cut-in side
+		time: 30; # zoom in for cut-in duration
+		lag: 0.85; # (0 = instant snap, 0.99 = heavily cushioned glide)
+		stagebound: 1;
+	}
+}
+
+ignorehitpause if Time = 0 {
+	Explod{
+		ignorehitpause: 1;
+		anim: 7000;
+		under: 1; # force to background under character and all HUD elements
+		ontop: 0;
+		space: screen;
+		pos: ifelse(root,facing = 1, 0, ScreenWidth), 200;
+		facing: 1; # Keeping at 1 to prevent sprite from going offscreen
+		vfacing: 1;
+		sprpriority: -1;
+		ownpal: 1;
+		scale: ifelse(root,facing = 1, 0.2, -0.2), 0.2; # If facing left, invert the scale's X component to mirror it inward
+		bindtime: -1; # lock to viewport bounds 1 = default, -1 = infinite (until removetime)
+		removetime: 30; # adjust as needed, 30 frames ≈ 0.5 second
+	}
+}
+
+ignorehitpause if Time = 0 {
+	Explod{
+		ignorehitpause: 1;
+		anim: 7001;
+		under: 1; # force to background under character and all HUD elements
+		ontop: 0;
+		space: screen;
+		pos: ifelse(root,facing = 1, 0, ScreenWidth), 200;
+		facing: 1;
+		vfacing: 1;
+		ownpal: 1;
+		sprpriority: -1;
+		scale: ifelse(root,facing = 1, 0.2, -0.2), 0.2;
+		bindtime: -1; # lock to viewport bounds
+		removetime: 30;
+	}
+}
+
+if Time >= 30 {
+	# trigger1: clean up helper once cut-in finishes
+	DestroySelf{}
+	#---------------------------------------------------------------------------
+}
+
+
+[StateDef +1]
+#Red Afterimage
+
+if !IsHelper && RoundTime % 10 = 0 && map(M_stack_NIA) > 0 {
+	AfterImage{
+		time: 25;
+		length: 60;
+		timegap: 1;
+		framegap: 1;
+		trans: add1;
+		palbright: 25, 25, 25;
+		palcontrast: 255,20,20;
+	}
+}
+
+DisplayToClipboard{
+	text: "L_stack_NIA %f Nia Can't Armor %f";
+	params: map(L_stack_NIA), map(NiaCannotLStackArmor);
+}
