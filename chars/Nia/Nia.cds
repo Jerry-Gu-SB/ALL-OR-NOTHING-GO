@@ -292,7 +292,7 @@ value = 440
 triggerall = statetype != A
 triggerall = command = "C" && command = "holddown"
 trigger1 = ctrl
-trigger2 = (stateno = [200,210] || stateno = [400,430]) && movecontact
+trigger2 = (stateno = [200,215] || stateno = [400,430]) && movecontact
 trigger3 = (stateno = [220,225]) && movecontact && prevStateNo != 440
 trigger4 = stateno = 101 
 

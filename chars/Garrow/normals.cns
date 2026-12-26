@@ -1271,14 +1271,14 @@ hitsound 				= 5,0
 guardsound 			= 6,0
 ;===============================
 ground.hittime 		= 19
-ground.slidetime		= 8
+ground.slidetime		= 9
 air.hittime 			= 26
 down.hittime 			= 10
-ground.velocity 		= -3, -7
-air.velocity 			= -2.3,-5
+ground.velocity 		= -5, -7
+air.velocity 			= -4,-5
 ;===============================
 guard.ctrltime 		= 14
-guard.slidetime		= 8
+guard.slidetime		= 10
 guard.velocity 		= -6
 airguard.velocity 		= -2,-2
 ;===============================
