@@ -36,7 +36,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 300 * MAP(DamageScaling),0;
 		pausetime: 6,6 + 2 * enemy, movetype = A;
-		getpower: 25 * MAP(P4),0; # Currently, Meter Gain simply scales 1 to 1 with damage scaling. We can update it in the future to be more sophisticated.
+		getpower: 25 * MAP(DamageScaling),0; # Currently, Meter Gain simply scales 1 to 1 with damage scaling. We can update it in the future to be more sophisticated.
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;

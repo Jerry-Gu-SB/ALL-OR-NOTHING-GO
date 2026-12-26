@@ -1487,7 +1487,7 @@ Clsn2Default: 1
 200,0, 0,0, 16, , , 0.9,0.9
 
 ; Crouch Parry Attempt
-[Begin Action 901]
+[Begin Action 905]
 Clsn2Default: 1
   Clsn2[0] = -109, -486, 79, -2
 Clsn1: 1
