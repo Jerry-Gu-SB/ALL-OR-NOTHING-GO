@@ -157,7 +157,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 		550 * MAP(DamageScaling),0;
 		pausetime: 		8, 8 + 2 * enemy, movetype = A;
-		getpower: 		80 * MAP(P4),0;
+		getpower: 		80 * MAP(DamageScaling),0;
 		#===============================
 		attr: 			S,NA;
 		hitflag: 		MAFD;
@@ -280,7 +280,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 750 * MAP(DamageScaling) + 750 * enemy, movetype = A,0;
 		pausetime: 12,12 + 4 * enemy, movetype = A;
-		getpower: 120 * MAP(P4),0;
+		getpower: 120 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -388,7 +388,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 450 * MAP(DamageScaling),0;
 		pausetime: 8,8 + 2 * enemy, movetype = A;
-		getpower: 80 * MAP(P4),0;
+		getpower: 80 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -478,7 +478,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 		750 * MAP(DamageScaling), 0;
 		pausetime: 		12, 12 + 2 * enemy, movetype = A;
-		getpower: 		160 * MAP(P4),0;
+		getpower: 		160 * MAP(DamageScaling),0;
 		#===============================
 		attr: 			S,NA;
 		hitflag: 		MAFD;
@@ -1150,7 +1150,7 @@ persistent(0) ignorehitpause if movehit
 if !movecontact && !movereversed {
 	#===============================
 	HitDef{
-		damage: 250 * MAP(P4),0;
+		damage: 250 * MAP(DamageScaling),0;
 		pausetime: 8,8 + 2 * (enemy, movetype = A);
 		getpower: 25 * MAP(GEAR.MUL);
 		#===============================
@@ -1441,7 +1441,7 @@ if !MoveContact && !MoveReversed {
 	HitDef{
 		p2facing: 1;
 		attr: A, NA;
-		damage: 250*map(P4) + 5;
+		damage: 250*map(DamageScaling) + 5;
 		hitflag: MAF;
 		guardflag: HA;
 		pausetime: 8,8 + 2 * (enemy, movetype = A);
@@ -1464,7 +1464,7 @@ if !MoveContact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -2.5;
 		air.cornerpush.veloff: -2.5;
-		getpower: 65 * map(P4);
+		getpower: 65 * map(DamageScaling);
 	}
 }
 
@@ -1522,7 +1522,7 @@ if !movecontact && !MoveReversed {
 	HitDef{
 		p2facing: 1;
 		attr: A, NA;
-		damage: 450 * MAP(P4);
+		damage: 450 * MAP(DamageScaling);
 		hitflag: MAF;
 		guardflag: HA;
 		pausetime: 12,12 + 2 * (enemy, movetype = A);
@@ -1543,7 +1543,7 @@ if !movecontact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -3;
 		air.cornerpush.veloff: -3;
-		getpower: 75 * map(P4);
+		getpower: 75 * map(DamageScaling);
 	}
 }
 
@@ -1693,7 +1693,7 @@ if !movecontact && !MoveReversed {
 		p2facing: 1;
 		hitonce: 1;
 		attr: A, NA;
-		damage: 570 * MAP(P4);
+		damage: 570 * MAP(DamageScaling);
 		hitflag: MAF;
 		guardflag: MA;
 		pausetime: 14,14 + 4 * (enemy, movetype = A);
@@ -1713,7 +1713,7 @@ if !movecontact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -3;
 		air.cornerpush.veloff: -3;
-		getpower: 100 * map(P4);
+		getpower: 100 * map(DamageScaling);
 	}
 }
 
@@ -2085,7 +2085,7 @@ persistent(0) ignorehitpause if movehit
 if !movecontact && !movereversed {
 	#===============================
 	HitDef{
-		damage: 330 * MAP(P4),0;
+		damage: 330 * MAP(DamageScaling),0;
 		pausetime: 10,10 + 2 * enemy, movetype = A;
 		getpower: 25 * MAP(GEAR.MUL),0;
 		#===============================

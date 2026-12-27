@@ -94,28 +94,6 @@ trigger5 = stateno = 1324
 ;Special Moves
 ;---------------------------------------------------
 
-[State -1, Reflector]
-type = ChangeState
-value = 900
-triggerall = command = "BC" && statetype != A
-triggerall = command != "holddown"
-trigger1 = var(1) || ctrl
-
-
-[State -1, Reflector]
-type = ChangeState
-value = 899
-triggerall = command = "BC" && statetype != A
-triggerall = command = "holddown"
-trigger1 = var(1) || ctrl
-
-
-[State -1, air Reflector]
-type = ChangeState
-value = 920
-triggerall = command = "BC" 
-trigger1 = var(1) || ctrl
-
 
 
 ;236A - Maximum Missile

@@ -36,10 +36,15 @@ Crescent Edge <#bbbbbb>(Hold OK)</>					_D_DF_F^A
 Perfect Crescent Edge							_D_DF_F^A(HOLD)
 <#bbbbbb>Release ^A right as Garrow flashes</>
 
-Crescent Edge Feint							_TAP_D_DF_F^B
+Crescent Leap							_F^A during Crescent Edge
+
+
+Crescent Feint								_TAP_D_DF_F^B
 
 Heavy Crescent Edge							_D_DF_F^B(HOLD)
 <#bbbbbb>Unblockable.</>
+
+Crescent Leap							_F^A during Heavy Crescent Edge
 
 Perfect Heavy Crescent Edge						_D_DF_F^B(HOLD)
 <#bbbbbb>Release ^B right as Garrow flashes</>

@@ -368,8 +368,8 @@ Welcome to I.K.E.M.E.N GO engine! (%s - %s)
 [Select Info]
 fadein.time = 10
 fadeout.time = 10
-rows = 10
-columns = 8
+rows = 1
+columns = 2
 wrapping = 1                       ;1 to let cursor wrap around
 pos = 525,195                      ;Position to draw to
 showemptyboxes = 1                 ;1 to show empty boxes
@@ -1019,25 +1019,25 @@ start = 116,94
 trans = add1
 mask = 1
 
-[SelectBG Background Clouds Top]
-type = normal
-spriteno = 101,2
-layerno = 0
-start = -640, -50
-tile = 1,0
-velocity = -0.1, 0
-window = 0,0, 1279,959
-mask = 1
+;[SelectBG Background Clouds Top]
+;type = normal
+;spriteno = 101,2
+;layerno = 0
+;start = -640, -50
+;tile = 1,0
+;velocity = -0.1, 0
+;window = 0,0, 1279,959
+;mask = 1
 
-[SelectBG Background Clouds Bottom]
-type = normal
-spriteno = 101,3
-layerno = 0
-start = -640, 0
-tile = 1,0
-velocity = -0.7, 0
-window = 0,0, 1279,959
-mask = 1
+;[SelectBG Background Clouds Bottom]
+;type = normal
+;spriteno = 101,3
+;layerno = 0
+;start = -640, 0
+;tile = 1,0
+;velocity = -0.7, 0
+;window = 0,0, 1279,959
+;mask = 1
 
 
 ;-------------------------------------------------------------------
@@ -1355,7 +1355,7 @@ layerno = 0
 start = -640, -50
 tile = 1,0
 velocity = -0.05, 0
-trans = add1
+
 window = 0,0, 1279,959
 mask = 1
 
@@ -1374,7 +1374,7 @@ type = normal
 spriteno = 100,1
 layerno = 0
 start = -640,0
-trans = add1
+
 mask = 1
 
 [VersusBG 5]   ;VS Logo

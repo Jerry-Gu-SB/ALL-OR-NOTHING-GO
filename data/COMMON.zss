@@ -1438,20 +1438,23 @@ persistent(1) ignorehitpause {
 
 # ModifyPlayer
 persistent(1) ignorehitpause if gethitvar(attr) = SCA,NP, SP, HP {
-	#Enemies Dont Get Frozen
-	ModifyPlayer{supermovetime: 5; redirectid: enemy, ID}
+    #Enemies Dont Get Frozen
+    ModifyPlayer{supermovetime: 5; redirectid: enemy, ID}
+}
+else {
+        ModifyPlayer{supermovetime: 1; redirectid: enemy, ID}
 }
 
 # 7
 if gethitvar(attr) != SCA,NP, SP, HP {
-	if time = 2 {
+	if time = 3 {
 		ChangeState{value: 0; ctrl: 1}
 	}
 }
 
 # 7
 if gethitvar(attr) = SCA,NP, SP, HP {
-	if time = 2 {
+	if time = 3 {
 		ChangeState{value: 0; ctrl: 1}
 	}
 }
@@ -2909,9 +2912,7 @@ if alive
 	ChangeState{value: 5210}
 }
 
-if Vel Y > 0
-&& (Pos Y >= ifelse((anim = [5051,5059]) || (anim = [5061,5069]), 0, Const(movement.air.gethit.groundlevel)))
-&& enemy,Map(HKD) {
+if Vel Y > 0 && pos y >= 0 {
 	ChangeState{
 		value: 5100; #Downed get-hit (hit ground from fall)
 	}
@@ -5462,10 +5463,12 @@ if time = 1 {
 
 #PARRY
 # PARRY
-ignorehitpause if command = "D" || (prevstateno = 5120 || stateno = 140) && command = "HOLD_D" || (prevstateno = 905 || prevstateno = 915) && command = "D" {
-	if ctrl {
-		ChangeState{value: 900 + 10*statetype = A}
-	}
+ignorehitpause if (command = "D" || command = "BC") || 
+(prevstateno = 5120 || stateno = 140) && (command = "HOLD_D" || command ="BC") 
+|| (prevstateno = 905 || prevstateno = 915) && (command = "HOLD_D" || command ="BC") {
+    if ctrl || (stateno = [200,640] && time < 3) && prevstateno != [200, 640] {
+        ChangeState{value: 900 + 10*statetype = A}
+    }
 }
 
 # Grab

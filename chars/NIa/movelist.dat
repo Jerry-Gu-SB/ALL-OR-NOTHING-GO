@@ -27,6 +27,7 @@ Unnamed Dash C								_F_F_+^C
 <#bbbbbb>Overhead. Hits OTG. </>
 
 
+
 <#ff0000>Special Moves</>
 Nyaximum Missile 							_D_DF_F^A
 
@@ -58,8 +59,7 @@ Nyaximum Impact_EX							_D_D^C
 <#bbbbbb>W.I.P. not fully implemented </>
 
 Crash Landing								_AIR_D_DB_B^A
-<#bbbbbb>Divekick-style Hitgrab. 
-Side-switches, whiffs if opponent is in hitstun </>
+<#bbbbbb>Divekick-style Hitgrab. Side Switches on hit.
 
 Violet Crash								_AIR_D_DB_B^B
 <#bbbbbb>Air-to-Ground Grab. 

@@ -356,18 +356,18 @@ if time = 0 {
     playSnd{value: 3000, 2}
 
     # Spawn EX Move Cut-In Helper
-	helper{
-		helpertype: normal;
-		name: "EX Cut-In";
-		id: 6000;
-		stateno: 6000;
-		pos: 0, 0;
-		postype: p1;
-		ownpal: 1;
-		supermovetime: 999;
-		pausemovetime: 999;
-	}
-}
+	# helper{
+	# 	helpertype: normal;
+	# 	name: "EX Cut-In";
+	# 	id: 6000;
+	# 	stateno: 6000;
+	# 	pos: 0, 0;
+	# 	postype: p1;
+	# 	ownpal: 1;
+	# 	supermovetime: 999;
+	# 	pausemovetime: 999;
+# 	}
+ }
 
 # restore anti-projectile invulnerability 
 if time >= 1 && time <= 16 {
@@ -525,7 +525,7 @@ if parent, map(se_charge) >= 1 {
 if time = 0 && parent, map(se_charge) = 0 {
     hitDef {
         attr: A, SP;
-        damage: ifelse(parent, stateNo = 1326, 80, ifelse(parent, stateNo = 1316, 70, 60)), 15;
+        damage: (ifelse(parent, stateNo = 13260, 800, ifelse(parent, stateNo = 1316, 70, 60)))*root, map(DamageScaling), 150;
         animtype: Medium;
         hitflag: MAF;
         guardflag: MA;
@@ -573,7 +573,7 @@ if time = 0 && parent, map(se_charge) = 1 {
 if time = 0 && parent, map(se_charge) = 2 {
     hitDef {
         attr: A, SP;
-        damage: 85, 20;
+        damage: 850 * root, map(DamageScaling), 200;
         animtype: Heavy;
         hitflag: MAF;
         guardflag: MA;
