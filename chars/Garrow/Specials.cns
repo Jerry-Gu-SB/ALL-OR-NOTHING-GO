@@ -757,17 +757,17 @@ movetype= I
 physics = S
 poweradd= 20
 ctrl = 0
-anim = 501
+anim = 42
 sprpriority = 2
 
 [State 220]
 type = PlaySnd
-trigger1 = Time = 8
+trigger1 = Time = 0
 value = 200, 0
 
 [State 1120, Afterimage]
 type = AfterImage
-trigger1 = Time = 8
+trigger1 = Time = 0
 length = 13
 PalBright   = 0, 20, 60
 PalContrast = 10, 60, 140
@@ -784,24 +784,26 @@ trigger1 = AnimTime < -2
 time = 2
 
 [State 220]
-type = StateTypeSet
-trigger1 = AnimElem = 6
-statetype = A
-physics = A
+type = PlaySnd
+trigger1 = Time = 0
+value = 0, 2
 
+[State 220]
+type = statetypeset
+trigger1 = 1
+statetype = A
 
 [State 220]
 type = Velset
-trigger1 = AnimElem = 6
+trigger1 = 1
 x = P2Dist X/30
-y = -11
+y = -3.7
 
-[State 200]
-type = CtrlSet
-trigger1 = AnimElemTime(7) >= 12
-trigger1 = Vel X > 0
-value = 1
-
+[State 220]
+type = ChangeState
+trigger1 = Time = 23
+value = 50
+ctrl = 0
 ;---------------------------------------------------------------------------
 ; 22A Blood Cleaver 
 [Statedef 1100]
