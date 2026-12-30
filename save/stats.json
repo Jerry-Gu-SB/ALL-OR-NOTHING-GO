@@ -1,5 +1,5 @@
 {
-  "playtime": 10821.25,
+  "playtime": 10869.92,
   "modes": {
     "training": {
       "playtime": 0,
@@ -14,11 +14,11 @@
       }
     },
     "versus": {
-      "playtime": 3364.41,
-      "clear": 16,
+      "playtime": 3413.08,
+      "clear": 17,
       "clearcount": {
         "garrow": 4,
-        "nia": 12
+        "nia": 13
       }
     }
   }

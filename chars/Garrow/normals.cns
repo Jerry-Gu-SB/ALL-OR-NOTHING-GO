@@ -918,7 +918,7 @@ ground.hittime 		= 18
 ground.slidetime		= 8
 air.hittime 			= 16
 down.hittime 			= 10
-ground.velocity 		= -5
+ground.velocity 		= -23
 air.velocity 			= -1.5,-1.4
 ;===============================
 guard.ctrltime 		= 12

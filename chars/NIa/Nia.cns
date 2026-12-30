@@ -194,3 +194,15 @@ value = 0
 ctrl = 1
   
 [Statedef -2] 
+[State 0, MapSet]
+type = MapSet
+trigger1 = roundstate = 3
+map = "L_stack_NIA"
+value = 0
+ignorehitpause = 1
+[State 0, MapSet]
+type = MapSet
+trigger1 = roundstate = 3
+map = "M_stack_NIA"
+value = 0
+ignorehitpause = 1

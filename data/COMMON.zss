@@ -51,6 +51,14 @@ if combocount > 1{
 	MapSet{map: "DISPLAY_EXTENDERSCALING"; value: $ExtenderScaling}
 }
 
+[Function armoreffects()]
+ignorehitpause if enemy, movehit = 1 {
+    changeAnim { value: anim; elem: animelemno(0); }
+    posFreeze { value: 1; }
+    lifeAdd { value: -gethitvar(damage); kill: 1; }
+    palFX { time: 10; add: 100, 100, 0; sinadd: 150,100,0,30; }
+}
+
 #---------------------------------------------------------------------------
 # Stand
 [StateDef 0;
@@ -1375,7 +1383,7 @@ if !time
 # PowerAdd
 if !time {
 	#Play Parry Noise
-	playsnd{value: 900, 0}
+	playsnd{value: F900, 0}
 }
 
 # Test
@@ -1523,7 +1531,7 @@ if time <= 10 {
 if !time
 && gethitvar(attr) = SCA,NP, SP, HP {
 	#No Extra Bar on Projectile Parry
-	playsnd{value: 900, 0}
+	
 	PowerAdd{value: -gethitvar(power)}
 }
 
@@ -1534,6 +1542,7 @@ if time = 10 {
 VelAdd{y: -0.1}
 
 if !time {
+	playsnd{value: F900, 0}
 }
 
 ignorehitpause if !time {
@@ -5510,6 +5519,10 @@ if time = 0 {
 
 
 [StateDef -2]
+# DISABLE PRE ROUND MOVEMENT
+if roundstate = [0, 1]{
+    assertSpecial {flag: NoHardcodedKeys}
+}
 #Reset Damage Scaling after exiting a combo
 if !combocount && map(DamageScaling) != 1{
 	map(DamageScaling) := 1;

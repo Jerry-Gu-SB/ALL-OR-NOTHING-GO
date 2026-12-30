@@ -111,6 +111,9 @@ if animtime = 0 {
 	sprpriority: 1;
 	facep2: 1;
 ]
+if enemy, movehit = 1{
+  call ArmorEffects();
+}
 #=================== NIA STACK LOGIC =========================
 
 if !IsHelper && AnimTime = 0 && map(L_stack_NIA) > 0 {

@@ -8,6 +8,13 @@ Clsn2Default: 1
   Clsn2[0] = -100, -534, 79, 23
 0,1, 0,0, 10
 
+; Parry Attempt
+[Begin Action 900]
+Clsn2Default: 1
+  Clsn2[0] = -103, -545, 105, 2
+120,0, 0,0, 8
+240,0, 0,0, 16
+
 ; Turning
 [Begin Action 5]
 Clsn2: 2
@@ -1431,6 +1438,32 @@ Clsn1: 1
 6200,4, 0,0, 12
 6200,5, 0,0, 2
 6200,6, 0,0, 2
+
+; Parry Attempt
+[Begin Action 900]
+Clsn2: 1
+  Clsn2[0] = -134, -602, 134, 18
+120,0, 0,0, 8
+Clsn2: 1
+  Clsn2[0] = -134, -602, 134, 18
+240,0, 0,0, 16
+
+; Crouch Parry Attempt
+[Begin Action 905]
+Clsn2Default: 1
+  Clsn2[0] = -129, -362, 105, -2
+121,0, 0,0, 8, , , 0.9,0.9
+11,3, 0,0, 16, , , 0.9,0.9
+
+; Air Parry
+[Begin Action 910]
+Clsn2Default: 1
+  Clsn2[0] = -157, -378, 145, 3
+121,0, 0,0, 8
+41,1, 4,196, 20
+41,2, 4,196, 5
+LoopStart
+41,2, 4,196, 5
 
 ;-----------------------------------
 ; 236L  Crescent Edge start

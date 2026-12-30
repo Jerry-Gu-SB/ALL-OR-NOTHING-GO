@@ -1008,19 +1008,19 @@ time = 10
 
 [Command]
 name = "22A"
-command = ~D, D, a | ~a
+command = D, D, a | ~a
 time = 10
 [Command]
 name = "22B"
-command = ~D, D, b | ~b
+command = D, D, b | ~b
 time = 10
 [Command]
 name = "22C"
-command = ~D, D, c | ~c
+command = D, D, c | ~c
 time = 10
 [Command]
 name = "22D"
-command = ~D, D, d | ~d
+command = D, D, d | ~d
 time = 10
 
 ;MACROS ======================[]
@@ -1098,8 +1098,19 @@ time = 3
 buffer.time = 5
 
 [Command]
+name = "THROW"
+command = x
+time = 3
+buffer.time = 5
+
+[Command]
 name = "throwtech"
 command = a+b
+time = 1
+
+[Command]
+name = "throwtech"
+command = x
 time = 1
 
 
