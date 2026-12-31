@@ -1202,7 +1202,7 @@ if animelemtime(1) >= 0
 }
 
 if animelemTime(5) > 0 {
-	veladd{x: 4; y: 3}
+	veladd{x: 3.3; y: 3}
 }
 
 if P2Dist X <= 15 {
@@ -1490,7 +1490,7 @@ if animelemtime(1) >= 0
 }
 
 if animelemTime(5) > 0 {
-	veladd{x: 4; y: 3}
+	veladd{x: 3.3; y: 3}
 }
 
 if P2Dist X <= 15 {
