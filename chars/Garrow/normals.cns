@@ -518,7 +518,7 @@ value = 0,5
 
 [State 106, Invul]
 Type = NotHitBy
-Trigger1 = !time
+Trigger1 = animelem= 1
 Value = , NA, SA, HA
 Time = 10
 

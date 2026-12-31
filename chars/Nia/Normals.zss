@@ -291,7 +291,7 @@ if !movecontact && !movereversed {
 		air.type: High;
 		priority: 1, Hit;
 		#===============================
-		sparkno: 1;
+		sparkno: 0;
 		sparkxy: -p2dist x * 0.25, -70;
 		hitsound: 5,0;
 		guardsound: 6,0;
@@ -489,7 +489,7 @@ if !movecontact && !movereversed {
 		air.type: 		High;
 		priority: 		1, Hit;
 		#===============================
-		sparkno: 		1;
+		sparkno: 		0;
 		sparkxy: 		-p2dist x * 0.25, -70;
 		hitsound: 		5,0;
 		guardsound: 	6,0;
