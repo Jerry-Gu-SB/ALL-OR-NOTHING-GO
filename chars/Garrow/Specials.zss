@@ -379,6 +379,711 @@ if animtime = 0 {
 }
 
 #===========================================================================
+# 236B - Crescent Edge - Charged (Unblockable)
+#===========================================================================
+[Statedef 1012; type: S; movetype: A; physics: S; poweradd: 55; anim: 1011; ctrl: 0; sprpriority: 2; velset: 0, 0;]
+
+# [State 240, 1]
+if time = 2 {
+    playSnd{value: 0, 1}
+}
+
+# [State 1,]
+if animelemtime(2) = 11 {
+    persistent(0) {
+        explod {
+            anim: 1005;
+            postype: p1;
+            pos: 3, -54;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 1;
+            ownpal: 1;
+            scale: 0.30, 0.28;
+        }
+    }
+}
+
+# [State Pal, 1]
+if time = 0 {
+    ignoreHitPause {
+        palFX{time: 5; mul: 256, 256, 256; add: 256, 256, 256;} 
+    }
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if !movecontact && !movereversed {
+    HitDef {
+        # ===============================
+        damage: 1230;
+        pausetime: 14, 14 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NP;
+        hitflag: MAF;
+        #guardflag: MA;
+        animtype: Hard;
+        air.animtype: Medium;
+        ground.TYPE: Low;
+        air.TYPE: High;
+        priority: 1, Hit;
+        # ===============================
+        sparkno: 4;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: 5,0;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 50;
+        ground.slidetime: 8;
+        air.hittime: 60;
+        down.hittime: 10;
+        ground.velocity: -25, -9;
+        air.velocity: -26, -9;
+        # ===============================
+        guard.ctrltime: 20;
+        guard.slidetime: 8;
+        guard.velocity: -2;
+        airguard.velocity: -2, -2;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        air.fall: 1;
+        p2stateno: 5220;
+        p2getp1state: 0;
+        missonoverride: 0;
+        # ===============================
+    }
+}
+
+# [State 1000, 7]
+if animtime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# 236B - Crescent Edge - Perfect
+#===========================================================================
+[Statedef 1013; type: S; movetype: A; physics: S; poweradd: 55; ctrl: 0; anim: 1012; sprpriority: 2; velset: 0,0;]
+
+# [State 240, 1]
+if time = 2 {
+    playSnd{value: 0, 1}
+}
+
+# [State 1, ]
+if animelemtime(1) = 8 {
+    persistent(0) {
+        explod {
+            anim: 1005;
+            postype: p1;
+            pos: 3, -54;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 1;
+            ownpal: 1;
+            scale: 0.30, 0.31;
+        }
+    }
+}
+
+# [State 1200, 6]
+if !time {
+    ignorehitPause {
+        explod {
+            anim: 6114;
+            id: 6114;
+            postype: p1;
+            pos: 0, -75;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 4;
+            ownpal: 1;
+            scale: 0.5, 0.5
+        }
+    }
+}
+
+# [State Pal, 1]
+if time = 0 {
+    ignoreHitPause{
+        palFX{time: 5; mul: 256, 256, 256; add: 256, 256, 256;} 
+    }
+}
+
+# [State 1, 3]
+if !time {
+    playSnd{value: 3000, 0} 
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if !movecontact && !movereversed {
+    HitDef {
+        # ===============================
+        damage: 1230;
+        pausetime: 14, 14 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NP;
+        hitflag: MAF;
+        guardflag: MA;
+        animtype: Hard;
+        air.animtype: Medium;
+        ground.TYPE: Low;
+        air.TYPE: High;
+        priority: 1, Hit;
+        # ===============================
+        sparkno: 4;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: 5,0;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 50;
+        ground.slidetime: 8;
+        air.hittime: 60;
+        down.hittime: 10;
+        ground.velocity: -25, -9;
+        air.velocity: -26, -8;
+        # ===============================
+        guard.ctrltime: 29;
+        guard.slidetime: 8;
+        guard.velocity: -2;
+        airguard.velocity: -2, -2;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        air.fall: 1;
+        p2stateno: 5220;
+        p2getp1state: 0;
+        missonoverride: 0;
+        # ===============================
+    }
+}
+
+# [State -2, Wallbounce Type Set]
+if movehit {
+    ignorehitPause {
+        persistent(0) {
+            map(wallbounce_boomerang) := 1;
+        }
+    }
+}
+
+# [State 1000, 7]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# 236C - Crescent Edge 
+#===========================================================================
+[Statedef 1020; type: S; movetype: A; physics: S; poweradd: -1000; ctrl: 0; anim: 1020; sprpriority: 2; velset: 0,0;]
+
+# [State 1200, 6]
+if !time {
+    ignorehitPause {
+        explod {
+            anim: 6114;
+            id: 6114;
+            postype: p1;
+            pos: 0, -75;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 4;
+            ownpal: 1;
+            scale: 0.5, 0.5
+        }
+    }
+}
+
+# [State 1300, Blink]
+if !time {
+    palFX {
+        time: 20; add: 0, 0, 52; sinadd: 64, 32, 5, 3;
+    }
+}
+
+# [State 1, 3]
+if !time {
+    playSnd{value: 3000, 0} 
+}
+
+# [State 1120, 1]
+if AnimElem = 4 {
+    playSnd{value: 0, 2}
+}
+
+# [State 1, Slash Effect]
+if animelemtime(5) = 0 {
+    persistent(0) {
+        explod {
+            anim: 1005;
+            postype: p1;
+            pos: -3.7, -54;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 1;
+            ownpal: 1;
+            ignorehitpause: 0;
+            scale: 0.60, 0.28;
+        }
+    }
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if !movecontact && !movereversed {
+    HitDef {
+        # ===============================
+        damage: 1300, 220;
+        pausetime: 14, 14 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NP;
+        hitflag: MAF;
+        guardflag: MA;
+        animtype: Hard;
+        air.animtype: Medium;
+        ground.TYPE: Low;
+        air.TYPE: High;
+        priority: 1, Hit;
+        # ===============================
+        sparkno: 4;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: 5,0;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 37;
+        ground.slidetime: 8;
+        air.hittime: 40;
+        down.hittime: 10;
+        ground.velocity: -25, -5;
+        air.velocity: -26, -6.4;
+        # ===============================
+        guard.ctrltime: 26;
+        guard.slidetime: 8;
+        guard.velocity: -2;
+        airguard.velocity: -2, -2;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        air.fall: 1;
+        p2stateno: 5220;
+        p2getp1state: 0;
+        missonoverride: 0;
+        # ===============================
+    }
+}
+
+# [State -2, Wallbounce Type Set]
+if movehit {
+    ignorehitPause {
+        persistent(0) {
+            map(wallbounce_boomerang) := 1;
+        }
+    }
+}
+
+# [State 1000, 7]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# Jump Follow Up
+#===========================================================================
+[Statedef 501; type: S; movetype: I; physics: S; poweradd: 20; ctrl: 0; anim: 501; sprpriority: 2;]
+
+# [State 220]
+if time = 8 {
+    playSnd{value: 200, 0;}
+}
+
+# [State 1120, Afterimage]
+if time = 8 {
+    afterImage {
+        length: 13;
+        palBright: 0, 20, 60;
+        palContrast: 10, 60, 140;
+        palAdd: -10, -10, -10;
+        timeGap: 1;
+        frameGap: 2;
+        trans: Add;
+        time: 2;
+    }
+}
+
+# [State 1120, Afterimage]
+if animTime < -2 {
+    afterImageTime  {
+        time: 2;
+    }
+}
+
+if AnimElem = 6 {
+    stateTypeSet {
+        statetype: A;
+        physics: A;
+    }
+    velSet {
+        x: P2Dist x / 30;
+        y: -11;
+    }
+}
+
+if animelemtime(7) >= 12 && Vel X > 0 {
+    ctrlSet {
+        value: 1;
+    }
+}
+
+#===========================================================================
+# 22A - Blood Cleaver
+#===========================================================================
+[Statedef 1100; type: S; movetype: A; physics: S; poweradd: 55; velset: 0, 0; anim: 1100; ctrl: 0; sprpriority: 2;]
+
+# [State 1100, 1]
+if AnimElem = 4 {
+    playSnd{value: 0, 2;}
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if !movecontact && !movereversed {
+    HitDef {
+        # ===============================
+        damage: 1410, 100;
+        pausetime: 16, 16 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: MA;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit;
+        # ===============================
+        sparkno: 1;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 40;
+        ground.slidetime: 8;
+        air.hittime: 69;
+        down.hittime: 10;
+        ground.velocity: -5, -7;
+        air.velocity: -1, -11.2;
+        # ===============================
+        guard.ctrltime: 16;
+        guard.slidetime: 10;
+        guard.velocity: -3;
+        airguard.velocity: -4, -4;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 4;
+        envshake.phase: 0.5;
+        # ===============================
+    }
+}
+
+# [State 1100, 5]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# 22B - Blood Cleaver
+#===========================================================================
+[Statedef 1110; type: S; movetype: A; physics: S; juggle: 4; poweradd: 60; velset: 0, 0; anim: 1100; ctrl: 0; sprpriority: 2;]
+
+# [State 1, ]
+if !time {
+    nothitby{value: SCA; time: 17;}
+}
+
+# [State 1110, 1]
+if AnimElem = 4 {
+    playSnd{value: 0, 2;}
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if AnimElem = 4 {
+    HitDef {
+        # ===============================
+        damage: 1430, 100;
+        pausetime: 12, 12 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit;
+        # ===============================
+        sparkno: 0;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 30;
+        ground.slidetime: 8;
+        air.hittime: 30;
+        down.hittime: 10;
+        ground.velocity: -5, -7;
+        air.velocity: -4, -8;
+        # ===============================
+        guard.ctrltime: 16;
+        guard.slidetime: 10;
+        guard.velocity: -3;
+        airguard.velocity: -4, -4;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 4;
+        envshake.phase: 0.5;
+        # ===============================
+    }
+}
+
+# [State 1110, 5]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if AnimElem = 5 {
+    HitDef {
+        # ===============================
+        damage: 1000;
+        pausetime: 12, 12 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit;
+        # ===============================
+        sparkno: 5;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 46;
+        ground.slidetime: 8;
+        air.hittime: 50;
+        down.hittime: 10;
+        ground.velocity: -5, -7;
+        air.velocity: -4, -8;
+        # ===============================
+        guard.ctrltime: 16;
+        guard.slidetime: 10;
+        guard.velocity: -3;
+        airguard.velocity: -4, -4;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 4;
+        envshake.phase: 0.5;
+        # ===============================
+    }
+}
+
+# [State 1110, 5]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# 22C - Blood Cleaver
+#===========================================================================
+[Statedef 1120; type: S; movetype: A; physics: S; juggle: 6; poweradd: -1000; velset: 0, 0; anim: 1120; ctrl: 0; sprpriority: 2;]
+
+# [State 1, ]
+if !time {
+    nothitby{value: SCA; time: 13;}
+}
+
+# [State 1200, 6]
+if !time {
+    ignorehitPause {
+        explod {
+            anim: 6114;
+            id: 6114;
+            postype: p1;
+            pos: 0, -75;
+            facing: 1;
+            sprpriority: 3;
+            bindtime: 4;
+            ownpal: 1;
+            scale: 0.5, 0.5
+        }
+    }
+}
+
+# [State 1300, Blink]
+if !time {
+    palFX {
+        time: 20; add: 0, 0, 52; sinadd: 64, 32, 5, 3;
+    }
+}
+
+# [State 1, 3]
+if !time {
+    playSnd{value: 3000, 0} 
+}
+
+# [State 1120, 1]
+if AnimElem = 4 {
+    playSnd{value: 0, 2} 
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if AnimElem = 4 {
+    HitDef {
+        # ===============================
+        damage: 1500,100;
+        pausetime: 12, 12 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit;
+        # ===============================
+        sparkno: 0;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 46;
+        ground.slidetime: 8;
+        air.hittime: 55;
+        down.hittime: 10;
+        ground.velocity: -5, -7;
+        air.velocity: -2, -9;
+        # ===============================
+        guard.ctrltime: 16;
+        guard.slidetime: 10;
+        guard.velocity: -3;
+        airguard.velocity: -4, -4;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 4;
+        envshake.phase: 0.5;
+        # ===============================
+    }
+}
+
+# [State 1110, 5]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+# [State 0, JORMUNGANDR DEFAULT HITDEF]
+if AnimElem = 5 {
+    HitDef {
+        # ===============================
+        damage: 1000;
+        pausetime: 12, 12 + 2 * enemy, movetype = A;
+        getpower: 25;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit;
+        # ===============================
+        sparkno: 5;
+        sparkxy: -p2dist x * 0.25, -50;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 46;
+        ground.slidetime: 8;
+        air.hittime: 55;
+        down.hittime: 10;
+        ground.velocity: -5, -7;
+        air.velocity: -2, -8;
+        # ===============================
+        guard.ctrltime: 16;
+        guard.slidetime: 10;
+        guard.velocity: -3;
+        airguard.velocity: -4, -4;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 4;
+        envshake.phase: 0.5;
+        # ===============================
+    }
+}
+
+# [State 1120, 5]
+if AnimTime = 0 {
+    changeState{value: 0; ctrl: 1;}
+}
+
+#===========================================================================
 # 214A - Scarlet Edge (Light Ground Version)
 #===========================================================================
 [Statedef 1300; type: S; movetype: A; physics: N; ctrl: 0; anim: 1300; velset: 0,0;]
