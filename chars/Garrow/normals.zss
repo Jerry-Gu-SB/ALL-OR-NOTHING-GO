@@ -1,5 +1,6 @@
-#---------------------------------------------------------------------------
+#===========================================================================
 # 5A
+#===========================================================================
 [Statedef 200;
 type: S;
 movetype: A;
@@ -12,11 +13,11 @@ facep2: 1;]
 
 let randomSound = RandomRange(0, 1);
 if (time = 1) {
-    PlaySnd{ value: 0, 0; }
+    PlaySnd{ value: 0, 0; } # Punch wind sound
+    
     if Random >= 500 {
-        PlaySnd{value: 200, $randomSound; }
+        PlaySnd{value: 200, $randomSound; } # Voiceline
     }
-
 }
 
 if animTime = 0 {
@@ -25,33 +26,41 @@ if animTime = 0 {
 
 if !MoveContact && !MoveReversed {
     HitDef {
-        attr: S, NA;
+        # ===============================
         damage: 290;
-        animtype: Light;
-        guardflag: M;
-        hitflag: MAF;
-        priority: 2, Hit;
+        pausetime: 10, 10;
         getpower: 20,0;
         givepower: 20,0;
-        pausetime: 10, 10;
-        guard.pausetime: 10,;
+        # ===============================
+        attr: S, NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Light;
+        ground.type: High;
+        air.type: High;
+        priority: 2, Hit;
+        # ===============================
         sparkno: 0;
         sparkxy: -10, -80;
         hitsound: 5, 0;
         guardsound: 6, 0;
-        ground.type: High;
-        ground.slidetime: 5;
+        # ===============================
         ground.hittime: 16;
-        guard.hittime: 12;
-        ground.velocity: -6;
-        airguard.velocity: -7;
-        air.type: High;
-        air.velocity: -2.8,-2.5;
-        air.fall: 1;
+        ground.slidetime: 5;
         air.hittime: 15;
-        fall.recovertime: 25;
+        ground.velocity: -6;
+        air.velocity: -2.8,-2.5;
+        # ===============================
         guard.ctrltime: 15;
+        guard.hittime: 12;
+        guard.pausetime: 10,;
+        airguard.velocity: -7;
+        # ===============================
         ground.cornerpush.veloff: -7;
         air.cornerpush.veloff: -7;
+        # ===============================
+        air.fall: 1;
+        fall.recovertime: 25;
+        # ===============================
     }
 }
