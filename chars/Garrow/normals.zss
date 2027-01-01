@@ -1,0 +1,57 @@
+#---------------------------------------------------------------------------
+# 5A
+[Statedef 200;
+type: S;
+movetype: A;
+physics: S;
+velset: vel x, 0;
+ctrl: 0;
+anim: 200;
+sprpriority: 2;
+facep2: 1;]
+
+let randomSound = RandomRange(0, 1);
+if (time = 1) {
+    PlaySnd{ value: 0, 0; }
+    if Random >= 500 {
+        PlaySnd{value: 200, $randomSound; }
+    }
+
+}
+
+if animTime = 0 {
+    ChangeState{ value: 0; ctrl: 1; }
+}
+
+if !MoveContact && !MoveReversed {
+    HitDef {
+        attr: S, NA;
+        damage: 290;
+        animtype: Light;
+        guardflag: M;
+        hitflag: MAF;
+        priority: 2, Hit;
+        getpower: 20,0;
+        givepower: 20,0;
+        pausetime: 10, 10;
+        guard.pausetime: 10,;
+        sparkno: 0;
+        sparkxy: -10, -80;
+        hitsound: 5, 0;
+        guardsound: 6, 0;
+        ground.type: High;
+        ground.slidetime: 5;
+        ground.hittime: 16;
+        guard.hittime: 12;
+        ground.velocity: -6;
+        airguard.velocity: -7;
+        air.type: High;
+        air.velocity: -2.8,-2.5;
+        air.fall: 1;
+        air.hittime: 15;
+        fall.recovertime: 25;
+        guard.ctrltime: 15;
+        ground.cornerpush.veloff: -7;
+        air.cornerpush.veloff: -7;
+    }
+}
