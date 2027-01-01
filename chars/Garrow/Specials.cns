@@ -1,3 +1,73 @@
+;rc
+[Statedef 950]
+type = S
+movetype = I
+physics = N
+anim = 950
+ctrl = 0
+
+[State 1200, 6]
+type = explod
+trigger1 = !time
+anim = F101
+postype = p1
+pos = 0,-75
+facing = 1
+sprpriority = 3
+bindtime = 4
+ownpal = 1
+ignorehitpause = 1
+scale = 2,2
+
+[State 30]
+type = SuperPause
+trigger1 = AnimElem= 2
+time = 24
+movetime = 0
+darken = 1
+
+
+[State 300]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;rc
+[Statedef 951]
+type    = A
+movetype= A
+physics = A
+anim = 950
+ctrl = 0
+
+[State 1200, 6]
+type = explod
+trigger1 = !time
+anim = F101
+postype = p1
+pos = 0,-75
+facing = 1
+sprpriority = 3
+bindtime = 4
+ownpal = 1
+ignorehitpause = 1
+scale = 1,1
+
+[State 30]
+type = SuperPause
+trigger1 = AnimElem= 2
+time = 24
+movetime = 0
+darken = 1
+
+
+[State 600, 3]
+type = changestate
+trigger1 = AnimTime = 0
+value = 51
+
 
 
 

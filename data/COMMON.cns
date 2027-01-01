@@ -6256,6 +6256,32 @@ value = 1
 ignorehitpause = 1
 
 
+[State -2, LifeSet]
+type = LifeSet
+trigger1 = Map(RedLife.Timer) = 0
+trigger1 = Life < RedLife
+trigger1 = !(GameTime % 5)
+value = min(RedLife, Life + 3)
+ignorehitpause = 1
+
+[State -2, RedLifeSet]
+type = RedLifeSet
+trigger1 = Life > RedLife
+value = Life
+ignorehitpause = 1
+
+[State -2, MapSet]
+type = MapSet
+trigger1 = MoveType = H
+map = "RedLife.Timer"
+value = 90
+
+[State -2, MapAdd]
+type = MapAdd
+trigger1 = Map(RedLife.Timer)
+map = "RedLife.Timer"
+value = -1
+
 
 ;Punish
 ; [State 0, DAMAGE]
