@@ -2266,7 +2266,7 @@ if time = 0 {
 		p2facing: 1;
 		attr: S, NT;
 		animtype: Hard;
-		damage: 1200 * MAP(DamageScaling),0;
+		damage: 1800 * MAP(DamageScaling),0;
 		pausetime: 8,8;
 		sparkno: 2;
 		sparkxy: -10,-40;

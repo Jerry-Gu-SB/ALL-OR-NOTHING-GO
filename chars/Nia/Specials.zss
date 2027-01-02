@@ -201,7 +201,7 @@ if !MoveContact && !movereversed {
 		guard.slidetime: 19;
 		ground.hittime: 16 * map(HitstunScaling);
 		guard.ctrltime: 40;
-		air.hittime: 22 * map(HitstunScaling);
+		air.hittime: 40 * map(HitstunScaling);
 		yaccel: .53;
 		ground.velocity: -13,0;
 		air.velocity: -3,-8;
@@ -2262,7 +2262,7 @@ switch Animelem{
 		TargetBind{pos: 5.0, -122.25}
 	case 8:
 		TargetBind{pos: 65.0, -73.25}
-		TargetLifeAdd{value: -2500}
+		TargetLifeAdd{value: -2500 * MAP(DamageScaling)}
 		PlaySnd{value: 1, 4}
 		TargetState{value: 1603}
 	}
