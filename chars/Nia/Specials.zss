@@ -59,14 +59,21 @@ if animelemtime(5) > 0 {
 	VelSet{x: 14}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
+	}
+}
+
 if !MoveContact && !movereversed {
 	HitDef{
 		attr: S,NA;
 		hitflag: MAF;
 		guardflag: MA;
 		animtype: Medium;
-		damage: 900,0;
-		getpower: 30,0;
+		damage: 900 * MAP(DamageScaling),0;
+		getpower: 30 * MAP(DamageScaling),0;
 		givepower: 20,0;
 		pausetime: 8,8;
 		guard.pausetime: 12,12;
@@ -78,9 +85,9 @@ if !MoveContact && !movereversed {
 		ground.type: Low;
 		ground.slidetime: 19;
 		guard.slidetime: 19;
-		ground.hittime: 27;
+		ground.hittime: 27 * map(HitstunScaling);
 		guard.ctrltime: 20;
-		air.hittime: 40;
+		air.hittime: 40 * map(HitstunScaling);
 		yaccel: .53;
 		ground.velocity: -13,0;
 		air.velocity: -3,-8;
@@ -96,7 +103,6 @@ if !MoveContact && !movereversed {
 if animtime = 0 {
 	ChangeState{value: 1201}
 }
-
 
 # 236A: Maximum Missile (22B stacks)
 
@@ -167,6 +173,12 @@ ignorehitpause if animelemtime(5) = 0 {
 if animelemtime(5) > 0 {
 	VelSet{x: 14}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
+	}
+}
 
 if !MoveContact && !movereversed {
 	HitDef{
@@ -174,8 +186,8 @@ if !MoveContact && !movereversed {
 		hitflag: MAF;
 		guardflag: MA;
 		animtype: Medium;
-		damage: 900,0;
-		getpower: 30,0;
+		damage: 900 * MAP(DamageScaling),0;
+		getpower: 30 * MAP(DamageScaling),0;
 		givepower: 20,0;
 		pausetime: 5,20;
 		guard.pausetime: 9,13;
@@ -187,9 +199,9 @@ if !MoveContact && !movereversed {
 		ground.type: Low;
 		ground.slidetime: 19;
 		guard.slidetime: 19;
-		ground.hittime: 16;
+		ground.hittime: 16 * map(HitstunScaling);
 		guard.ctrltime: 40;
-		air.hittime: 22;
+		air.hittime: 22 * map(HitstunScaling);
 		yaccel: .53;
 		ground.velocity: -13,0;
 		air.velocity: -3,-8;
@@ -205,7 +217,6 @@ if !MoveContact && !movereversed {
 if animtime = 0 {
 	ChangeState{value: 1201}
 }
-
 
 #---------------------------------------------------------------------------
 #land
@@ -257,14 +268,20 @@ if animelem = 2 {
 if animelemtime(6) > 0 {
 	veladd{y: 0.8}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.9);
+	}
+}
 
 if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
 	# 2BB stack version with ground bounce
 	#===============================
 	HitDef{
-		damage: 800;
+		damage: 800 * MAP(DamageScaling),0;
 		pausetime: 10,10 + 2 * enemy, movetype = A;
-		getpower: 25;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAF;
@@ -280,9 +297,9 @@ if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
 		hitsound: s1,7;
 		guardsound: 6,0;
 		#===============================
-		ground.hittime: 44;
+		ground.hittime: 44 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 40;
+		air.hittime: 40 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -3;
 		air.velocity: -4,9;
@@ -304,13 +321,19 @@ if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
 		#===============================
 	}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.9);
+	}
+}
 
 if !movecontact && !movereversed &&  map(M_stack_NIA) = 0 {
 	#===============================
 	HitDef{
-		damage: 800;
+		damage: 800 * MAP(DamageScaling),0;
 		pausetime: 10,10 + 2 * enemy, movetype = A;
-		getpower: 25;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAF;
@@ -326,9 +349,9 @@ if !movecontact && !movereversed &&  map(M_stack_NIA) = 0 {
 		hitsound: s1,7;
 		guardsound: 6,0;
 		#===============================
-		ground.hittime: 20;
+		ground.hittime: 20 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 40;
+		air.hittime: 40 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -3;
 		air.velocity: -4,9;
@@ -440,13 +463,19 @@ persistent(0) if AnimElem =4 {
 		scale: 0.26,0.20;
 	}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
+	}
+}
 
 if !MoveContact && !movereversed && map(M_stack_NIA) > 0 {
 	#===============================
 	HitDef{
-		damage: 950;
+		damage: 950 * MAP(DamageScaling),0;
 		pausetime: 14,14 + 2 * enemy, movetype = A;
-		getpower: 25;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAF;
@@ -462,9 +491,9 @@ if !MoveContact && !movereversed && map(M_stack_NIA) > 0 {
 		hitsound: S1,0;
 		guardsound: S1,0;
 		#===============================
-		ground.hittime: 57;
+		ground.hittime: 57 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 50;
+		air.hittime: 50 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -29,-9;
 		air.velocity: -29,-6;
@@ -486,13 +515,19 @@ if !MoveContact && !movereversed && map(M_stack_NIA) > 0 {
 		#===============================
 	}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
+	}
+}
 
 if !MoveContact && !movereversed && map(M_stack_NIA) = 0 {
 	#===============================
 	HitDef{
-		damage: 950;
+		damage: 950 * MAP(DamageScaling),0;
 		pausetime: 14,14 + 2 * enemy, movetype = A;
-		getpower: 25;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAF;
@@ -508,9 +543,9 @@ if !MoveContact && !movereversed && map(M_stack_NIA) = 0 {
 		hitsound: S1,0;
 		guardsound: S1,0;
 		#===============================
-		ground.hittime: 57;
+		ground.hittime: 57 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 50;
+		air.hittime: 50 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -10,-5;
 		air.velocity: -15,-3;
@@ -553,7 +588,6 @@ ignorehitpause if HitOver = 1 {
 		# ==========================================================
 	}
 }
-
 
 #---------------------------------------------------------------------------
 #236M: Heavy Maximum Missle
@@ -635,13 +669,13 @@ if map(M_stack_NIA) = 0 {
 			sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
 			hitsound: S1,26;
 			guardsound: S2,0;
-			damage: 0,25;
+			damage: 0 * MAP(DamageScaling),0;
 			guard.dist: 0;
-			getpower: 0, 0;
+			getpower: 0 * MAP(DamageScaling),0;
 			givepower: 24,24;
 			ground.type: Low;
 			ground.slidetime: 20;
-			ground.hittime: 20;
+			ground.hittime: 20 * map(HitstunScaling);
 			guard.ctrltime: 20;
 			ground.velocity: 0;
 			air.velocity: -6,-6;
@@ -680,13 +714,13 @@ if map(M_stack_NIA) > 0 {
 			sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
 			hitsound: S1,26;
 			guardsound: S2,0;
-			damage: 0,25;
+			damage: 0 * MAP(DamageScaling),0;
 			guard.dist: 0;
-			getpower: 0, 0;
+			getpower: 0 * MAP(DamageScaling),0;
 			givepower: 24,24;
 			ground.type: Low;
 			ground.slidetime: 20;
-			ground.hittime: 20;
+			ground.hittime: 20 * map(HitstunScaling);
 			guard.ctrltime: 20;
 			ground.velocity: 0;
 			air.velocity: -6,-6;
@@ -833,6 +867,13 @@ if AnimElem = 2 {
 	EnvShake{time: 25}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
+	}
+}
+
 if AnimElem = 1 && map(M_stack_NIA) = 0 {
 	HitDef{
 		attr: S, SA;
@@ -846,12 +887,12 @@ if AnimElem = 1 && map(M_stack_NIA) = 0 {
 		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
 		hitsound: S0,17;
 		guardsound: -1;
-		damage: 1200;
+		damage: 1200 * MAP(DamageScaling),0;
 		guard.dist: 0;
 		givepower: 35, 35;
 		ground.type: Low;
 		ground.slidetime: 20;
-		ground.hittime: 10;
+		ground.hittime: 10 * map(HitstunScaling);
 		ground.velocity: -3,-8.5;
 		air.velocity: -3,-8.5;
 		yaccel: .55;
@@ -860,6 +901,13 @@ if AnimElem = 1 && map(M_stack_NIA) = 0 {
 		fall.recover: 0;
 		id: 1010;
 		numhits: 0;
+	}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.9);
 	}
 }
 
@@ -877,12 +925,12 @@ if AnimElem = 1 && map(M_stack_NIA) > 0 {
 		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
 		hitsound: S0,17;
 		guardsound: -1;
-		damage: 1200;
+		damage: 1200 * MAP(DamageScaling),0;
 		guard.dist: 0;
 		givepower: 35, 35;
 		ground.type: Low;
 		ground.slidetime: 20;
-		ground.hittime: 20;
+		ground.hittime: 20 * map(HitstunScaling);
 		guard.ctrltime: 20;
 		ground.velocity: -15,-8.5;
 		air.velocity: -15,-8.5;
@@ -1015,13 +1063,13 @@ if AnimElem = 3 {
 		sparkxy: -1 + 0 * (var(35) := 200), var(36):=-50;
 		hitsound: S1,26;
 		guardsound: S2,0;
-		damage: 0,25;
+		damage: 0 * MAP(DamageScaling),0;
 		guard.dist: 0;
-		getpower: 0, 0;
+		getpower: 0 * MAP(DamageScaling),0;
 		givepower: 24,24;
 		ground.type: Low;
 		ground.slidetime: 20;
-		ground.hittime: 20;
+		ground.hittime: 20 * map(HitstunScaling);
 		guard.pausetime: 0, 20;
 		guard.ctrltime: 20;
 		ground.velocity: 0;
@@ -1215,6 +1263,13 @@ if animelemTime(5) > 0 {
 
 if animelem = 6 {
 	StateTypeSet{physics: N}
+}
+
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.9, 0.8);
+	}
 }
 
 if enemynear, movetype != H {
@@ -1464,7 +1519,7 @@ if animtime = 0 {
 
 
 #---------------------------------------------------------------------------
-#j.214B Crash Landing
+#j.214B Violet Crash
 
 [StateDef 1310;
 	type: A;
@@ -1505,12 +1560,19 @@ if animelem = 6 {
 	StateTypeSet{physics: N}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.8);
+	}
+}
+
 if enemynear, movetype != H {
 	if !movecontact && !movereversed {
 		#===============================
 		HitDef{
-			damage: 1600;
-			getpower: 25 * MAP(GEAR.MUL),0;
+			damage: 1600 * MAP(DamageScaling),0;
+			getpower: 25 * MAP(DamageScaling),0;
 			#===============================
 			attr: A,NT;
 			hitflag: M-;
@@ -1796,13 +1858,20 @@ if animelem = 6 {
 	StateTypeSet{physics: N}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.9, 0.8);
+	}
+}
+
 if enemynear, movetype != H {
 	if !movecontact && !movereversed {
 		#===============================
 		HitDef{
-			damage: 800;
+			damage: 800 * MAP(DamageScaling),0;
 			pausetime: 10,10 + 2 * enemy, movetype = A;
-			getpower: 25 * MAP(GEAR.MUL),0;
+			getpower: 25 * MAP(DamageScaling),0;
 			#===============================
 			attr: A,NA;
 			hitflag: MAF;
@@ -1952,10 +2021,17 @@ if AnimElem = 1
 	HitAdd{value: 1}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.9, 0.8);
+	}
+}
+
 if !movecontact && !movereversed && map(M_stack_NIA) = 0 {
 	#===============================
 	HitDef{
-		damage: 1000;
+		damage: 1000 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -1969,10 +2045,16 @@ if !movecontact && !movereversed && map(M_stack_NIA) = 0 {
 	}
 }
 
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.9, 0.8);
+	}
+}
+
 if !movecontact && !movereversed && map(M_stack_NIA) > 0 {
 	#===============================
 	HitDef{
-		damage: 1000;
+		damage: 1000 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -2397,12 +2479,19 @@ ignorehitpause if !movehit {
 	Zoom{scale: exp(0.080 * ln(time)); pos: pos x,0}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.8);
+	}
+}
+
 if !movecontact && !movereversed {
 	HitDef{
 		p2facing: 1;
 		hitonce: 1;
 		attr: S, SA;
-		damage: 1800, 10;
+		damage: 1800 * MAP(DamageScaling),10;
 		hitflag: MAFD;
 		guardflag: MAF;
 		pausetime: 0,0;
@@ -2414,10 +2503,10 @@ if !movecontact && !movereversed {
 		air.type: High;
 		animtype: Medium;
 		ground.slidetime: 14;
-		ground.hittime: 30;
+		ground.hittime: 30 * map(HitstunScaling);
 		ground.velocity: -20,-5;
 		air.velocity: -20,-5;
-		air.hittime: 30;
+		air.hittime: 30 * map(HitstunScaling);
 		fall: 1;
 		fall.yvelocity: 0;
 		guard.slidetime: 12;
@@ -2427,7 +2516,7 @@ if !movecontact && !movereversed {
 		envshake.freq: 10;
 		envshake.ampl: 5;
 		envshake.phase: 1;
-		getpower: 200;
+		getpower: 200 * MAP(DamageScaling),0;
 		p2stateno: 5220;
 		p2getp1state: 0;
 		missonoverride: 0;
@@ -2682,12 +2771,19 @@ switch Animelem{
 		TargetBind{pos: 65.0, -73.25}
 	}
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.8);
+	}
+}
+
 if !movecontact && !movereversed {
 	HitDef{
 		p2facing: 1;
 		hitonce: 1;
 		attr: S, SA;
-		damage: 2500, 10;
+		damage: 2500 * MAP(DamageScaling),10;
 		hitflag: MAFD;
 		guardflag: MAF;
 		pausetime: 0,0;
@@ -2699,10 +2795,10 @@ if !movecontact && !movereversed {
 		air.type: Trip;
 		animtype: Medium;
 		ground.slidetime: 14;
-		ground.hittime: 999;
+		ground.hittime: 999 * map(HitstunScaling);
 		ground.velocity: -20,-11;
 		air.velocity: -20,-10;
-		air.hittime: 999;
+		air.hittime: 999 * map(HitstunScaling);
 		fall: 1;
 		fall.yvelocity: 0;
 		guard.slidetime: 12;
@@ -2712,7 +2808,7 @@ if !movecontact && !movereversed {
 		envshake.freq: 10;
 		envshake.ampl: 5;
 		envshake.phase: 1;
-		getpower: 200;
+		getpower: 200 * MAP(DamageScaling),0;
 		p2stateno: 5220;
 		p2getp1state: 0;
 		missonoverride: 0;
@@ -2942,12 +3038,17 @@ if animelem = 1 {
 if Time = 0 {
 	LifeAdd{value: -500}
 }
-
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(1, 0.5, 0.5);
+	}
+}
 if !MoveContact && !movereversed {
 	HitDef{
 		priority: 3, Hit;
 		attr: S, NA;
-		damage: 520;
+		damage: 520 * MAP(DamageScaling),0;
 		animtype: Hard;
 		hitflag: MAFD;
 		guardflag: M;

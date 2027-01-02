@@ -24,7 +24,7 @@ if time = 0 {
 	# z is the Extender Scaling. This determines how much scaling the attack applies when used as a combo-extender.
 ignorehitpause{
 	if movehitvar(frame) {
-		call AttackProperties(1, 0.8, 0.8);
+		call AttackProperties(2, 0.8, 0.8);
 	}
 	if movehit{
 		call JumpCancel();
@@ -146,7 +146,7 @@ if AnimElem = 3 {
 #Attack Properties ============================================ +
 ignorehitpause{
 	if movehitvar(frame) {
-		call AttackProperties(2, 0.85, 0.85);
+		call AttackProperties(3, 0.9, 0.9);
 	}
 	if movehit{
 		call JumpCancel();
@@ -269,7 +269,7 @@ persistent(0) ignorehitpause if movehit {
 #Attack Properties ============================================ +
 ignorehitpause{
 	if movehitvar(frame) {
-		call AttackProperties(2, 0.85, 0.85);
+		call AttackProperties(3, 1, 1);
 	}
 	if movehit{
 		call JumpCancel();
@@ -377,7 +377,7 @@ if animelem=3 {
 #Attack Properties ============================================ +
 ignorehitpause{
 	if movehitvar(frame) {
-		call AttackProperties(2, 0.85, 0.85);
+		call AttackProperties(2, 0.9, 0.9);
 	}
 	if movehit{
 		call JumpCancel();
@@ -436,7 +436,7 @@ if animtime = 0 {
 	call EndState(0);
 }
 
-#5C (FAR)
+#f.C (FAR C)
 [StateDef 220;
 	type: S;
 	movetype: A;
@@ -467,7 +467,7 @@ if AnimElem =4 {
 #Attack Properties ============================================ +
 ignorehitpause{
 	if movehitvar(frame) {
-		call AttackProperties(3, 0.85, 0.85);
+		call AttackProperties(4, 0.95, 0.9);
 	}
 	if movehit{
 		call JumpCancel();
@@ -524,7 +524,7 @@ if !movecontact && !movereversed {
 if animtime = 0 {
 	call EndState(0);
 }
-
+# c.C (Close C)
 [StateDef 225;
 	type: S;
 	movetype: A;
@@ -570,12 +570,22 @@ persistent(0) if animelemtime(5) = 0 {
 	}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(4, 1, 1);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+
 if AnimElem =4 {
 	#===============================
 	HitDef{
-		damage: 400;
+		damage: 400 * MAP(DamageScaling),0;
 		pausetime: 12,12 + 2 * enemy, movetype = A;
-		getpower: 6;
+		getpower: 60 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -591,9 +601,9 @@ if AnimElem =4 {
 		hitsound: S1,26;
 		guardsound: 6,0;
 		#===============================
-		ground.hittime: 20;
+		ground.hittime: 20 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 20;
+		air.hittime: 20 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -2;
 		air.velocity: -2,-2;
@@ -617,9 +627,9 @@ if AnimElem =4 {
 if AnimElem =6 {
 	#===============================
 	HitDef{
-		damage: 400;
+		damage: 400 * MAP(DamageScaling),0;
 		pausetime: 12,12 + 2 * enemy, movetype = A;
-		getpower: 25;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAF;
@@ -635,9 +645,9 @@ if AnimElem =6 {
 		hitsound: S1,0;
 		guardsound: S1,0;
 		#===============================
-		ground.hittime: 20;
+		ground.hittime: 20 * map(HitstunScaling);
 		ground.slidetime: 16;
-		air.hittime: 20;
+		air.hittime: 20 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -5;
 		air.velocity: -2,-2;
@@ -670,7 +680,7 @@ if animtime = 0 {
 #---------------------------------------------------------------------------
 #---------------------------------------------------------------------------
 #---------------------------------------------------------------------------
-#66A
+#66B
 
 [StateDef 230;
 	type: S;
@@ -698,16 +708,22 @@ if Time = 0 {
 if animelem=1 {
 	VelAdd{x: 5}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.9);
+	}
+}
 
 if animelem = 4 {
 	HitDef{
 		attr: S, NA;
 		animtype: Hard;
-		damage: 160;
+		damage: 350 * MAP(DamageScaling),0;
 		hitflag: MAFD;
 		guardflag: L;
-		pausetime: 10,10;
-		getpower: 25 * MAP(GEAR.MUL),0;
+		pausetime: 10,10 + 2 * enemy, movetype = A;
+		getpower: 25 * MAP(DamageScaling),0;
 		priority: 3, Hit;
 		sparkno: 6;
 		sparkxy: -p2dist x * 0.25, -10;
@@ -716,11 +732,11 @@ if animelem = 4 {
 		ground.type: Low;
 		ground.slidetime: 12;
 		guard.slidetime: 15;
-		guard.hittime: 10 + 8 * (prevstateno = 101);
+		guard.hittime: 10 + 8 * map(HitstunScaling);
 		ground.hittime: 22;
 		ground.velocity: -3;
 		air.velocity: -2,-5;
-		air.hittime: 20 + 10 * (prevstateno = 101);
+		air.hittime: 20 + 10 * map(HitstunScaling);
 		airguard.velocity: -6,-2;
 		ground.cornerpush.veloff: -6;
 		air.cornerpush.veloff: -8;
@@ -739,7 +755,7 @@ if AnimTime = 0 {
 
 
 #---------------------------------------------------------------------------
-# \> 66AA
+# \> 66BB
 
 [StateDef 231;
 	type: S;
@@ -770,12 +786,17 @@ if animelem=1 {
 if AnimElem = 6 {
 	VelSet{x: 0}
 }
-
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.9);
+	}
+}
 if !time {
 	HitDef{
 		attr: S, NA;
 		animtype: Hard;
-		damage: 160;
+		damage: 350 * MAP(DamageScaling),0;
 		hitflag: MAFD;
 		guardflag: L;
 		pausetime: 10,10;
@@ -788,10 +809,10 @@ if !time {
 		ground.slidetime: 12;
 		guard.slidetime: 15;
 		guard.hittime: 4;
-		ground.hittime: 19;
+		ground.hittime: 19 * map(HitstunScaling);
 		ground.velocity: -3;
 		air.velocity: -2,-4;
-		air.hittime: 17;
+		air.hittime: 17 * map(HitstunScaling);
 		airguard.velocity: -6,-2;
 		ground.cornerpush.veloff: -6;
 		air.cornerpush.veloff: -8;
@@ -817,7 +838,7 @@ if AnimTime = 0 {
 
 
 #---------------------------------------------------------------------------
-#..\> 66AAA
+#..\> 66BBB
 
 [StateDef 232;
 	type: S;
@@ -849,11 +870,18 @@ if AnimElem = 6 {
 	VelSet{x: 0}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.9);
+	}
+}
+
 if !time {
 	HitDef{
 		attr: S, NA;
 		animtype: Hard;
-		damage: 160;
+		damage: 400 * MAP(DamageScaling),0;
 		hitflag: MAFD;
 		guardflag: L;
 		pausetime: 10,10;
@@ -866,10 +894,10 @@ if !time {
 		ground.slidetime: 12;
 		guard.slidetime: 15;
 		guard.hittime: 4;
-		ground.hittime: 19;
+		ground.hittime: 19 * map(HitstunScaling);
 		ground.velocity: -3;
 		air.velocity: -2,-5;
-		air.hittime: 17;
+		air.hittime: 17 * map(HitstunScaling);
 		airguard.velocity: -6,-2;
 		ground.cornerpush.veloff: -6;
 		air.cornerpush.veloff: -8;
@@ -895,7 +923,7 @@ if AnimTime = 0 {
 
 
 #---------------------------------------------------------------------------
-#....\> 66AAAA
+#....\> 66BBBB
 
 [StateDef 233;
 	type: S;
@@ -926,12 +954,18 @@ if animelem=1 {
 if AnimElem = 6 {
 	VelSet{x: 0}
 }
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.9);
+	}
+}
 
 if !time {
 	HitDef{
 		attr: S, NA;
 		animtype: Hard;
-		damage: 160;
+		damage: 400 * MAP(DamageScaling),0;
 		hitflag: MAFD;
 		guardflag: L;
 		pausetime: 10,10;
@@ -944,10 +978,10 @@ if !time {
 		ground.slidetime: 12;
 		guard.slidetime: 15;
 		guard.hittime: 4;
-		ground.hittime: 22;
+		ground.hittime: 22 * map(HitstunScaling);
 		ground.velocity: -3;
 		air.velocity: -2,-5;
-		air.hittime: 17;
+		air.hittime: 17 * map(HitstunScaling);
 		airguard.velocity: -6,-2;
 		ground.cornerpush.veloff: -6;
 		air.cornerpush.veloff: -8;
@@ -973,7 +1007,7 @@ if AnimTime = 0 {
 
 
 #---------------------------------------------------------------------------
-#66B
+#66C
 
 [StateDef 240;
 	type: S;
@@ -1071,12 +1105,18 @@ if animelem = 8 {
 if animelem = 8 {
 	PlaySnd{value: 0,7}
 }
-
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.9);
+	}
+}
+# Move seems to be missing attributes in the Hitdef
 if !MoveContact && !movereversed {
 	HitDef{
 		priority: 3, Hit;
 		attr: S, NA;
-		damage: 520;
+		damage: 520 * MAP(DamageScaling),0;
 		animtype: Hard;
 		hitflag: MAFD;
 		guardflag: H;
@@ -1087,7 +1127,7 @@ if !MoveContact && !movereversed {
 		hitsound: s1,10;
 		ground.type: Low;
 		ground.slidetime: 12;
-		ground.hittime: 11;
+		ground.hittime: 11 * map(HitstunScaling);
 		guard.hittime: 12;
 		ground.velocity: -2.1,-4.5;
 		air.velocity: -.5,-6.5;
@@ -1120,39 +1160,23 @@ if Time = 0 {
 	PlaySnd{value: 200, Random % 3}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "StarterLevel";
-		value: 2; #Light Starter
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.7, 0.8);
+	}
+	if movehit{
+		call JumpCancel();
 	}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.85; #85% Starting DMG
-	}
-}
-
-persistent(0) ignorehitpause if (movehit && map(ComboStateCheck))
-&& (prevstateno != 200 || prevstateno != 400) {
-	MapSet{
-		map: "P2";
-		value: 0.80; #85% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit
-&& (prevstateno != 200 || prevstateno != 400) {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
-}
 
 if !movecontact && !movereversed {
 	#===============================
 	HitDef{
 		damage: 250 * MAP(DamageScaling),0;
 		pausetime: 8,8 + 2 * (enemy, movetype = A);
-		getpower: 25 * MAP(GEAR.MUL);
+		getpower: 25 * MAP(DamageScaling);
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -1169,10 +1193,10 @@ if !movecontact && !movereversed {
 		hitsound: 5,0;
 		guardsound: 6,0;
 		#===============================
-		ground.hittime: 16;
+		ground.hittime: 16 * map(HitstunScaling);
 		ground.slidetime: 10;
 		ground.velocity: -5;
-		air.hittime: 10;
+		air.hittime: 10 * map(HitstunScaling);
 		air.velocity: -2,-2;
 		down.hittime: 15;
 		#===============================
@@ -1234,6 +1258,16 @@ if !time {
 	EnvShake{time: 10; freq: 10; ampl: 2}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 1, 0.8);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+
 if !time {
 	HitDef{
 		attr: C,NA;
@@ -1241,8 +1275,8 @@ if !time {
 		guardflag: M;
 		animtype: Medium;
 		priority: 2, Hit;
-		damage: 600,0;
-		getpower: 30,0;
+		damage: 600 * MAP(DamageScaling),0;
+		getpower: 30 * MAP(DamageScaling),0;
 		givepower: 20,0;
 		pausetime: 14,14;
 		guard.pausetime: 14,14;
@@ -1252,8 +1286,8 @@ if !time {
 		guardsound: 6,0;
 		ground.type: High;
 		ground.slidetime: 30;
-		ground.hittime: 33;
-		air.hittime: 27;
+		ground.hittime: 33 * map(HitstunScaling);
+		air.hittime: 27 * map(HitstunScaling);
 		ground.velocity: -2,-7;
 		air.velocity: -2,-3;
 		guard.ctrltime: 14;
@@ -1275,7 +1309,7 @@ if animtime = 0 {
 }
 
 
-#Sweep
+#2C
 
 [StateDef 440;
 	type: C;
@@ -1303,6 +1337,16 @@ if Time = 0 {
 	PlaySnd{value: 610, ifelse(Random < 500, 0, 1)}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 1);
+	}
+	if movehit{
+		call JumpCancel();
+	}
+}
+
 if !time {
 	HitDef{
 		attr: C,NA;
@@ -1311,8 +1355,8 @@ if !time {
 		priority: 2, Hit;
 		animtype: Medium;
 		ground.type: Trip;
-		damage: 475,0;
-		getpower: 30,0;
+		damage: 475 * MAP(DamageScaling),0;
+		getpower: 30 * MAP(DamageScaling),0;
 		givepower: 20,0;
 		pausetime: 12,12;
 		sparkno: 0;
@@ -1320,8 +1364,8 @@ if !time {
 		hitsound: S1,26;
 		guardsound: 6,0;
 		ground.slidetime: 12;
-		ground.hittime: 14;
-		air.hittime: 12;
+		ground.hittime: 14 * map(HitstunScaling);
+		air.hittime: 12 * map(HitstunScaling);
 		ground.velocity: -1,-1;
 		air.velocity: -2,-5;
 		down.velocity: -4,-2;
@@ -1340,7 +1384,6 @@ ignorehitpause if movehit {
 if animtime = 0 {
 	ChangeState{value: 11; ctrl: 1}
 }
-
 
 #---------------------------------------------------------------------------
 #assault
@@ -1419,29 +1462,18 @@ if (time = 0 && !var(6))
 	varSet{v: 6; value: 1}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.80; #100% Starting DMG
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(1, 0.7, 0.7);
 	}
-}
-
-persistent(0) ignorehitpause if movehit && map(ComboStateCheck) {
-	MapSet{
-		map: "P2";
-		value: 0.80; #70% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if !MoveContact && !MoveReversed {
 	HitDef{
 		p2facing: 1;
 		attr: A, NA;
-		damage: 250*map(DamageScaling) + 5;
+		damage: 250 * MAP(DamageScaling),0;
 		hitflag: MAF;
 		guardflag: HA;
 		pausetime: 8,8 + 2 * (enemy, movetype = A);
@@ -1453,8 +1485,8 @@ if !MoveContact && !MoveReversed {
 		animtype: Light;
 		air.animtype: Back;
 		ground.slidetime: 5;
-		ground.hittime: 12;
-		air.hittime: 12;
+		ground.hittime: 12 * map(HitstunScaling);
+		air.hittime: 12 * map(HitstunScaling);
 		down.hittime: 12;
 		ground.velocity: -1;
 		air.velocity: -2.3,-1;
@@ -1464,7 +1496,7 @@ if !MoveContact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -2.5;
 		air.cornerpush.veloff: -2.5;
-		getpower: 65 * map(DamageScaling);
+		getpower: 65 * MAP(DamageScaling),0;
 	}
 }
 
@@ -1475,7 +1507,6 @@ if vel y < 0 {
 if AnimTime = 0 {
 	changestate{value: 50}
 }
-
 
 #j.B
 
@@ -1496,26 +1527,11 @@ if Time = 0 {
 	PlaySnd{value: 600, ifelse(Random < 500, 0, 1)}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{map: "StarterLevel"; value: 2}
-}
-
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.80; #100% Starting DMG
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.8, 0.8);
 	}
-}
-
-persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P2";
-		value: 0.85; #85% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if !movecontact && !MoveReversed {
@@ -1533,8 +1549,8 @@ if !movecontact && !MoveReversed {
 		ground.type: High;
 		air.type: High;
 		ground.slidetime: 11;
-		ground.hittime: 20;
-		air.hittime: 27;
+		ground.hittime: 20 * map(HitstunScaling);
+		air.hittime: 27 * map(HitstunScaling);
 		ground.velocity: -3;
 		guard.velocity: -1;
 		fall.yvelocity: 0;
@@ -1543,7 +1559,7 @@ if !movecontact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -3;
 		air.cornerpush.veloff: -3;
-		getpower: 75 * map(DamageScaling);
+		getpower: 75 * MAP(DamageScaling);
 	}
 }
 
@@ -1575,32 +1591,17 @@ if Time = 0 {
 	PlaySnd{value: 600, ifelse(Random < 500, 0, 1)}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{map: "StarterLevel"; value: 2}
-}
-
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.80; #100% Starting DMG
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.9);
 	}
-}
-
-persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P2";
-		value: 0.85; #85% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if !MoveContact && !MoveReversed {
 	HitDef{
 		attr: A, NA;
-		damage: 600;
+		damage: 600 * MAP(DamageScaling);
 		guardflag: HA;
 		hitflag: MAF;
 		priority: 3;
@@ -1613,8 +1614,8 @@ if !MoveContact && !MoveReversed {
 		air.animtype: Back;
 		ground.type: High;
 		ground.slidetime: 12;
-		ground.hittime: 28;
-		air.hittime: 40;
+		ground.hittime: 28 * map(HitstunScaling);
+		air.hittime: 40 * map(HitstunScaling);
 		down.hittime: 26;
 		guard.ctrltime: 13;
 		ground.velocity: -6;
@@ -1625,7 +1626,7 @@ if !MoveContact && !MoveReversed {
 		envshake.phase: 1;
 		air.fall: 1;
 		fall.yvelocity: 0;
-		getpower: 20;
+		getpower: 20 * MAP(DamageScaling);
 	}
 }
 
@@ -1670,22 +1671,11 @@ if animelem = 3 {
 	StateTypeSet{physics: N}
 }
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 1; #100% Starting DMG
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(3, 0.9, 0.9);
 	}
-}
-
-persistent(0) ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P2";
-		value: 0.95; #85% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if !movecontact && !MoveReversed {
@@ -1704,8 +1694,8 @@ if !movecontact && !MoveReversed {
 		ground.type: High;
 		air.type: High;
 		ground.slidetime: 6;
-		ground.hittime: 27;
-		air.hittime: 30;
+		ground.hittime: 27 * map(HitstunScaling);
+		air.hittime: 30 * map(HitstunScaling);
 		ground.velocity: -3;
 		fall.yvelocity: 0;
 		air.velocity: -2,-1.5;
@@ -1713,7 +1703,7 @@ if !movecontact && !MoveReversed {
 		air.fall: 1;
 		ground.cornerpush.veloff: -3;
 		air.cornerpush.veloff: -3;
-		getpower: 100 * map(DamageScaling);
+		getpower: 100 * MAP(DamageScaling);
 	}
 }
 
@@ -1754,7 +1744,7 @@ if animtime = 0 {
 	ChangeState{value: 0; ctrl: 1}
 }
 
-
+# What is this for?
 [StateDef 630;
 	type: A;
 	movetype: A;
@@ -2041,45 +2031,14 @@ if time = 0
 	VelSet{x: 0}
 }
 
-persistent(0) ignorehitpause if animelem = 4 {
-	Explod{
-		ignorehitpause: 1;
-		anim: 8104;
-		scale: 0.22,0.22;
-		postype: p1;
-		facing: -1;
-		pos: -48,1;
-		sprpriority: 3;
-		ownpal: 1;
-		removeongethit: 1;
-		pausemovetime: 99999;
-		supermovetime: 99999;
-		bindtime: 0;
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.85, 0.85);
 	}
-}
-
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{map: "StarterLevel"; value: 1}
-}
-
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.85; #100% Starting DMG
+	if movehit{
+		call JumpCancel();
 	}
-}
-
-persistent(0) ignorehitpause if (movehit && map(ComboStateCheck))
-&& (prevstateno != 200 || prevstateno != 400) {
-	MapSet{
-		map: "P2";
-		value: 0.75; #85% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit
-&& (prevstateno != 200 || prevstateno != 400) {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if !movecontact && !movereversed {
@@ -2087,7 +2046,7 @@ if !movecontact && !movereversed {
 	HitDef{
 		damage: 330 * MAP(DamageScaling),0;
 		pausetime: 10,10 + 2 * enemy, movetype = A;
-		getpower: 25 * MAP(GEAR.MUL),0;
+		getpower: 25 * MAP(DamageScaling),0;
 		#===============================
 		attr: S,NA;
 		hitflag: MAFD;
@@ -2103,9 +2062,9 @@ if !movecontact && !movereversed {
 		hitsound: 5,0;
 		guardsound: 6,0;
 		#===============================
-		ground.hittime: 16;
+		ground.hittime: 16 * map(HitstunScaling);
 		ground.slidetime: 10;
-		air.hittime: 22;
+		air.hittime: 22 * map(HitstunScaling);
 		down.hittime: 10;
 		ground.velocity: -5;
 		air.velocity: -2.2,-2.6;
@@ -2281,7 +2240,7 @@ SelfState{
 }
 
 
-#Throw attack
+#Universal Forward Throw
 
 [StateDef 801;
 	type: S;
@@ -2295,30 +2254,11 @@ SelfState{
 	sprpriority: 2;
 ]
 
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{map: "StarterLevel"; value: 1}
-}
-
-ignorehitpause if movehit = 1 {
-	MapSet{map: "ComboTimer"; value: 200}
-}
-
-ignorehitpause if movehit && !map(ComboStateCheck) {
-	MapSet{
-		map: "P1";
-		value: 0.50; #90% Starting DMG
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.5, 0.5);
 	}
-}
-
-persistent(0) ignorehitpause if movehit && map(ComboStateCheck) {
-	MapSet{
-		map: "P2";
-		value: 0.50; #84% DMG For next hit
-	}
-}
-
-persistent(0) ignorehitpause if movehit {
-	MapSet{map: "Accumulation"; value: Map(Accumulation) * map(P2)}
 }
 
 if time = 0 {
@@ -2326,7 +2266,7 @@ if time = 0 {
 		p2facing: 1;
 		attr: S, NT;
 		animtype: Hard;
-		damage: 600, 0;
+		damage: 1200 * MAP(DamageScaling),0;
 		pausetime: 8,8;
 		sparkno: 2;
 		sparkxy: -10,-40;
@@ -2335,12 +2275,12 @@ if time = 0 {
 		ground.type: Trip;
 		air.type: Trip;
 		ground.slidetime: 12;
-		ground.hittime: 17;
+		ground.hittime: 17 * map(HitstunScaling);
 		fall.yvelocity: 0;
 		ground.velocity: -5, -3.5;
 		air.velocity: -5.2,-3.5;
 		fall: 1;
-		getpower: 0;
+		getpower: 0 * MAP(DamageScaling),0;
 	}
 }
 
@@ -2362,7 +2302,7 @@ if AnimTime = 0 {
 
 
 #-----------------------------
-#back throw attack
+#Universal Back Throw
 [StateDef 802;
 	type: S;
 	movetype: A;
@@ -2391,12 +2331,19 @@ if time = 0 {
 	}
 }
 
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.5, 0.5);
+	}
+}
+
 if time = 0 {
 	HitDef{
 		p2facing: 1;
 		attr: S, NT;
 		animtype: Hard;
-		damage: 1800, 0;
+		damage: 1800 * MAP(DamageScaling),0;
 		guardflag: MA;
 		pausetime: 8,8;
 		sparkno: 2;
@@ -2404,8 +2351,8 @@ if time = 0 {
 		hitsound: 5,4;
 		guardsound: 6,2;
 		ground.type: High;
-		ground.hittime: 999;
-		air.hittime: 999;
+		ground.hittime: 17 * map(HitstunScaling);
+		air.hittime: 17 * map(HitstunScaling);
 		ground.velocity: -5, -3.5;
 		air.velocity: -5.2,-3.5;
 		fall.yvelocity: 0;
@@ -2432,7 +2379,7 @@ if AnimTime = 0 {
 }
 
 
-#Air Grab
+#Air Grab (Can't find hitdef)
 
 [StateDef 840;
 	type: A;
@@ -2564,12 +2511,18 @@ if Pos Y >= 0 {
 	ctrl: 0;
 	velset: 0,0;
 ]
+#Attack Properties ============================================ +
+ignorehitpause{
+	if movehitvar(frame) {
+		call AttackProperties(2, 0.5, 0.5);
+	}
+}
 
 if !movecontact && !movereversed {
 	HitDef{
 		attr: A,NT;
 		hitflag: MAFD;
-		damage: 2000;
+		damage: 2000 * MAP(DamageScaling),0;
 		priority: 1, Miss;
 		ground.type: Trip;
 		sparkno: -1;

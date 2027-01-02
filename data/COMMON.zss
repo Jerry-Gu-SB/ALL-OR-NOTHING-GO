@@ -4587,7 +4587,7 @@ if time > gethitvar(ctrltime) {
 
 
 #---------------------------------------------------------------------------
-#tumble
+#crumple
 
 [StateDef 5250;
 	type: C;
