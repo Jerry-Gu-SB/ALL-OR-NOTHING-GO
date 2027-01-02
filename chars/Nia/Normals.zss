@@ -2179,7 +2179,7 @@ if AnimElem = 6 {
 }
 
 if AnimElem = 5 {
-	TargetLifeAdd{value: -2500}
+	TargetLifeAdd{value: -2500 * MAP(DamageScaling)}
 }
 
 ignorehitpause if !movehit {
