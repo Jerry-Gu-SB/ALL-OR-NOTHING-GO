@@ -3904,6 +3904,8 @@ if Time = 2 {
 	movetype: H;
 	physics: N;
 	velset: 0, 0;
+    anim: 5031;
+	facep2: 1;
 ]
 
 # Explod
@@ -4587,7 +4589,7 @@ if time > gethitvar(ctrltime) {
 
 
 #---------------------------------------------------------------------------
-#crumple
+#tumble
 
 [StateDef 5250;
 	type: C;

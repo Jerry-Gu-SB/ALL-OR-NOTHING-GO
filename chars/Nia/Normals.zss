@@ -2350,7 +2350,7 @@ if time = 0 {
 		sparkxy: -10,-40;
 		hitsound: 5,4;
 		guardsound: 6,2;
-		ground.type: High;
+		ground.type: Trip;
 		ground.hittime: 17 * map(HitstunScaling);
 		air.hittime: 17 * map(HitstunScaling);
 		ground.velocity: -5, -3.5;

@@ -131,6 +131,45 @@ type = ChangeState
 value = 1010
 triggerall = command = "236B" && statetype != A
 trigger1 = var(1) || ctrl
+;---------------------------------------------------------------------------
+;neutral RC 
+[State -1]
+type = ChangeState
+value = 950
+triggerall = command = "ABC"
+triggerall = movetype != H
+trigger1 = statetype != A
+trigger1 = ctrl
+
+;whiff RC 
+[State -1]
+type = ChangeState
+value = 950
+triggerall = command = "ABC"
+triggerall = movetype != H
+triggerall = !movecontact
+trigger1 = statetype != A
+trigger2 = var(1)|| ctrl
+
+
+;air
+[State -1]
+type = ChangeState
+value = 951
+triggerall = command = "ABC"
+triggerall = movetype != H
+trigger1 = statetype = A
+trigger1 = ctrl
+
+[State -1]
+type = ChangeState
+value = 951
+triggerall = command = "ABC"
+triggerall = !movecontact
+triggerall = movetype != H
+trigger1 = statetype = A
+trigger2 = var(1)|| ctrl
+
 
 ;throw 
 [State -1]

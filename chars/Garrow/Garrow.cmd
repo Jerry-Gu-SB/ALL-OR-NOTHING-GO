@@ -56,15 +56,42 @@ ignorehitpause = 1
 type = ChangeState
 value = 950
 triggerall = command = "ABC"
+triggerall = movetype != H
 trigger1 = statetype != A
+trigger1 = ctrl
+
+;whiff RC 
+[State -1]
+type = ChangeState
+value = 950
+triggerall = command = "ABC"
+triggerall = movetype != H
+triggerall = !movecontact
+triggerall = !stateno = 800
+triggerall = ! stateno = 803
+trigger1 = statetype != A
+trigger2 = var(1)|| ctrl
+trigger3 = stateno = 801 && movecontact
+
+
+;air
+[State -1]
+type = ChangeState
+value = 951
+triggerall = command = "ABC"
+triggerall = movetype != H
+trigger1 = statetype = A
 trigger1 = ctrl
 
 [State -1]
 type = ChangeState
 value = 951
 triggerall = command = "ABC"
+triggerall = !movecontact
+triggerall = movetype != H
 trigger1 = statetype = A
-trigger1 = ctrl
+trigger2 = var(1)|| ctrl
+
 ;---------------------------------------------------------------------------
 
 ;---------------------------------------------------------------------------
@@ -271,6 +298,20 @@ triggerall = statetype != A
 trigger1 = ctrl|| (stateno = [200,225] || stateno = [400,420]) && movecontact
 trigger2 = stateno = 100 
 
+
+[State -1, 2C]
+type = ChangeState
+value = 420
+triggerall = command = "c"
+triggerall = command = "holddown"
+triggerall = statetype != A
+triggerall = !map(No2C)
+trigger1 = ctrl
+trigger2 = stateno = 200 && movecontact
+trigger3 = (Stateno = [210,215] || stateno = [400,410])&& movecontact
+trigger4 = stateno = [220,225] && movecontact && prevStateno != 420
+trigger6 = stateno = 100
+
 [State -1, 3C]
 type = ChangeState
 value = 450
@@ -294,6 +335,7 @@ value = 230
 triggerall = command = "C" && command = "holdback"
 triggerall = command != "holddown"
 triggerall = statetype != A
+triggerall = stateno != 900 
 trigger1 = ctrl|| (stateno = [200,225] || stateno = [400,420]) && movecontact
 trigger2 = stateno = 100 
 
@@ -423,23 +465,12 @@ trigger5 = stateno = 215 && movecontact && prevStateNo != 410
 trigger6 = stateno = 100
 
 ;---------------------------------------------------------------------------
-[State -1, 2C]
-type = ChangeState
-value = 420
-triggerall = command = "c"
-triggerall = command = "holddown"
-triggerall = statetype != A
-triggerall = !map(No2C)
-trigger1 = ctrl
-trigger2 = stateno = 200 && movecontact
-trigger3 = (Stateno = [210,215] || stateno = [400,410])&& movecontact
-trigger4 = stateno = [220,225] && movecontact && prevStateno != 420
-trigger6 = stateno = 100
+
 
 
 ;---------------------------------------------------------------------------
 ;assault
-[State -1]
+:[State -1]
 type = ChangeState
 value = 500
 triggerall = !ishelper
