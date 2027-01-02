@@ -72,7 +72,7 @@ if !MoveContact && !MoveReversed {
 type    : S;
 movetype: A;
 physics : S;
-velset: vel x,0;
+velset: vel x, 0;
 ctrl: 0;
 anim: 210;
 sprpriority: 2;
@@ -137,4 +137,75 @@ if !MoveContact && !MoveReversed {
 
 if AnimTime = 0 {
     ChangeState{ value: 0; ctrl: 1;}
+}
+
+#===========================================================================
+# F.5B
+#===========================================================================
+
+[Statedef 215;
+type    : S;
+movetype: A;
+physics : S;
+velset: vel x,0;
+ctrl: 0;
+anim: 215;
+sprpriority: 2;
+facep2: 1;
+]
+
+
+if Time = 1 {
+    PlaySnd{ value: 200, Random % 2;}
+}
+
+if AnimTime = 0 {
+    ChangeState{ value: 0; ctrl: 1;}
+}
+
+if !MoveContact && !MoveReversed {
+    HitDef{
+        damage: 450;
+        pausetime: 12,12 + 2 * enemy, movetype = A;
+        getpower: 25; 
+        # ===============================
+        attr: S,NA;
+        hitflag: MAF;
+        guardflag: M;
+        animtype: Medium;
+        air.animtype: Medium;
+        ground.TYPE: High;
+        air.TYPE: High;
+        priority: 2, Hit; 
+        # ===============================
+        sparkno: 4;
+        sparkxy: -p2dist x * 0.25, -66;
+        hitsound: s1,7;
+        guardsound: 6,0;
+        # ===============================
+        ground.hittime: 18;
+        ground.slidetime: 8;
+        air.hittime: 16;
+        down.hittime: 10;
+        ground.velocity: -5;
+        air.velocity: -2,-2;
+        # ===============================
+        guard.ctrltime: 12;
+        guard.slidetime: 8;
+        guard.velocity: -6;
+        airguard.velocity: -2,-2;
+        # ===============================
+        ground.cornerpush.veloff: -4;
+        air.cornerpush.veloff: -4;
+        down.cornerpush.veloff: -8;
+        guard.cornerpush.veloff: -8;
+        # ===============================
+        fall: 0;
+        air.fall: 1;
+        # ===============================
+        envshake.time: 8;
+        envshake.freq: 8;
+        envshake.ampl: 1;
+        envshake.phase: 0.5;
+    }
 }
